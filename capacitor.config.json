@@ -1,0 +1,6 @@
+{
+  "appId": "com.sparky.auralis",
+  "appName": "Auralis",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}
