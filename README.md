@@ -32,4 +32,6 @@ Cada persona puede crear su propio usuario con nombre y avatar, para organizar s
 4. Pulsa sobre una canción para ponerla a sonar.
 5. Crea playlists y agrega tus canciones favoritas.
 
-Auralis es un reproductor sencillo para escuchar tu música sin complicaciones.
+Auralis es un reproductor sencillo para escuchar tu música sin complicaciones Y SIN ANUNCIOS!!! 
+
+PD: ODIO los anuncios.
