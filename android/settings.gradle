@@ -1,5 +1,7 @@
 include ':app'
 include ':capacitor-cordova-android-plugins'
 project(':capacitor-cordova-android-plugins').projectDir = new File('./capacitor-cordova-android-plugins/')
+include ':capacitor-saf-fs'
+project(':capacitor-saf-fs').projectDir = new File('./capacitor-saf-fs/')
 
 apply from: 'capacitor.settings.gradle'

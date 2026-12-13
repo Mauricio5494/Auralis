@@ -2,5 +2,15 @@
   "appId": "com.sparky.auralis",
   "appName": "Auralis",
   "webDir": "www",
-  "bundledWebRuntime": false
+  "bundledWebRuntime": false,
+  "android": {
+    "plugins": {
+      "SafFs": "com.sparky.auralis.saffs.SafFsPlugin"
+    }
+  },
+  "plugins": {
+    "SafFs": {
+      "sync": true
+    }
+  }
 }

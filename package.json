@@ -4,7 +4,10 @@
   "description": "",
   "main": "app.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "generate-bundle-id": "node scripts/generate-bundle-id.js",
+    "build:android": "npm run generate-bundle-id && npx cap sync android",
+    "prepare": "npm run generate-bundle-id"
   },
   "keywords": [],
   "author": "",
@@ -12,6 +15,8 @@
   "dependencies": {
     "@capacitor/android": "9.1.1",
     "@capacitor/cli": "9.1.1",
-    "@capacitor/core": "9.1.1"
+    "@capacitor/core": "9.1.1",
+    "@capacitor/filesystem": "^9.0.0",
+    "@capawesome/capacitor-file-picker": "^8.1.1"
   }
 }

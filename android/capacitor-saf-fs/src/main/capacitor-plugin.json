@@ -1,0 +1,24 @@
+{
+  "name": "saf-fs",
+  "version": "1.0.0",
+  "description": "SAF (Storage Access Framework) FileSystem plugin for Capacitor - allows reading SAF directory URIs",
+  "main": "dist/esm/index.js",
+  "types": "dist/esm/index.d.ts",
+  "capacitor": {
+    "android": {
+      "src": "src/main/java"
+    }
+  },
+  "scripts": {
+    "build": "tsc"
+  },
+  "keywords": [
+    "capacitor",
+    "plugin",
+    "saf",
+    "storage",
+    "filesystem"
+  ],
+  "author": "Auralis",
+  "license": "MIT"
+}

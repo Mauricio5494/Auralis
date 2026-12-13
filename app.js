@@ -26,11 +26,11 @@
     // Subida de música local
     btnSubirCancion: document.getElementById("btnSubirCancion"),
     inputArchivos: document.getElementById("inputArchivos"),
-    btnImportarCarpeta: document.getElementById("btnImportarCarpeta"),
     inputCarpetaMasiva: document.getElementById("inputCarpetaMasiva"),
 
     // Audio
     audioPlayer: document.getElementById("audioPlayer"),
+    audioPreload: document.getElementById("audioPreload"),
 
     // Mini player inferior
     miniPlayer: document.getElementById("miniPlayer"),
@@ -81,6 +81,7 @@
     btnConfigurarCarpeta: document.getElementById("btnConfigurarCarpeta"),
     inputCarpeta: document.getElementById("inputCarpeta"),
     drawerRefrescar: document.getElementById("drawerRefrescar"),
+    btnDonarPaypal: document.getElementById("btnDonarPaypal"),
 
     // Modal carpeta predeterminada
     modalCarpeta: document.getElementById("modalCarpeta"),
@@ -304,19 +305,25 @@
     });
   }
 
+  // Límite seguro para evitar OOM en Android WebView (~100MB)
+  const MAX_FILE_SIZE = 100 * 1024 * 1024; // 100MB
+
   async function guardarCancion(archivo, portadaBlob) {
+    // Verificar tamaño antes de intentar leer
+    if (archivo.size > MAX_FILE_SIZE) {
+      throw new Error(`Archivo demasiado grande (${(archivo.size / 1024 / 1024).toFixed(1)}MB). Máximo: ${MAX_FILE_SIZE / 1024 / 1024}MB`);
+    }
+
     return new Promise((resolve, reject) => {
-      const lector = new FileReader();
-      lector.onload = async () => {
-        const arrayBuffer = lector.result;
-        const blob = new Blob([arrayBuffer], { type: archivo.type });
-        const duracion = await obtenerDuracion(blob);
+      // El File YA es un Blob, no necesitamos FileReader
+      // Usamos el archivo directamente para obtener duración
+      obtenerDuracion(archivo).then((duracion) => {
         const cancion = {
           nombre: archivo.name.replace(/\.[^/.]+$/, ""),
           artista: "Desconocido",
           album: "Local",
           duracion,
-          archivo: blob,
+          archivo: archivo, // File extiende Blob, se guarda directo
           fechaAgregado: Date.now(),
         };
         if (portadaBlob) {
@@ -334,9 +341,7 @@
             reject(err);
           }
         };
-      };
-      lector.onerror = () => reject(lector.error);
-      lector.readAsArrayBuffer(archivo);
+      }).catch(reject);
     });
   }
 
@@ -489,6 +494,7 @@ function abrirSelectorPlaylist(cancionId) {
   modal.setAttribute("role", "dialog");
   modal.setAttribute("aria-modal", "true");
   modal.setAttribute("aria-label", "Elegir playlist");
+  modal.tabIndex = -1;
 
   const lista = playlists.map((p) => `
     <div class="user-item" style="cursor:pointer;">
@@ -501,11 +507,11 @@ function abrirSelectorPlaylist(cancionId) {
     <div class="panel">
       <h3>Agregar a playlist</h3>
       <div class="user-list">${lista}</div>
-      <button class="btn-outline" id="btnCerrarSelector" style="margin-top:1rem;">Cancelar</button>
     </div>
   `;
 
   document.body.appendChild(modal);
+  modal.focus();
 
   modal.querySelectorAll('[data-id]').forEach((btn) => {
     btn.addEventListener("click", (ev) => {
@@ -520,10 +526,6 @@ function abrirSelectorPlaylist(cancionId) {
         modal.remove();
       });
     });
-  });
-
-  modal.querySelector("#btnCerrarSelector").addEventListener("click", () => {
-    modal.remove();
   });
 
   modal.addEventListener("click", (ev) => {
@@ -603,6 +605,7 @@ async function renderBiblioteca() {
     for (const playlist of playlists) {
       const node = document.createElement("article");
       node.className = `song-card playlist-card ${currentTrack && currentTrack.id === playlist.id ? "active" : ""}`;
+      node.dataset.id = playlist.id;
       node.setAttribute("tabindex", "0");
       node.setAttribute("role", "button");
       node.setAttribute("aria-label", `Reproducir playlist ${escapeHtml(playlist.nombre)}`);
@@ -670,6 +673,7 @@ async function renderBiblioteca() {
         ev.stopPropagation();
         abrirSelectorPlaylist(cancion.id);
       });
+      node.dataset.id = cancion.id;
       node.addEventListener("click", () => {
         playlistActiva = null;
         reproducirLocal(cancion);
@@ -709,19 +713,15 @@ async function reproducirPlaylist(playlist) {
 
 // ---------- Reproductor local ----------
   let audioUrlActual = null;
+  let audioUrlPreload = null;
 
-  async function reproducirLocal(cancion) {
-    if (!dbLista) { mostrarToast("Base de datos aún no está lista"); return; }
+  function actualizarUI(cancion) {
     currentTrack = cancion;
-    isPlaying = false;
-    pausarAudio();
-    cancelarReloj();
 
-    // Revoca la URL del objeto anterior para no fugar memoria
-    if (audioUrlActual) {
-      URL.revokeObjectURL(audioUrlActual);
-      audioUrlActual = null;
-    }
+    // Actualizar clase active solo en la tarjeta correspondiente (sin re-render completo)
+    document.querySelectorAll(".song-card.active").forEach((card) => card.classList.remove("active"));
+    const activeCard = document.querySelector(`.song-card[data-id="${cancion.id}"]`);
+    if (activeCard) activeCard.classList.add("active");
 
     // Mini player inferior
     el.miniCover.innerHTML = portadaHTML(cancion.nombre, cancion.portadaUrl);
@@ -739,12 +739,47 @@ async function reproducirPlaylist(playlist) {
     el.npTime.textContent = "0:00";
     el.npDuration.textContent = formatearTiempo(cancion.duracion);
     el.npProgress.max = cancion.duracion;
+    el.npProgress.setAttribute("aria-valuemax", Math.floor(cancion.duracion));
     el.npProgress.value = 0;
     el.npPlay.querySelector("img").src = ICON_PAUSE;
     el.npPlay.classList.add("playing");
 
-    renderBiblioteca();
+    // Botón like del panel ahora suena
+    actualizarLikeBtn();
+
     el.miniPlayer.classList.remove("hidden");
+  }
+
+  async function precargarSiguiente() {
+    if (!currentTrack) return;
+    const lista = playlistActiva || canciones;
+    const idx = lista.findIndex((t) => t.id === currentTrack.id);
+    const siguiente = lista[(idx + 1) % lista.length];
+    if (!siguiente || siguiente.id === currentTrack.id) return;
+    if (audioUrlPreload && el.audioPreload.dataset.cancionId === siguiente.id) return;
+
+    if (audioUrlPreload) {
+      URL.revokeObjectURL(audioUrlPreload);
+      audioUrlPreload = null;
+    }
+    el.audioPreload.src = "";
+    const url = URL.createObjectURL(siguiente.archivo);
+    audioUrlPreload = url;
+    el.audioPreload.src = url;
+    el.audioPreload.dataset.cancionId = siguiente.id;
+  }
+
+  async function reproducirLocal(cancion) {
+    if (!dbLista) { mostrarToast("Base de datos aún no está lista"); return; }
+    isPlaying = false;
+    pausarAudio();
+    cancelarReloj();
+
+    // Revoca la URL del objeto anterior para no fugar memoria
+    if (audioUrlActual) {
+      URL.revokeObjectURL(audioUrlActual);
+      audioUrlActual = null;
+    }
 
     const url = URL.createObjectURL(cancion.archivo);
     audioUrlActual = url;
@@ -753,8 +788,13 @@ async function reproducirPlaylist(playlist) {
     try {
       await el.audioPlayer.play();
       isPlaying = true;
+      actualizarUI(cancion);
+      if (window.AuralisMediaSession) {
+        window.AuralisMediaSession.updateMetadata(cancion.nombre, cancion.artista, cancion.album, cancion.portadaUrl || "", true);
+      }
       await registrarReproduccion(cancion.id);
       iniciarReloj();
+      precargarSiguiente();
     } catch (err) {
       console.warn("Auralis: no se pudo reproducir", err);
       mostrarToast("No se pudo reproducir la canción");
@@ -778,6 +818,9 @@ async function reproducirPlaylist(playlist) {
     pausarAudio();
     isPlaying = false;
     currentTrack = null;
+    if (window.AuralisMediaSession) {
+      window.AuralisMediaSession.updateMetadata("", "", "", "", false);
+    }
     [el.miniPlay, el.npPlay].forEach((btn) => {
       btn.querySelector("img").src = ICON_PLAY;
       btn.classList.remove("playing");
@@ -786,7 +829,9 @@ async function reproducirPlaylist(playlist) {
     el.npTime.textContent = "0:00";
     el.miniProgressBar.style.width = "0%";
     el.miniTime.textContent = "0:00";
-    renderBiblioteca();
+
+    // Quitar clase active sin re-render
+    document.querySelectorAll(".song-card.active").forEach((card) => card.classList.remove("active"));
   }
 
   function togglePlay() {
@@ -801,6 +846,9 @@ async function reproducirPlaylist(playlist) {
             btn.classList.add("playing");
           });
           iniciarReloj();
+          if (window.AuralisMediaSession) {
+            window.AuralisMediaSession.updateMetadata(currentTrack.nombre, currentTrack.artista, currentTrack.album, currentTrack.portadaUrl || "", true);
+          }
         })
         .catch(() => {
           mostrarToast("No se pudo reproducir la canción");
@@ -812,6 +860,9 @@ async function reproducirPlaylist(playlist) {
         btn.querySelector("img").src = ICON_PLAY;
         btn.classList.remove("playing");
       });
+      if (window.AuralisMediaSession && currentTrack) {
+        window.AuralisMediaSession.updateMetadata(currentTrack.nombre, currentTrack.artista, currentTrack.album, currentTrack.portadaUrl || "", false);
+      }
     }
   }
 
@@ -837,6 +888,7 @@ async function reproducirPlaylist(playlist) {
       if (!isPlaying) return;
       const audio = el.audioPlayer;
       el.npProgress.max = audio.duration || currentTrack.duracion;
+      el.npProgress.setAttribute("aria-valuemax", Math.floor(audio.duration || currentTrack.duracion));
       el.npProgress.value = audio.currentTime;
       el.npProgress.setAttribute("aria-valuenow", Math.floor(audio.currentTime));
       el.npTime.textContent = formatearTiempo(audio.currentTime);
@@ -886,6 +938,7 @@ async function reproducirPlaylist(playlist) {
       const miFavorito = existentes.find(
         (f) => f.usuarioId === currentUser.id && f.cancionId === trackId
       );
+      const ahoraEsFavorito = !miFavorito;
       await new Promise((resolve, reject) => {
         if (miFavorito) {
           const req = store.delete(miFavorito.id);
@@ -894,10 +947,22 @@ async function reproducirPlaylist(playlist) {
         } else {
           const req = store.add({ usuarioId: currentUser.id, cancionId: trackId, fecha: Date.now() });
           req.onsuccess = () => resolve(req.result);
-          req.onerror = () => reject(req.error);
+          req.onerror = (ev) => {
+            const err = ev.target.error;
+            if (err && err.name === "QuotaExceededError") {
+              mostrarToast("No se pudo guardar el favorito: almacenamiento lleno");
+              resolve();
+            } else {
+              reject(err);
+            }
+          };
         }
       });
-      renderBiblioteca();
+      // Actualizar solo los botones like afectados (sin re-render completo)
+      document.querySelectorAll(`.like-btn[data-id="${trackId}"]`).forEach((btn) => {
+        btn.classList.toggle("liked", ahoraEsFavorito);
+        btn.setAttribute("aria-label", ahoraEsFavorito ? "Quitar me gusta" : "Me gusta");
+      });
       actualizarLikeBtn();
     });
     return favoritoLock;
@@ -922,7 +987,6 @@ async function reproducirPlaylist(playlist) {
     el.npLike.querySelector("img").src = ICON_FAVORITES;
     el.npLike.classList.toggle("liked", fav);
     el.npLike.setAttribute("aria-pressed", fav ? "true" : "false");
-    renderBiblioteca();
   }
 
   // ---------- Utilidades ----------
@@ -1013,6 +1077,92 @@ async function reproducirPlaylist(playlist) {
     });
   }
 
+  // ---------- Diálogo de subida ----------
+  function mostrarDialogoSubida() {
+    const previo = document.getElementById("modalSubida");
+    if (previo) previo.remove();
+
+    const modal = document.createElement("div");
+    modal.className = "modal open";
+    modal.id = "modalSubida";
+    modal.setAttribute("role", "dialog");
+    modal.setAttribute("aria-modal", "true");
+    modal.setAttribute("aria-label", "Agregar música");
+
+    modal.innerHTML = `
+      <div class="panel" style="display:flex; flex-direction:column; justify-content:center;">
+        <h3>Agregar música</h3>
+        <p>¿Cómo quieres agregar canciones?</p>
+        <div class="botones-dialogo" style="display:flex; gap:0.75rem; margin-top:2rem; justify-content:center;">
+          <button class="btn" id="btnDialogoArchivo" style="padding:0.6rem 1rem; font-size:0.95rem;">
+            <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='15' y='15' width='70' height='70' fill='none' stroke='white' stroke-width='6' rx='8'/><path d='M40 30 L55 30 L55 45 L40 45 Z' fill='white'/><path d='M40 45 L50 45' stroke='white' stroke-width='4' stroke-linecap='round'/><path d='M50 45 L55 45' stroke='white' stroke-width='4' stroke-linecap='round'/></svg>" alt="Archivo" style="width:20px;height:20px;object-fit:contain;vertical-align:middle;margin-right:6px;">
+            Archivo
+          </button>
+          <button class="btn" id="btnDialogoCarpeta" style="padding:0.6rem 1rem; font-size:0.95rem;">
+            <img src="./carpeta-musica.png" alt="Carpeta" style="width:20px;height:20px;object-fit:contain;vertical-align:middle;margin-right:6px;">
+            Carpeta
+          </button>
+        </div>
+      </div>
+    `;
+
+    document.body.appendChild(modal);
+
+    modal.querySelector("#btnDialogoArchivo").focus();
+
+    modal.querySelector("#btnDialogoArchivo").addEventListener("click", () => {
+      modal.remove();
+      el.inputArchivos.value = "";
+      el.inputArchivos.click();
+    });
+
+    modal.querySelector("#btnDialogoCarpeta").addEventListener("click", () => {
+      modal.remove();
+      el.inputCarpetaMasiva.value = "";
+      el.inputCarpetaMasiva.click();
+    });
+
+    modal.addEventListener("click", (ev) => {
+      if (ev.target === modal) modal.remove();
+    });
+  }
+
+  // ---------- Diálogo de PayPal ----------
+  function mostrarDialogoPaypal() {
+    const previo = document.getElementById("modalPaypal");
+    if (previo) previo.remove();
+
+    const modal = document.createElement("div");
+    modal.className = "modal open";
+    modal.id = "modalPaypal";
+    modal.setAttribute("role", "dialog");
+    modal.setAttribute("aria-modal", "true");
+    modal.setAttribute("aria-label", "Donar con PayPal");
+
+    modal.innerHTML = `
+      <div class="panel" style="display:flex; flex-direction:column; justify-content:center; align-items:center; gap:1rem;">
+        <h3>Donar con PayPal</h3>
+        <p>Gracias por apoyar Auralis.</p>
+        <div id="paypal-container-DRXREEXKF8PNS" style="min-width:260px; min-height:44px;"></div>
+      </div>
+    `;
+
+    document.body.appendChild(modal);
+
+    // Renderiza el botón embebido oficial de PayPal
+    if (window.paypal && window.paypal.HostedButtons) {
+      window.paypal.HostedButtons({
+        hostedButtonId: "DRXREEXKF8PNS",
+      }).render("#paypal-container-DRXREEXKF8PNS");
+    }
+
+    modal.querySelector("#paypal-container-DRXREEXKF8PNS").focus();
+
+    modal.addEventListener("click", (ev) => {
+      if (ev.target === modal) modal.remove();
+    });
+  }
+
   // ---------- Eventos ----------
   // Mini player
   el.miniPlay.addEventListener("click", togglePlay);
@@ -1058,14 +1208,10 @@ async function reproducirPlaylist(playlist) {
 
   // Subida de música
   el.btnSubirCancion.addEventListener("click", () => {
-    el.inputArchivos.click();
+    mostrarDialogoSubida();
   });
 
   el.inputArchivos.addEventListener("change", subirCanciones);
-
-  el.btnImportarCarpeta.addEventListener("click", () => {
-    el.inputCarpetaMasiva.click();
-  });
 
   el.inputCarpetaMasiva.addEventListener("change", importarCarpetaMasiva);
 
@@ -1076,6 +1222,14 @@ async function reproducirPlaylist(playlist) {
   el.userChip.addEventListener("click", () => {
     el.modalUsers.classList.add("open");
     el.newUserName.focus();
+  });
+
+  el.userChip.addEventListener("keydown", (ev) => {
+    if (ev.key === "Enter" || ev.key === " ") {
+      ev.preventDefault();
+      el.modalUsers.classList.add("open");
+      el.newUserName.focus();
+    }
   });
 
   el.modalUsers.addEventListener("click", (ev) => {
@@ -1134,6 +1288,23 @@ async function reproducirPlaylist(playlist) {
       el.drawerRefrescar.click();
     }
   });
+
+  el.btnDonarPaypal.addEventListener("click", (ev) => {
+    ev.stopPropagation();
+    cerrarDrawer();
+    mostrarDialogoPaypal();
+  });
+
+  el.btnDonarPaypal.addEventListener("keydown", (ev) => {
+    if (ev.key === "Enter" || ev.key === " ") {
+      ev.preventDefault();
+      el.btnDonarPaypal.click();
+    }
+  });
+
+  document.querySelectorAll(".redes-sociales .icon-btn").forEach((link) => {
+    link.addEventListener("click", cerrarDrawer);
+  });
   el.btnConfigurarCarpeta.addEventListener("click", async (ev) => {
     ev.stopPropagation();
     cerrarDrawer();
@@ -1165,6 +1336,8 @@ async function reproducirPlaylist(playlist) {
     if (el.modalCarpeta.classList.contains("open")) el.modalCarpeta.classList.remove("open");
     if (el.nowPlayingPanel.classList.contains("open")) el.nowPlayingPanel.classList.remove("open");
     if (el.drawerMenu.classList.contains("open")) cerrarDrawer();
+    const modalDinamico = document.querySelector(".modal.open");
+    if (modalDinamico) modalDinamico.remove();
   });
 
   // Barra de navegación inferior (cambio de vista real)
@@ -1249,11 +1422,163 @@ async function reproducirPlaylist(playlist) {
     }
   }, { passive: true });
 
-  // Evento ended del audio para saltar al siguiente de forma fiable
-  el.audioPlayer.addEventListener("ended", () => {
-    detenerAudio();
-    siguiente();
+  // ---------- Pull-to-refresh (swipe hacia abajo para recargar) ----------
+  let pullStartY = 0;
+  let pullCurrentY = 0;
+  let isPulling = false;
+  let pullThreshold = 80; // px necesarios para activar refresh
+  let pullElement = null;
+
+  function crearPullIndicator() {
+    if (pullElement) return pullElement;
+    pullElement = document.createElement("div");
+    pullElement.className = "pull-indicator";
+    pullElement.innerHTML = `
+      <div class="pull-spinner"></div>
+      <span class="pull-text">Tira para actualizar</span>
+    `;
+    document.body.insertBefore(pullElement, document.body.firstChild);
+    return pullElement;
+  }
+
+  function mostrarPullIndicator(distancia) {
+    const indicator = crearPullIndicator();
+    const progreso = Math.min(distancia / pullThreshold, 1);
+    indicator.style.transform = `translateY(${Math.min(distancia * 0.5, pullThreshold * 0.5)}px)`;
+    indicator.style.opacity = Math.min(progreso * 1.2, 1);
+    const spinner = indicator.querySelector(".pull-spinner");
+    const texto = indicator.querySelector(".pull-text");
+    if (distancia >= pullThreshold) {
+      spinner.classList.add("ready");
+      texto.textContent = "Suelta para actualizar";
+    } else {
+      spinner.classList.remove("ready");
+      texto.textContent = "Tira para actualizar";
+    }
+    spinner.style.transform = `rotate(${progreso * 360}deg)`;
+  }
+
+  function ocultarPullIndicator(callback) {
+    if (!pullElement) { if (callback) callback(); return; }
+    pullElement.style.transition = "transform 0.3s ease, opacity 0.3s ease";
+    pullElement.style.transform = "translateY(-100%)";
+    pullElement.style.opacity = "0";
+    setTimeout(() => {
+      pullElement.remove();
+      pullElement = null;
+      if (callback) callback();
+    }, 300);
+  }
+
+  function ejecutarPullRefresh() {
+    mostrarToast("Actualizando biblioteca…");
+    // Limpiar caché y recargar
+    if ("caches" in window) {
+      caches.keys().then(keys => Promise.all(keys.map(key => caches.delete(key))));
+    }
+    setTimeout(() => location.reload(), 500);
+  }
+
+  document.addEventListener("touchstart", (ev) => {
+    // Solo activar pull-to-refresh si estamos al tope de la página (scrollY === 0)
+    // y no estamos en un modal/drawer abierto
+    if (window.scrollY === 0 &&
+        !el.modalUsers.classList.contains("open") &&
+        !el.modalCrear.classList.contains("open") &&
+        !el.modalCarpeta.classList.contains("open") &&
+        !el.nowPlayingPanel.classList.contains("open") &&
+        !el.drawerMenu.classList.contains("open")) {
+      pullStartY = ev.changedTouches[0].clientY;
+      isPulling = true;
+    }
+  }, { passive: true });
+
+  document.addEventListener("touchmove", (ev) => {
+    if (!isPulling) return;
+    pullCurrentY = ev.changedTouches[0].clientY;
+    const distancia = pullCurrentY - pullStartY;
+    if (distancia > 10) {
+      ev.preventDefault(); // Evitar scroll nativo mientras tiramos
+      mostrarPullIndicator(distancia);
+    }
+  }, { passive: false });
+
+  document.addEventListener("touchend", (ev) => {
+    if (!isPulling) return;
+    isPulling = false;
+    const distancia = pullCurrentY - pullStartY;
+    if (distancia >= pullThreshold) {
+      ocultarPullIndicator(ejecutarPullRefresh);
+    } else {
+      ocultarPullIndicator();
+    }
+    pullCurrentY = 0;
+  }, { passive: true });
+
+  // Evento ended del audio: si hay una canción pre-cargada, salta sin pausa audible
+  el.audioPlayer.addEventListener("ended", async () => {
+    cancelarReloj();
+    pausarAudio();
+    if (audioUrlPreload) {
+      if (audioUrlActual) {
+        URL.revokeObjectURL(audioUrlActual);
+        audioUrlActual = null;
+      }
+      audioUrlActual = audioUrlPreload;
+      audioUrlPreload = null;
+      const urlPreload = el.audioPreload.src;
+      el.audioPreload.src = "";
+      el.audioPlayer.src = urlPreload;
+      const idPreload = el.audioPreload.dataset.cancionId;
+      delete el.audioPreload.dataset.cancionId;
+      const lista = playlistActiva || canciones;
+      const cancion = lista.find((t) => t.id === idPreload);
+      if (cancion) {
+        actualizarUI(cancion);
+        try {
+          await el.audioPlayer.play();
+          isPlaying = true;
+          if (window.AuralisMediaSession) {
+            window.AuralisMediaSession.updateMetadata(cancion.nombre, cancion.artista, cancion.album, cancion.portadaUrl || "", true);
+          }
+          await registrarReproduccion(cancion.id);
+          iniciarReloj();
+          precargarSiguiente();
+        } catch (err) {
+          console.warn("Auralis: no se pudo reproducir la siguiente", err);
+          mostrarToast("No se pudo reproducir la siguiente canción");
+          isPlaying = false;
+          [el.miniPlay, el.npPlay].forEach((btn) => {
+            btn.querySelector("img").src = ICON_PLAY;
+            btn.classList.remove("playing");
+          });
+        }
+      } else {
+        detenerAudio();
+        siguiente();
+      }
+    } else {
+      siguiente();
+    }
   });
+
+  // ---------- Puente nativo: notificación de medios de Android ----------
+  // El MediaSession nativo llama a estas funciones desde la notificación / bloqueo / auriculares
+  window.auralisMediaPlay = function () {
+    if (!currentTrack) return;
+    if (!isPlaying) {
+      el.audioPlayer.play();
+    }
+  };
+  window.auralisMediaPause = function () {
+    pausarAudio();
+  };
+  window.auralisMediaNext = function () {
+    siguiente();
+  };
+  window.auralisMediaPrev = function () {
+    anterior();
+  };
 
   // ---------- Arranque ----------
   initDB();

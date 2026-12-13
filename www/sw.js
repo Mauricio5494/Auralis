@@ -1,4 +1,4 @@
-const CACHE_NAME = "auralis-v2";
+const CACHE_NAME = "auralis-v3";
 const ASSETS = [
   "./",
   "./index.html",

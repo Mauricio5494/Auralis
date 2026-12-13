@@ -1,93 +1,70 @@
 (() => {
   "use strict";
 
-  // ---------- Elementos del DOM ----------
+  // Identificador de compilación para diagnóstico
+  const BUILD_ID = "AURALIS-SAF-FIX-R3";
+
+  // ---------- Elementos DOM ----------
+  const $ = (id) => document.getElementById(id);
   const el = {
-    feed: document.getElementById("feed"),
-    buscadorTop: document.getElementById("buscadorTop"),
-    tabTodas: document.getElementById("tabTodas"),
-    tabMusica: document.getElementById("tabMusica"),
-
-    // Sesión / usuarios
-    userChip: document.getElementById("userChip"),
-    userAvatar: document.getElementById("userAvatar"),
-    userName: document.getElementById("userName"),
-    modalUsers: document.getElementById("modalUsers"),
-    newUserName: document.getElementById("newUserName"),
-    btnCreateUser: document.getElementById("btnCreateUser"),
-    userList: document.getElementById("userList"),
-
-    // Modal Crear
-    modalCrear: document.getElementById("modalCrear"),
-    nuevaPlaylist: document.getElementById("nuevaPlaylist"),
-    btnCrearPlaylist: document.getElementById("btnCrearPlaylist"),
-    btnSubirCancionModal: document.getElementById("btnSubirCancionModal"),
-
-    // Subida de música local
-    btnSubirCancion: document.getElementById("btnSubirCancion"),
-    inputArchivos: document.getElementById("inputArchivos"),
-    btnImportarCarpeta: document.getElementById("btnImportarCarpeta"),
-    inputCarpetaMasiva: document.getElementById("inputCarpetaMasiva"),
-
-    // Audio
-    audioPlayer: document.getElementById("audioPlayer"),
-
-    // Mini player inferior
-    miniPlayer: document.getElementById("miniPlayer"),
-    miniCover: document.getElementById("miniCover"),
-    miniTitle: document.getElementById("miniTitle"),
-    miniArtist: document.getElementById("miniArtist"),
-    miniTime: document.getElementById("miniTime"),
-    miniProgressBar: document.getElementById("miniProgressBar"),
-    miniPlay: document.getElementById("miniPlay"),
-    miniNext: document.getElementById("miniNext"),
-    miniAbrirNP: document.getElementById("miniAbrirNP"),
-
-    // Panel Ahora suena (se abre sobre el contenido)
-    btnCerrarNP: document.getElementById("btnCerrarNP"),
-    npCover: document.getElementById("npCover"),
-    npTitle: document.getElementById("npTitle"),
-    npArtist: document.getElementById("npArtist"),
-    npTime: document.getElementById("npTime"),
-    npDuration: document.getElementById("npDuration"),
-    npProgress: document.getElementById("npProgress"),
-    npVolume: document.getElementById("npVolume"),
-    npPlay: document.getElementById("npPlay"),
-    npPrev: document.getElementById("npPrev"),
-    npNext: document.getElementById("npNext"),
-    npLike: document.getElementById("npLike"),
-    nowPlayingPanel: document.getElementById("nowPlayingPanel"),
-
-    // Barra de navegación inferior
-    navInicio: document.getElementById("navInicio"),
-    navBuscar: document.getElementById("navBuscar"),
-    navBiblioteca: document.getElementById("navBiblioteca"),
-    navCrear: document.getElementById("navCrear"),
-    iconInicio: document.getElementById("iconInicio"),
-    iconBuscar: document.getElementById("iconBuscar"),
-    iconBiblioteca: document.getElementById("iconBiblioteca"),
-    iconCrear: document.getElementById("iconCrear"),
-
-    // Toasts
-    toast: document.getElementById("toast"),
-
-    // Drawer / menú hamburguesa
-    btnHamburguesa: document.getElementById("btnHamburguesa"),
-    drawerMenu: document.getElementById("drawerMenu"),
-    drawerOverlay: document.getElementById("drawerOverlay"),
-    btnCerrarDrawer: document.getElementById("btnCerrarDrawer"),
-    drawerOpciones: document.getElementById("drawerOpciones"),
-    submenuOpciones: document.getElementById("submenuOpciones"),
-    btnConfigurarCarpeta: document.getElementById("btnConfigurarCarpeta"),
-    inputCarpeta: document.getElementById("inputCarpeta"),
-    drawerRefrescar: document.getElementById("drawerRefrescar"),
-
-    // Modal carpeta predeterminada
-    modalCarpeta: document.getElementById("modalCarpeta"),
-    btnCarpetaOk: document.getElementById("btnCarpetaOk"),
-    btnCarpetaConfigurar: document.getElementById("btnCarpetaConfigurar"),
-    folderPathSection: document.getElementById("folderPathSection"),
-    folderPathTexto: document.getElementById("folderPathTexto"),
+    scroll: $("scroll"),
+    screen: $("screen"),
+    homeHeader: $("homeHeader"),
+    profile: $("profile"),
+    tabTodos: $("tabTodos"),
+    tabMusica: $("tabMusica"),
+    tabPlaylists: $("tabPlaylists"),
+    btnBuscar: $("btnBuscar"),
+    barraEscaneo: $("barraEscaneo"),
+    barraProgreso: $("barraProgreso"),
+    textoEscaneo: $("textoEscaneo"),
+    mini: $("mini"),
+    miniOpen: $("miniOpen"),
+    miniPlay: $("miniPlay"),
+    miniNext: $("miniNext"),
+    progress: $("progress"),
+    navInicio: $("navInicio"),
+    navOperaciones: $("navOperaciones"),
+    navBiblioteca: $("navBiblioteca"),
+    navCrear: $("navCrear"),
+    iconInicio: $("iconInicio"),
+    iconOperaciones: $("iconOperaciones"),
+    iconBiblioteca: $("iconBiblioteca"),
+    iconCrear: $("iconCrear"),
+    dropdownOperaciones: $("dropdownOperaciones"),
+    dialog: $("dialog"),
+    sheetTitle: $("sheetTitle"),
+    sheetContent: $("sheetContent"),
+    closeSheet: $("closeSheet"),
+    toast: $("toast"),
+    fabCrearPlaylist: $("fabCrearPlaylist"),
+    modalUsers: $("modalUsers"),
+    newUserName: $("newUserName"),
+    btnCreateUser: $("btnCreateUser"),
+    userList: $("userList"),
+    modalCrear: $("modalCrear"),
+    nuevaPlaylist: $("nuevaPlaylist"),
+    btnCrearPlaylist: $("btnCrearPlaylist"),
+    btnSubirCancionModal: $("btnSubirCancionModal"),
+    inputArchivos: $("inputArchivos"),
+    inputCarpetaMasiva: $("inputCarpetaMasiva"),
+    inputCarpeta: $("inputCarpeta"),
+    inputAvatar: $("inputAvatar"),
+    audioPlayer: $("audioPlayer"),
+    audioPreload: $("audioPreload"),
+    contextMenu: $("contextMenu"),
+    btnCarpetaOk: $("btnCarpetaOk"),
+    btnCarpetaConfigurar: $("btnCarpetaConfigurar"),
+    modalCarpeta: $("modalCarpeta"),
+    // Profile Drawer
+    drawerScrim: $("drawerScrim"),
+    profileDrawer: $("profileDrawer"),
+    drawerScroll: $("drawerScroll"),
+    drawerAvatar: $("drawerAvatar"),
+    drawerName: $("drawerName"),
+    drawerViewProfile: $("drawerViewProfile"),
+    drawerAddAccount: $("drawerAddAccount"),
+    drawerChangeAvatar: $("drawerChangeAvatar"),
   };
 
   // ---------- Estado ----------
@@ -99,57 +76,430 @@
   let animationFrame = null;
   let canciones = [];
   let playlists = [];
-  let terminoBusqueda = "";
-  let vistaActual = "todas"; // "todas" | "musica" | "buscar"
-  let submenuAbierto = false;
-  let playlistActiva = null; // array de canciones de la playlist en reproducción
-  let favoritoLock = Promise.resolve();
+  let playlistAbierta = null;
+  let favoritosUsuario = [];
+  let favoritosPlaylistUsuario = [];
+  let recientesIds = [];
+  let playlistActiva = null;
+  let audioUrlActual = null;
+  let audioUrlPreload = null;
+  let appIniciada = false;
 
-  function escapeHtml(texto) {
-    const div = document.createElement("div");
-    div.textContent = texto || "";
-    return div.innerHTML;
+  // Estado de vistas
+  let view = "home";         // "home" | "collection" | "library" | "playlist" | "now"
+  let tab = "all";           // "all" | "music" | "playlists"
+  let lastCollection = "all";
+  let returnView = "home";
+  let shuffle = false;
+  let sort = false;
+  let nowReturn = "home";
+  let nowReturnScroll = 0;
+  let restoreScroll = null;
+  let playbackOrigin = { type: "Biblioteca", name: "Todas las canciones" };
+  let playbackShuffle = false;
+  let repeatMode = "all";
+  let queueOriginal = [];
+  let playbackToken = 0;
+
+  // Profile Drawer state
+  let drawerOpen = false;
+
+  // External links (original URLs from project)
+  const EXTERNAL_LINKS = {
+    fiverr: "https://es.fiverr.com/sellers/sparky5494",
+    github: "https://mauricio5494.github.io/matriz-portfolio/",
+    linkedin: "https://www.linkedin.com/in/mauricio-gori-lluberas-155927452/",
+    paypal: "https://www.paypal.com/ncp/payment/DRXREEXKF8PNS",
+    descargar: "https://www.audioforges.com/youtube-to-wav",
+  };
+
+  // Busqueda
+  let terminoBusqueda = "";
+  let debounceBusqueda = null;
+
+  // Guardas
+  let viewBuscar = false;
+  let renderizando = false;
+  let renderPendiente = false;
+  let previousCancionIds = new Set();
+  let isSmartRefreshing = false;
+
+  // Toast timer
+  let toastTimer = null;
+
+  // --- Cleanup tracking ---
+  const eventCleanups = [];
+  function on(element, event, handler, options) {
+    element.addEventListener(event, handler, options);
+    eventCleanups.push({ element, event, handler, options });
+  }
+  function offAll() {
+    for (const { element, event, handler, options } of eventCleanups) {
+      element.removeEventListener(event, handler, options);
+    }
+    eventCleanups.length = 0;
+  }
+  // Exponer para debug si se necesita
+  window.__auralisCleanup = offAll;
+
+  // ---------- Utilidades ----------
+  function esc(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+  function count(n) { return `${n} ${n === 1 ? 'canción' : 'canciones'}`; }
+
+  function tagsHTML(tags) {
+    if (!tags || !tags.length) return "";
+    return `<div class="tags-chips">${tags.map(t => `<span class="tag-chip">${esc(t)}</span>`).join("")}</div>`;
+  }
+
+  function colorParaNombre(nombre) {
+    let hash = 0;
+    for (let i = 0; i < nombre.length; i++) hash = ((hash << 5) - hash) + nombre.charCodeAt(i);
+    hash |= 0;
+    return `hsl(${Math.abs(hash) % 360}, 65%, 45%)`;
+  }
+
+  function formatearTiempo(segundos) {
+    segundos = Number.isFinite(segundos) && segundos >= 0 ? segundos : 0;
+    const m = Math.floor(segundos / 60);
+    const s = Math.floor(segundos % 60);
+    return `${m}:${s < 10 ? "0" : ""}${s}`;
+  }
+
+  function coverHTML(item, extra = "") {
+    if (item.portadaUrl) {
+      return `<span class="cover ${extra}" style="--art:#333" aria-hidden="true"><img src="${esc(item.portadaUrl)}" alt=""></span>`;
+    }
+    const color = colorParaNombre(item.nombre);
+    const letra = (item.nombre || "?").charAt(0).toUpperCase();
+    return `<span class="cover ${extra}" style="--art:${color}" aria-hidden="true">${esc(letra)}</span>`;
+  }
+
+  function songRow(s, context) {
+    const isCurrent = currentTrack && currentTrack.id === s.id;
+    const fav = favoritosUsuario.some(f => f.usuarioId === currentUser?.id && f.cancionId === s.id);
+    const menuSvg = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg>`;
+    const tags = tagsHTML(s.tags);
+    return `<div class="song-row ${isCurrent ? 'current' : ''}" data-song-row="${s.id}">
+      <button class="song-main" data-play="${s.id}" aria-label="Reproducir ${esc(s.nombre)}">
+        ${coverHTML(s)}
+        <span class="song-info">
+          <span class="song-name">${esc(s.nombre)}</span>
+          <span class="meta">${esc(s.artista)} · Local</span>
+          ${tags}
+        </span>
+      </button>
+      <button class="song-menu" data-more="${s.id}" data-fav="${fav ? 1 : 0}" aria-label="Opciones de ${esc(s.nombre)}">${menuSvg}</button>
+    </div>`;
+  }
+
+  function playlistTile(p, cls = "tile") {
+    const n = p.canciones ? p.canciones.length : 0;
+    const tags = tagsHTML(p.tags);
+    return `<button class="${cls}" data-playlist="${p.id}" aria-label="Abrir playlist ${esc(p.nombre)}, ${n} ${n === 1 ? 'canción' : 'canciones'}">
+      ${coverHTML(p)}
+      <span class="name">${esc(p.nombre)}</span>
+      <span class="meta">${count(n)}</span>
+      ${tags}
+    </button>`;
+  }
+
+  function sectionHead(title, action, label = "Ver todo") {
+    return `<div class="section-head"><h2>${esc(title)}</h2>${action ? `<button class="text-action" data-go="${action}">${esc(label)}</button>` : ''}</div>`;
+  }
+
+  // ---------- Profile Drawer utilities ----------
+  function abrirEnlaceExterno(url) {
+    window.open(url, "_blank", "noopener,noreferrer");
+  }
+
+  async function actualizarDrawerPerfil() {
+    if (!currentUser) return;
+    const color = colorParaNombre(currentUser.nombre);
+    if (currentUser.avatar) {
+      el.drawerAvatar.style.background = "transparent";
+      el.drawerAvatar.innerHTML = `<img src="${esc(currentUser.avatar)}" alt="" style="width:100%;height:100%;object-fit:cover;">`;
+    } else {
+      el.drawerAvatar.style.background = color;
+      el.drawerAvatar.textContent = (currentUser.nombre || "?").charAt(0).toUpperCase();
+    }
+    el.drawerName.textContent = currentUser.nombre;
+
+    // Actualizar sección de carpeta configurada en el drawer
+    const folderSection = $("folderConfigSection");
+    const folderNameEl = $("drawerFolderName");
+    const folderStatusEl = $("drawerFolderStatus");
+    const rescanBtn = $("drawerRescanBtn");
+
+    if (folderSection && folderNameEl && folderStatusEl && rescanBtn) {
+      if (directorioConfigurado) {
+        folderSection.style.display = "block";
+        folderNameEl.textContent = directorioConfigurado.name;
+        // Verificar realmente si el permiso sigue válido
+        if (directorioConfigurado._safUri) {
+          folderStatusEl.textContent = "Carpeta configurada · Acceso persistente";
+        } else {
+          folderStatusEl.textContent = "Permiso pendiente · Pulsa Reescanear para reconectar";
+        }
+        rescanBtn.disabled = false;
+      } else if (currentUser.nombreCarpetaConfigurada) {
+        // Hay nombre guardado pero no handle: permitir reconectar pulsando Reescanear
+        folderSection.style.display = "block";
+        folderNameEl.textContent = currentUser.nombreCarpetaConfigurada;
+        folderStatusEl.textContent = "Permiso pendiente · Pulsa Reescanear para reconectar";
+        rescanBtn.disabled = false;
+      } else {
+        folderSection.style.display = "none";
+      }
+    }
+
+    // Actualizar información de build en el drawer
+    actualizarBuildInfo();
+  }
+
+  function actualizarBuildInfo() {
+    const buildInfoEl = $("buildInfo");
+    if (!buildInfoEl) return;
+
+    // Mostrar solo en Android (Capacitor)
+    const isCapacitor = window.Capacitor && window.Capacitor.isNativePlatform();
+    if (!isCapacitor) {
+      buildInfoEl.style.display = "none";
+      return;
+    }
+
+    buildInfoEl.style.display = "block";
+
+    const versionNameEl = $("buildVersionName");
+    const versionCodeEl = $("buildVersionCode");
+    const bundleIdEl = $("buildBundleId");
+
+    if (versionNameEl && window.AuralisVersionName) {
+      versionNameEl.textContent = window.AuralisVersionName;
+    }
+    if (versionCodeEl && window.AuralisVersionCode) {
+      versionCodeEl.textContent = String(window.AuralisVersionCode);
+    }
+    if (bundleIdEl && window.AuralisBundleId) {
+      bundleIdEl.textContent = window.AuralisBundleId;
+    }
+  }
+
+  function abrirDrawer() {
+    drawerOpen = true;
+    actualizarDrawerPerfil();
+    el.drawerScrim.classList.add("open");
+    el.profileDrawer.classList.add("open");
+    el.profileDrawer.setAttribute("aria-hidden", "false");
+    el.drawerScrim.setAttribute("aria-hidden", "false");
+    document.body.classList.add("drawer-open");
+    el.drawerScroll.scrollTop = 0;
+    // Focus first focusable element for accessibility
+    setTimeout(() => {
+      const firstFocusable = el.profileDrawer.querySelector('button[class="menu-item"]');
+      if (firstFocusable) firstFocusable.focus();
+    }, 150);
+  }
+
+  function cerrarDrawer() {
+    if (!drawerOpen) return;
+    drawerOpen = false;
+    el.drawerScrim.classList.remove("open");
+    el.profileDrawer.classList.remove("open");
+    el.profileDrawer.setAttribute("aria-hidden", "true");
+    el.drawerScrim.setAttribute("aria-hidden", "true");
+    document.body.classList.remove("drawer-open");
+    // Return focus to profile button
+    el.profile.focus();
+  }
+
+  function handleDrawerAction(action) {
+    cerrarDrawer();
+    switch (action) {
+      case "carpeta":
+        configurarCarpeta();
+        break;
+      case "reescanear":
+        if (directorioConfigurado) {
+          // Guardia anti-concurrencia: escanearDirectorioSaf ya tiene su propia guardia
+          // pero también verificamos aquí para el caso File System Access API
+          if (escaneoEnProgreso) {
+            toast("Ya hay un escaneo en curso");
+            break;
+          }
+
+          // Usar función unificada que devuelve stats detallados
+          escanearDirectorioConfigurado().then(async resultado => {
+            await render();
+
+            // resultado puede ser number (legacy) u object (SAF)
+            if (typeof resultado === 'object' && resultado !== null) {
+              const stats = resultado;
+              if (stats.yaEnProgreso) {
+                toast("Ya hay un escaneo en curso");
+                return;
+              }
+              if (stats.error === "plugin_no_disponible") {
+                toast("El plugin de almacenamiento nativo no está disponible");
+                return;
+              }
+              if (stats.error === "permiso_expirado") {
+                // toast ya se mostró dentro de la función
+                return;
+              }
+
+              const partes = [];
+              if (stats.nuevos > 0) partes.push(`${stats.nuevos} nueva(s)`);
+              if (stats.duplicados > 0) partes.push(`${stats.duplicados} ya existía(n)`);
+              if (stats.incompatibles > 0) partes.push(`${stats.incompatibles} incompatible(s)`);
+              if (stats.errores > 0) partes.push(`${stats.errores} con error`);
+
+              const mensaje = partes.length > 0
+                ? `${partes.join(", ")}.`
+                : "Sin cambios.";
+              toast(mensaje);
+
+              if (stats.nuevos > 0) {
+                view = "library";
+                await render();
+              }
+            } else {
+              // Formato legacy (number)
+              const count = resultado;
+              toast(count > 0 ? `${count} canción(es) nueva(s)` : "Sin cambios");
+              if (count > 0) {
+                view = "library";
+                await render();
+              }
+            }
+          });
+        } else if (currentUser?.nombreCarpetaConfigurada) {
+          // Hay nombre guardado pero no handle: abrir selector (navegador recordará la elección)
+          configurarCarpeta();
+        } else {
+          toast("No hay carpeta configurada");
+        }
+        break;
+      case "refrescar":
+        caches.keys().then(keys => Promise.all(keys.map(k => caches.delete(k)))).then(() => {
+          toast("Caché limpiada. Recargando…");
+          location.reload();
+        });
+        break;
+      case "paypal":
+        abrirEnlaceExterno(EXTERNAL_LINKS.paypal);
+        break;
+      case "stats":
+        mostrarEstadisticas();
+        break;
+      case "all":
+      case "recent":
+        view = "home";
+        tab = "all";
+        render();
+        break;
+      case "fiverr":
+        abrirEnlaceExterno(EXTERNAL_LINKS.fiverr);
+        break;
+      case "github":
+        abrirEnlaceExterno(EXTERNAL_LINKS.github);
+        break;
+      case "linkedin":
+        abrirEnlaceExterno(EXTERNAL_LINKS.linkedin);
+        break;
+    }
+  }
+
+  // ---------- Actualizar avatar del usuario ----------
+  async function actualizarAvatarUsuario(userId, avatarDataUrl) {
+    if (!dbLista) return;
+    const tx = db.transaction("usuarios", "readwrite");
+    const store = tx.objectStore("usuarios");
+    const user = await new Promise((resolve) => {
+      const req = store.get(userId);
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => resolve(null);
+    });
+    if (user) {
+      user.avatar = avatarDataUrl;
+      await new Promise((resolve, reject) => {
+        const req = store.put(user);
+        req.onsuccess = resolve;
+        req.onerror = reject;
+      });
+    }
   }
 
   // ---------- IndexedDB ----------
   function openDB() {
     return new Promise((resolve, reject) => {
-      const request = indexedDB.open("AuralisDB", 5);
-      request.onupgradeneeded = (event) => {
-        const database = event.target.result;
-        if (!database.objectStoreNames.contains("usuarios")) {
-          const store = database.createObjectStore("usuarios", { keyPath: "id", autoIncrement: true });
-          store.createIndex("nombre", "nombre", { unique: false });
+      const req = indexedDB.open("AuralisDB", 10);
+      req.onupgradeneeded = (e) => {
+        const d = e.target.result;
+        if (!d.objectStoreNames.contains("usuarios")) {
+          const s = d.createObjectStore("usuarios", { keyPath: "id", autoIncrement: true });
+          s.createIndex("nombre", "nombre", { unique: false });
         }
-        if (!database.objectStoreNames.contains("canciones")) {
-          const store = database.createObjectStore("canciones", { keyPath: "id", autoIncrement: true });
-          store.createIndex("tipo", "tipo", { unique: false });
+        if (!d.objectStoreNames.contains("canciones")) {
+          const s = d.createObjectStore("canciones", { keyPath: "id", autoIncrement: true });
+          s.createIndex("tipo", "tipo", { unique: false });
         }
-        if (!database.objectStoreNames.contains("reproducciones")) {
-          database.createObjectStore("reproducciones", { keyPath: "id", autoIncrement: true });
+        if (!d.objectStoreNames.contains("reproducciones")) {
+          const s = d.createObjectStore("reproducciones", { keyPath: "id", autoIncrement: true });
+          s.createIndex("usuarioId", "usuarioId", { unique: false });
+        } else {
+          const tx = e.target.transaction;
+          const s = tx.objectStore("reproducciones");
+          if (!s.indexNames.contains("usuarioId")) s.createIndex("usuarioId", "usuarioId", { unique: false });
         }
-        if (!database.objectStoreNames.contains("favoritos")) {
-          database.createObjectStore("favoritos", { keyPath: "id", autoIncrement: true });
+        if (!d.objectStoreNames.contains("favoritos")) {
+          const s = d.createObjectStore("favoritos", { keyPath: "id", autoIncrement: true });
+          s.createIndex("usuarioId", "usuarioId", { unique: false });
+        } else {
+          const txUpg = e.target.transaction;
+          const s = txUpg.objectStore("favoritos");
+          if (!s.indexNames.contains("usuarioId")) s.createIndex("usuarioId", "usuarioId", { unique: false });
+        }
+        if (!d.objectStoreNames.contains("favoritosPlaylists")) {
+          const s = d.createObjectStore("favoritosPlaylists", { keyPath: "id", autoIncrement: true });
+          s.createIndex("usuarioId", "usuarioId", { unique: false });
+          s.createIndex("playlistId", "playlistId", { unique: false });
         }
       };
-      request.onsuccess = () => resolve(request.result);
-      request.onerror = () => reject(request.error);
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
     });
   }
 
-  function asignarIconosNav() {
-    el.iconInicio.src = ICON_AURALIS_LOGO;
-    el.iconBuscar.src = "./lupa.png";
-    el.iconBiblioteca.src = ICON_MUSIC_LIBRARY;
-    el.iconCrear.src = ICON_PLAYLISTS;
+  async function listarTodo() {
+    const tx = db.transaction("canciones", "readonly");
+    const store = tx.objectStore("canciones");
+    return await new Promise((resolve) => {
+      const req = store.getAll();
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => resolve([]);
+    });
+  }
 
-    const estiloImg = 'style="width:100%;height:100%;display:block;"';
-    el.miniPlay.innerHTML = `<img src="${ICON_PLAY}" ${estiloImg}>`;
-    el.npPlay.innerHTML = `<img src="${ICON_PLAY}" ${estiloImg}>`;
-    el.npPrev.innerHTML = `<img src="${ICON_PREVIOUS_TRACK}" ${estiloImg}>`;
-    el.npNext.innerHTML = `<img src="${ICON_NEXT_TRACK}" ${estiloImg}>`;
-    el.miniNext.innerHTML = `<img src="${ICON_NEXT_TRACK}" ${estiloImg}>`;
-    el.npLike.innerHTML = `<img src="${ICON_FAVORITES}" ${estiloImg}>`;
+  async function cargarRecientes() {
+    if (!currentUser || !dbLista) return [];
+    return new Promise((resolve) => {
+      const tx = db.transaction("reproducciones", "readonly");
+      const store = tx.objectStore("reproducciones");
+      const index = store.index("usuarioId");
+      const req = index.getAll(currentUser.id);
+      req.onsuccess = () => {
+        const reps = req.result.sort((a, b) => b.fecha - a.fecha);
+        const vistos = new Set();
+        const recs = [];
+        for (const r of reps) {
+          if (!vistos.has(r.cancionId)) { vistos.add(r.cancionId); recs.push(r.cancionId); if (recs.length >= 5) break; }
+        }
+        // Guardar todas las reproducciones para stats (limitar a últimas 500 para evitar memory leak)
+        window.reproduccionesUsuario = reps.slice(0, 500);
+        resolve(recs);
+      };
+      req.onerror = () => { window.reproduccionesUsuario = []; resolve([]); };
+    });
   }
 
   async function initDB() {
@@ -157,19 +507,17 @@
       db = await openDB();
       dbLista = true;
       await cargarUsuario();
-      await renderBiblioteca();
-      renderUsuarios();
+      appIniciada = true;
+      console.log("[Auralis] Build ID:", BUILD_ID);
+      console.log("[Auralis] App iniciada correctamente");
       asignarIconosNav();
-      if (!currentUser) {
-        el.modalUsers.classList.add("open");
-      }
+      if (!currentUser) el.modalUsers.classList.add("open");
     } catch (err) {
       console.error("Auralis: no se pudo abrir IndexedDB", err);
-      mostrarToast("No se pudo iniciar la base de datos local");
+      toast("No se pudo iniciar la base de datos local");
     }
   }
 
-  // ---------- Usuarios ----------
   async function cargarUsuario() {
     const tx = db.transaction("usuarios", "readonly");
     const store = tx.objectStore("usuarios");
@@ -177,24 +525,7 @@
       const req = store.getAll();
       req.onsuccess = () => resolve(req.result);
     });
-    if (users.length > 0) {
-      await setCurrentUser(users[0]);
-    }
-  }
-
-  async function setCurrentUser(user) {
-    currentUser = user;
-    el.userName.textContent = user.nombre;
-    el.userAvatar.textContent = (user.avatar || user.nombre.charAt(0).toUpperCase()).slice(0, 1);
-    el.userAvatar.style.background = colorParaUsuario(user.id);
-    renderBiblioteca();
-    renderUsuarios();
-    if (user.defaultFolder) {
-      el.folderPathSection.style.display = "block";
-      el.folderPathTexto.textContent = `Carpeta predeterminada: ${user.defaultFolder}`;
-    } else {
-      el.folderPathSection.style.display = "none";
-    }
+    if (users.length > 0) await setCurrentUser(users[0]);
   }
 
   function colorParaUsuario(id) {
@@ -202,652 +533,949 @@
     return colores[(id || 1) % colores.length];
   }
 
+  async function setCurrentUser(user) {
+    currentUser = user;
+    if (user.avatar) {
+      el.profile.innerHTML = `<img src="${esc(user.avatar)}" alt="" style="width:100%;height:100%;object-fit:cover;">`;
+      el.profile.style.background = "transparent";
+    } else {
+      el.profile.textContent = user.nombre.charAt(0).toUpperCase();
+      el.profile.style.background = colorParaUsuario(user.id);
+    }
+    await ensureFavoritosPlaylist();
+    recientesIds = await cargarRecientes();
+
+    // Cargar datos de carpeta configurada (solo nombre para UI, el handle se pide al interactuar)
+    await cargarDirectorioConfigurado();
+
+    render();
+    renderUsuarios();
+    actualizarDrawerPerfil();
+  }
+
   async function crearUsuario(nombre) {
-    if (!dbLista) { mostrarToast("Base de datos aún no está lista"); return; }
-    if (!nombre.trim()) {
-      mostrarToast("Escribe un nombre");
+    if (!dbLista) return;
+    if (!nombre.trim()) { toast("Escribe un nombre"); return; }
+    // Verificar si ya existe un usuario con ese nombre
+    const existing = await new Promise((resolve) => {
+      const tx = db.transaction("usuarios", "readonly");
+      const store = tx.objectStore("usuarios");
+      const index = store.index("nombre");
+      const req = index.getAll(nombre.trim());
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => resolve([]);
+    });
+    if (existing.length > 0) {
+      toast("Ese nombre ya existe");
       return;
     }
     const tx = db.transaction("usuarios", "readwrite");
     const store = tx.objectStore("usuarios");
     await new Promise((resolve) => {
-      const req = store.add({
-        nombre: nombre.trim(),
-        avatar: nombre.trim().charAt(0).toUpperCase(),
-        fechaCreacion: Date.now(),
-      });
+      const req = store.add({ nombre: nombre.trim(), avatar: "default-avatar.png", fechaCreacion: Date.now() });
       req.onsuccess = resolve;
     });
     el.newUserName.value = "";
-    const tx2 = db.transaction("usuarios", "readonly");
-    const store2 = tx2.objectStore("usuarios");
     const users = await new Promise((resolve) => {
-      const req = store2.getAll();
+      const req = db.transaction("usuarios", "readonly").objectStore("usuarios").getAll();
       req.onsuccess = () => resolve(req.result);
     });
-    const nuevo = users[users.length - 1];
-    await setCurrentUser(nuevo);
-    mostrarToast(`Sesión: ${nuevo.nombre}`);
-    if (!nuevo.defaultFolder) {
-      el.modalCarpeta.classList.add("open");
-    }
-  }
-
-  async function listarUsuarios() {
-    const tx = db.transaction("usuarios", "readonly");
-    const store = tx.objectStore("usuarios");
-    return await new Promise((resolve) => {
-      const req = store.getAll();
-      req.onsuccess = () => resolve(req.result);
-    });
+    await setCurrentUser(users[users.length - 1]);
+    toast(`Sesión: ${users[users.length - 1].nombre}`);
+    if (!users[users.length - 1].carpetaConfigurada) el.modalCarpeta.classList.add("open");
   }
 
   async function renderUsuarios() {
     el.userList.innerHTML = "";
-    const users = await listarUsuarios();
+    const users = await new Promise((resolve) => {
+      const req = db.transaction("usuarios", "readonly").objectStore("usuarios").getAll();
+      req.onsuccess = () => resolve(req.result);
+    });
+    // Deduplicar por nombre (mantener el primero)
+    const vistos = new Set();
     for (const user of users) {
+      if (vistos.has(user.nombre)) continue;
+      vistos.add(user.nombre);
+      const isActive = currentUser && user.id === currentUser.id;
       const node = document.createElement("div");
       node.className = "user-item";
-      const nombreUsuario = escapeHtml(user.nombre);
-      const inicialUsuario = (user.nombre || "").charAt(0).toUpperCase();
+      node.style.cursor = isActive ? "default" : "pointer";
+      const avatarHTML = user.avatar
+        ? `<img src="${esc(user.avatar)}" alt="" style="width:100%;height:100%;object-fit:cover;">`
+        : `<div class="avatar" style="width:100%;height:100%;display:grid;place-items:center;">${esc((user.nombre || "").charAt(0).toUpperCase())}</div>`;
       node.innerHTML = `
-        <div class="avatar" style="background:${colorParaUsuario(user.id)}">${inicialUsuario}</div>
-        <div class="name">${nombreUsuario}</div>
-        <button class="icon-btn" data-id="${user.id}" title="Seleccionar">✓</button>
+        <div class="avatar" style="width:36px;height:36px;border-radius:50%;overflow:hidden;background:${colorParaUsuario(user.id)};color:#120b09;font-weight:900;font-size:1rem;flex:none;">${avatarHTML}</div>
+        <div class="name" style="${isActive ? 'font-weight:700;color:var(--accent);' : ''}">${esc(user.nombre)}${isActive ? ' <span style="font-size:11px;opacity:.6;">(actual)</span>' : ''}</div>
+        <span class="check-indicator" style="${isActive ? 'width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:bold;' : 'width:24px;height:24px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;opacity:.5;'}">${isActive ? '✓' : ''}</span>
       `;
-      node.querySelector("button").addEventListener("click", async () => {
-        await setCurrentUser(user);
-        mostrarToast(`Sesión: ${user.nombre}`);
-        el.modalUsers.classList.remove("open");
-      });
+      if (!isActive) {
+        node.addEventListener("click", async () => {
+          const checkEl = node.querySelector(".check-indicator");
+          // Feedback visual inmediato
+          checkEl.style.background = "var(--accent)";
+          checkEl.style.borderColor = "var(--accent)";
+          checkEl.style.color = "#fff";
+          checkEl.textContent = "✓";
+          checkEl.style.opacity = "1";
+          node.style.transform = "scale(1.02)";
+          node.style.transition = "transform .1s";
+
+          // Actualizar avatar en header inmediatamente
+          if (user.avatar) {
+            el.profile.innerHTML = `<img src="${esc(user.avatar)}" alt="" style="width:100%;height:100%;object-fit:cover;">`;
+            el.profile.style.background = "transparent";
+          } else {
+            el.profile.textContent = user.nombre.charAt(0).toUpperCase();
+            el.profile.style.background = colorParaUsuario(user.id);
+          }
+
+          await setCurrentUser(user);
+          toast(`Sesión: ${user.nombre}`);
+
+          // Pequeña pausa para que se vea el feedback, luego cerrar modal
+          setTimeout(() => {
+            el.modalUsers.classList.remove("open");
+          }, 150);
+        });
+      }
       el.userList.appendChild(node);
     }
   }
 
-  // ---------- Biblioteca local ----------
-  function colorParaNombre(nombre) {
-    let hash = 0;
-    for (let i = 0; i < nombre.length; i++) {
-      hash = ((hash << 5) - hash) + nombre.charCodeAt(i);
-      hash |= 0;
+  async function asignarIconosNav() {
+    if (window.ICONS) {
+      el.iconInicio.src = window.ICONS.auralisLogo || "icono-home.png";
+      el.iconOperaciones.src = window.ICONS.carpetaMusica || "carpeta-musica.png";
+      el.iconBiblioteca.src = window.ICONS.musicLibrary || "carpeta-musica.png";
+      el.iconCrear.src = window.ICONS.playlists || "carpeta-musica.png";
     }
-    const h = Math.abs(hash) % 360;
-    return `hsl(${h}, 65%, 45%)`;
   }
 
-  function portadaHTML(nombre, portadaUrl) {
-    if (portadaUrl) {
-      return `
-        <img src="${portadaUrl}" alt="Portada" style="width:100%;height:100%;object-fit:cover;display:block;">
-      `;
+  // ---------- Colecciones ----------
+  function getSong(id) { return canciones.find(s => s.id === id); }
+
+  function collection(key) {
+    if (key === "favorites") return canciones.filter(s => favoritosUsuario.some(f => f.usuarioId === currentUser?.id && f.cancionId === s.id));
+    if (key === "popular") return [...canciones].sort((a, b) => (b.reproducciones || 0) - (a.reproducciones || 0));
+    if (key === "recent") return recientesIds.map(getSong).filter(Boolean);
+    if (key === "added") return [...canciones].sort((a, b) => (b.fechaAgregado || 0) - (a.fechaAgregado || 0));
+    return canciones;
+  }
+
+  const collectionNames = {
+    all: "Todas las canciones",
+    favorites: "Tus favoritos",
+    popular: "Más escuchadas",
+    recent: "Reproducidas recientemente",
+    added: "Añadidas recientemente",
+  };
+
+  function playlistSongs() {
+    const p = playlists.find(x => x.id === playlistAbierta);
+    if (!p) return [];
+    let arr = (p.canciones || []).map(getSong).filter(Boolean);
+    if (sort) arr = [...arr].sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
+    return arr;
+  }
+
+  // ---------- Quick items ----------
+  function quickItems() {
+    return [
+      { name: "Tus favoritos", icon: window.ICONS?.quickFavorites, color: "#692CA7", key: "favorites" },
+      { name: "Todas las canciones", icon: window.ICONS?.quickAllSongs, color: "#B02781", key: "all" },
+      { name: "Más escuchadas", icon: window.ICONS?.quickMostPlayed, color: "#365B91", key: "popular" },
+      { name: "Reproducidas recientemente", icon: window.ICONS?.quickRecentlyPlayed, color: "#337B72", key: "recent" },
+      { name: "Añadidas recientemente", icon: window.ICONS?.quickRecentlyAdded, color: "#9E663B", key: "added" },
+    ];
+  }
+
+  // ---------- Render ----------
+  function songListHTML(items) {
+    if (!items.length) return `<p class="empty">No hay canciones para mostrar.</p>`;
+    return `<div class="song-list">${items.map(s => songRow(s)).join("")}</div>`;
+  }
+
+  async function render() {
+    if (!dbLista) return;
+    if (renderizando) { renderPendiente = true; return; }
+    renderizando = true;
+    try {
+      const todo = await listarTodo();
+      // Filtrar playlists por usuario actual (cada usuario tiene sus playlists)
+      // Las canciones son globales (compartidas entre todos los usuarios)
+      const currentUserId = currentUser?.id;
+      playlists = todo.filter(i => i.tipo === "playlist" && i.usuarioId === currentUserId);
+      let listaCanciones = todo.filter(i => i.tipo !== "playlist");
+      bibliotecaCompleta = new Map(listaCanciones.map(({ archivo, ...cancionSinArchivo }) => [cancionSinArchivo.id, cancionSinArchivo]));
+
+      // Detectar nuevas
+      const currentIds = new Set(listaCanciones.map(c => c.id));
+      const nuevasCancionIds = new Set();
+      currentIds.forEach(id => { if (!previousCancionIds.has(id)) nuevasCancionIds.add(id); });
+      // Limitar previousCancionIds a 1000 entradas para evitar memory leak
+      if (previousCancionIds.size > 1000) {
+        const arr = Array.from(currentIds);
+        previousCancionIds = new Set(arr.slice(-1000));
+      } else {
+        previousCancionIds = currentIds;
+      }
+
+      // No almacenar Blobs en memoria: solo metadatos. Los Blobs están en IndexedDB.
+      canciones = listaCanciones.map(({ archivo, ...rest }) => rest);
+
+      // Cargar favoritos (usando índice por usuario para eficiencia)
+      if (currentUser) {
+        favoritosUsuario = await new Promise((resolve) => {
+          const tx = db.transaction("favoritos", "readonly");
+          const store = tx.objectStore("favoritos");
+          let index;
+          try { index = store.index("usuarioId"); } catch { index = null; }
+          if (index) {
+            const req = index.getAll(currentUser.id);
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => resolve([]);
+          } else {
+            const req = store.getAll();
+            req.onsuccess = () => resolve(req.result.filter(f => f.usuarioId === currentUser.id));
+            req.onerror = () => resolve([]);
+          }
+        });
+        // Cargar favoritos de playlists (usando índice por usuario)
+        favoritosPlaylistUsuario = await new Promise((resolve) => {
+          const tx = db.transaction("favoritosPlaylists", "readonly");
+          const store = tx.objectStore("favoritosPlaylists");
+          let index;
+          try { index = store.index("usuarioId"); } catch { index = null; }
+          if (index) {
+            const req = index.getAll(currentUser.id);
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => resolve([]);
+          } else {
+            const req = store.getAll();
+            req.onsuccess = () => resolve(req.result.filter(f => f.usuarioId === currentUser.id));
+            req.onerror = () => resolve([]);
+          }
+        });
+      } else {
+        favoritosUsuario = [];
+        favoritosPlaylistUsuario = [];
+      }
+
+      // Validar playlistAbierta
+      if (playlistAbierta !== null && !playlists.some(p => p.id === playlistAbierta)) {
+        playlistAbierta = null;
+        shuffle = false;
+        sort = false;
+      }
+
+      el.screen.classList.add("view-exiting");
+      await new Promise(resolve => setTimeout(resolve, 100));
+      doRender();
+      el.screen.classList.remove("view-exiting");
+    } finally {
+      renderizando = false;
+      if (renderPendiente) {
+        renderPendiente = false;
+        queueMicrotask(() => render().catch(console.error));
+      }
     }
-    const color = colorParaNombre(nombre);
-    const letra = (nombre || "?").charAt(0).toUpperCase();
+  }
+
+  let bibliotecaCompleta = new Map();
+
+  function doRender() {
+    const scroller = el.scroll;
+    const y = scroller.scrollTop;
+
+    if (view === "now" && !currentTrack) view = nowReturn;
+    $("app").classList.toggle("is-now", view === "now");
+    const dock = document.querySelector(".bottom-dock");
+    dock.inert = view === "now";
+    dock.setAttribute("aria-hidden", String(view === "now"));
+
+    // FAB
+    el.fabCrearPlaylist.classList.toggle("visible", view === "home" && tab === "playlists" && !playlistAbierta);
+
+    // Navegación
+    const navActive = view === "playlist" ? returnView : view;
+    [el.navInicio, el.navOperaciones, el.navBiblioteca, el.navCrear].forEach(b => {
+      const active = b.dataset.nav === (navActive === "library" ? "library" : "home") && view !== "now";
+      b.classList.toggle("active", active);
+      if (active) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+    });
+
+    // Home header
+    el.homeHeader.hidden = view !== "home";
+    document.querySelectorAll("[data-tab]").forEach(b =>
+      b.setAttribute("aria-selected", b.dataset.tab === tab ? "true" : "false")
+    );
+
+    // Render según vista
+    if (view === "home") {
+      el.screen.setAttribute("aria-label", `Inicio: ${tab}`);
+      el.screen.innerHTML = tab === "music" ? renderHomeMusic() : tab === "all" ? renderHomeAll() : renderHomePlaylists();
+    } else if (view === "collection") {
+      el.screen.setAttribute("aria-label", collectionNames[lastCollection] || "Colección");
+      if (lastCollection === "favorites") {
+        el.screen.innerHTML = backHead(collectionNames[lastCollection] || "Colección", true) +
+          `<div id="results">${renderFavoritesView()}</div>`;
+      } else {
+        el.screen.innerHTML = backHead(collectionNames[lastCollection] || "Colección", true) +
+          `<div id="results">${songListHTML(collection(lastCollection))}</div>`;
+      }
+      const si = $("searchInput");
+      if (si) si.addEventListener("input", (e) => filterList(collection(lastCollection), e.target.value));
+    } else if (view === "library") {
+      el.screen.setAttribute("aria-label", "Tu biblioteca");
+      el.screen.innerHTML = backHead("Tu biblioteca") +
+        `<section>${sectionHead("Playlists")}<div class="playlist-grid--three">${playlists.map(p => playlistTile(p, "tile")).join("") || '<p class="empty">No hay playlists</p>'}</div></section>` +
+        `<section class="section">${sectionHead("Canciones")}${songListHTML(canciones)}</section>`;
+    } else if (view === "playlist") {
+      const p = playlists.find(x => x.id === playlistAbierta);
+      if (!p) { view = "home"; return render(); }
+      el.screen.setAttribute("aria-label", p.nombre);
+      const songs = playlistSongs();
+      el.screen.innerHTML = `
+        <div class="playlist-hero">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <button class="back" data-back aria-label="Volver">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5-7 7 7 7"/></svg>
+            </button>
+            <label class="search" style="flex:1">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>
+              <input id="searchInput" type="search" placeholder="Buscar en la playlist" aria-label="Buscar en la playlist">
+            </label>
+          </div>
+          ${coverHTML(p)}
+          <h1 class="view-title" style="align-self:center">${esc(p.nombre)}</h1>
+          <p class="meta" style="align-self:center">${count(songs.length)}</p>
+          <div class="actions">
+            <button data-sort aria-label="Ordenar canciones" ${songs.length ? "" : "disabled"} title="Orden: ${sort ? "alfabético" : "original"}">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h8"/></svg>
+              <span class="pd-sort-label">${sort ? "A-Z" : "Original"}</span>
+            </button>
+            <button data-shuffle aria-label="Aleatorio" aria-pressed="${shuffle}" class="${shuffle ? "active-shuffle" : ""}" ${songs.length ? "" : "disabled"}>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h3c5 0 7 12 12 12h3m-4-4 4 4-4 4M3 18h3c5 0 7-12 12-12h3m-4-4 4-4-4 4"/></svg>
+              <span class="pd-shuffle-label">${shuffle ? "Aleatorio" : "Secuencial"}</span>
+            </button>
+            <button class="play-big" data-playlist-play ${songs.length ? "" : "disabled"} aria-label="Reproducir playlist">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path class="fill-icon" d="M8 4v16l13-8z" style="fill:currentColor;stroke:none"/></svg>
+            </button>
+          </div>
+        </div>
+        <button class="add" data-add>
+          ${coverHTML({ nombre: "+", portadaUrl: null }, "")}
+          <span>Agregar canciones</span>
+        </button>
+        <div id="results">${songListHTML(songs)}</div>
+      `;
+      const si = $("searchInput");
+      if (si) si.addEventListener("input", (e) => filterList(playlistSongs(), e.target.value));
+    } else if (view === "buscar") {
+      el.screen.setAttribute("aria-label", "Buscar por tag");
+      el.screen.innerHTML = backHead("Buscar por tag", true) + `<div id="results">${renderBuscarTags()}</div>`;
+      const si = $("searchInput");
+      if (si) {
+        si.value = terminoBusqueda;
+        si.addEventListener("input", (e) => {
+          terminoBusqueda = e.target.value;
+          $("results").innerHTML = renderBuscarTags();
+        });
+      }
+    } else if (view === "now") {
+      renderNow();
+    }
+
+    scroller.scrollTop = restoreScroll ?? 0;
+    restoreScroll = null;
+    updateMini();
+  }
+
+  const playerIcons = {
+    down: '<path d="m5 9 7 7 7-7"/>',
+    more: '<circle cx="12" cy="5" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="12" cy="19" r="1.4"/>',
+    heart: '<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8Z"/>',
+    shuffle: '<path d="M3 5h2c5 0 9 14 14 14h2m-4-4 4 4-4 4M3 19h2c2.7 0 5-4 7-7s4.3-7 7-7h2m-4-4 4 4-4 4"/>',
+    repeat: '<path d="m17 2 4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4m14-1v2a3 3 0 0 1-3 3H3"/>',
+    prev: '<path fill="currentColor" stroke="none" d="M20 5v14L8 12zM3 5h3v14H3z"/>',
+    next: '<path fill="currentColor" stroke="none" d="M4 5v14l12-7zm14 0h3v14h-3z"/>',
+    play: '<path fill="currentColor" stroke="none" d="M8 4v16l13-8z"/>',
+    pause: '<path fill="currentColor" stroke="none" d="M6 4h4v16H6zm8 0h4v16h-4z"/>',
+    queue: '<path d="M3 5h18M3 12h18M3 19h12"/>',
+    add: '<path d="M3 5h14M3 10h14M3 15h7m7-2v8m-4-4h8"/>',
+    edit: '<path d="m15 4 5 5M4 20l5-1L21 7l-5-5L4 14z"/>',
+    cover: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8" cy="8" r="2"/><path d="m3 17 6-6 4 4 3-3 5 5"/>',
+    trash: '<path d="M3 6h18M8 6V3h8v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/>',
+    remove: '<path d="m6 6 12 12M18 6 6 18"/>'
+  };
+  function playerIcon(name) { return `<svg viewBox="0 0 24 24" aria-hidden="true">${playerIcons[name] || playerIcons.more}</svg>`; }
+  function currentDuration() {
+    const d = el.audioPlayer.duration;
+    return Number.isFinite(d) && d > 0 ? d : Math.max(0, Number(currentTrack?.duracion) || 0);
+  }
+  function renderNow() {
+    const s = currentTrack;
+    if (!s) return;
+    const fav = favoritosUsuario.some(f => f.usuarioId === currentUser?.id && f.cancionId === s.id);
+    el.screen.setAttribute("aria-label", "Reproductor expandido");
+    el.screen.innerHTML = `<section class="now-player" style="--now-tint:${colorParaNombre(s.nombre || '?').replace(', 65%, 45%', ', 38%, 26%')}">
+      <div class="now-top">
+        <button data-back aria-label="Contraer reproductor">${playerIcon('down')}</button>
+        <div><small>Reproduciendo desde ${esc(playbackOrigin.type)}</small><strong class="now-source">${esc(playbackOrigin.name)}</strong></div>
+        <button data-more="${s.id}" aria-label="Opciones de canción">${playerIcon('more')}</button>
+      </div>
+      ${coverHTML(s, 'now-cover')}
+      <div class="now-track"><div class="now-track-info"><h2 class="now-title">${esc(s.nombre)}</h2>
+        <p class="now-artist">${esc(s.artista || 'Desconocido')} · Local</p></div>
+        <button class="now-fav" data-now-fav="${s.id}" aria-label="${fav ? 'Quitar de favoritos' : 'Agregar a favoritos'}" aria-pressed="${fav}">${playerIcon('heart')}</button>
+      </div>
+      <div class="now-progress"><input class="seek" type="range" id="seekBar" min="0" max="${currentDuration() || 1}" step="0.1" value="0" aria-label="Posición de reproducción">
+        <div class="now-times"><span id="nowElapsed">0:00</span><span id="nowDuration">${formatearTiempo(currentDuration())}</span></div></div>
+      <div class="now-controls">
+        <button data-now-shuffle aria-label="Reproducción aleatoria" aria-pressed="${playbackShuffle}">${playerIcon('shuffle')}</button>
+        <button data-prev aria-label="Anterior">${playerIcon('prev')}</button>
+        <button data-toggle class="play-big" aria-label="${isPlaying ? 'Pausar' : 'Reproducir'}">${playerIcon(isPlaying ? 'pause' : 'play')}</button>
+        <button data-next aria-label="Siguiente">${playerIcon('next')}</button>
+        <button data-now-repeat aria-label="Repetición: ${repeatMode}" aria-pressed="${repeatMode !== 'off'}">${playerIcon('repeat')}<span class="now-repeat-one" ${repeatMode === 'one' ? '' : 'hidden'}>1</span></button>
+      </div>
+      <div class="now-tools"><button data-pick="${s.id}" aria-label="Agregar a una playlist">${playerIcon('add')}<span>Playlist</span></button>
+      <button data-now-queue aria-label="Cola de reproducción">${playerIcon('queue')}<span>Cola</span></button></div>
+    </section>`;
+    const seek = $("seekBar");
+    seek.addEventListener('input', () => {
+      if (Number.isFinite(el.audioPlayer.duration) && el.audioPlayer.duration > 0) {
+        el.audioPlayer.currentTime = Number(seek.value);
+        updateNowProgress();
+      }
+    });
+    // Tomar color de una portada real cuando el recurso permite leer sus píxeles.
+    const root = el.screen.querySelector('.now-player');
+    const img = root.querySelector('.now-cover img');
+    if (img) {
+      const tint = () => {
+        if (!root.isConnected || !img.naturalWidth) return;
+        try {
+          const canvas = document.createElement('canvas'); canvas.width = canvas.height = 12;
+          const ctx = canvas.getContext('2d'); ctx.drawImage(img, 0, 0, 12, 12);
+          const pixels = ctx.getImageData(0, 0, 12, 12).data;
+          let r=0,g=0,b=0,n=0;
+          for (let i=0;i<pixels.length;i+=4) {
+            if (pixels[i+3] < 100) continue;
+            r+=pixels[i]; g+=pixels[i+1]; b+=pixels[i+2]; n++;
+          }
+          if (n) root.style.setProperty('--now-tint', `rgb(${Math.round(r/n*.52)},${Math.round(g/n*.52)},${Math.round(b/n*.52)})`);
+        } catch { /* mantener color de respaldo */ }
+      };
+      if (img.complete) tint(); else img.addEventListener('load', tint, { once:true });
+    }
+    updateNowProgress();
+  }
+  function updateNowProgress() {
+    if (view !== 'now') return;
+    const seek = $("seekBar"); if (!seek) return;
+    const dur = currentDuration(), pos = Math.max(0, Math.min(dur, el.audioPlayer.currentTime || 0));
+    seek.max = dur || 1; seek.disabled = !dur || !Number.isFinite(el.audioPlayer.duration);
+    seek.value = pos; seek.style.setProperty('--played', `${dur ? pos/dur*100 : 0}%`);
+    $("nowElapsed").textContent = formatearTiempo(pos);
+    $("nowDuration").textContent = formatearTiempo(dur);
+  }
+  function updateNowControls() {
+    if (view !== 'now') return;
+    const play = el.screen.querySelector('[data-toggle]');
+    if (play) { play.innerHTML = playerIcon(isPlaying ? 'pause' : 'play'); play.setAttribute('aria-label', isPlaying ? 'Pausar' : 'Reproducir'); }
+    const fav = el.screen.querySelector('[data-now-fav]');
+    if (fav) { const on = favoritosUsuario.some(f => f.usuarioId === currentUser?.id && f.cancionId === currentTrack?.id);
+      fav.setAttribute('aria-pressed', String(on)); fav.setAttribute('aria-label', on ? 'Quitar de favoritos' : 'Agregar a favoritos'); }
+    const sh = el.screen.querySelector('[data-now-shuffle]');
+    if (sh) sh.setAttribute('aria-pressed', String(playbackShuffle));
+    const re = el.screen.querySelector('[data-now-repeat]');
+    if (re) { re.setAttribute('aria-pressed', String(repeatMode !== 'off')); re.setAttribute('aria-label', 'Repetición: ' + ({off:'desactivada',all:'cola',one:'canción'}[repeatMode])); re.querySelector('.now-repeat-one').hidden = repeatMode !== 'one'; }
+    updateNowProgress();
+  }
+
+  function backHead(title, withSearch = false) {
+    return `<div class="view-header">
+      <button class="back" data-back aria-label="Volver">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5-7 7 7 7"/></svg>
+      </button>
+      <h1 class="view-title">${esc(title)}</h1>
+      ${withSearch ? `<label class="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>
+        <input id="searchInput" type="search" aria-label="Buscar canción o artista" placeholder="Buscar canción o artista">
+      </label>` : ""}
+    </div>`;
+  }
+
+  function renderHomeMusic() {
+    const masEscuchadas = collection("popular").slice(0, 4);
+    const añadidasRecientemente = collection("added").slice(0, 5);
     return `
-      <div class="card-cover" style="background:${color}; color:#000">${letra}</div>
+      <section class="section" style="margin-top:4px">
+        ${sectionHead("Canciones más escuchadas")}
+        <div class="song-list" style="padding:0 var(--edge)">
+          ${songListHTML(masEscuchadas) || '<p class="empty">No hay canciones con reproducciones.</p>'}
+        </div>
+      </section>
+      <section class="section">
+        ${sectionHead("Canciones añadidas recientemente")}
+        <div class="song-list" style="padding:0 var(--edge)">
+          ${songListHTML(añadidasRecientemente) || '<p class="empty">No hay canciones añadidas recientemente.</p>'}
+        </div>
+      </section>
+      <section class="section">
+        ${sectionHead("Todas las canciones")}
+        <div class="song-list" style="padding:0 var(--edge)">
+          ${songListHTML(canciones) || '<p class="empty">No hay canciones disponibles.</p>'}
+        </div>
+      </section>
     `;
   }
 
-  function obtenerDuracion(blob) {
-    return new Promise((resolve) => {
-      const audio = new Audio();
-      const url = URL.createObjectURL(blob);
-      audio.onloadedmetadata = () => {
-        URL.revokeObjectURL(url);
-        resolve(Math.floor(audio.duration) || 0);
-      };
-      audio.onerror = () => {
-        URL.revokeObjectURL(url);
-        resolve(0);
-      };
-      audio.src = url;
+  function renderHomeAll() {
+    const q = quickItems();
+    // ---------- 1. Recientes (canciones reproducidas recientemente) ----------
+    const recentSongs = collection("recent").slice(0, 6);
+
+    // ---------- 2. Playlists favoritas (incluye la playlist persistente "Favoritos") ----------
+    const favPlaylists = playlists.filter(p =>
+      favoritosPlaylistUsuario.some(f => f.usuarioId === currentUser?.id && f.playlistId === p.id) || p.favoritos === true
+    ).slice(0, 6);
+
+    // ---------- 3. Volver a escuchar (canciones que hace rato no se escuchan) ----------
+    const cancionesOlvidadas = cancionesOlvidadasParaVolverAEscuchar();
+
+    return `
+      <div class="quick-grid" aria-label="Accesos rápidos">
+        ${q.map(item => `
+          <button class="quick" data-go="${esc(item.key)}" aria-label="${esc(item.name)}">
+            <span class="cover" style="--art:${item.color}" aria-hidden="true"><img class="quick-glyph" src="${item.icon}" alt=""></span>
+            <span class="quick-name">${esc(item.name)}</span>
+          </button>
+        `).join("")}
+      </div>
+      <section class="section">
+        ${sectionHead("Recientes", "recent")}
+        <div class="song-list" style="padding:0 var(--edge)">
+          ${recentSongs.map(s => songRow(s)).join("") || '<p class="empty">No hay canciones recientes.</p>'}
+        </div>
+      </section>
+
+      <section class="section">
+        ${sectionHead("Playlists favoritas", "playlists")}
+        <div class="playlist-grid--three">
+          ${favPlaylists.map(p => playlistTile(p, "tile")).join("") || '<p class="empty" style="grid-column:1/-1">No hay playlists favoritas.</p>'}
+        </div>
+      </section>
+
+      <section class="section">
+        ${sectionHead("Volver a escuchar", null)}
+        <div class="song-list" style="padding:0 var(--edge)">
+          ${cancionesOlvidadas.map(s => songRow(s)).join("") || '<p class="empty">No hay canciones para volver a escuchar.</p>'}
+        </div>
+      </section>
+    `;
+  }
+
+  // ---------- Canciones que hace rato que el usuario no escucha ----------
+  function cancionesOlvidadasParaVolverAEscuchar() {
+    if (!window.reproduccionesUsuario || window.reproduccionesUsuario.length === 0) return [];
+    // Última fecha de reproducción por canción
+    const ultimaPorCancion = {};
+    for (const r of window.reproduccionesUsuario) {
+      if (r.usuarioId !== currentUser?.id) continue;
+      const prev = ultimaPorCancion[r.cancionId];
+      if (!prev || r.fecha > prev.fecha) ultimaPorCancion[r.cancionId] = r;
+    }
+    const ahora = Date.now();
+    // Umbral: canciones cuya última reproducción fue hace más de 7 días
+    const umbralDias = 7;
+    const umbralMs = umbralDias * 24 * 60 * 60 * 1000;
+    const olvidadas = Object.values(ultimaPorCancion)
+      .filter(r => ahora - r.fecha > umbralMs)
+      .sort((a, b) => a.fecha - b.fecha) // las más antiguas primero
+      .map(r => getSong(r.cancionId))
+      .filter(Boolean)
+      .slice(0, 6);
+    return olvidadas;
+  }
+
+  function renderHomePlaylists() {
+    // Playlists más "escuchadas" = las con más canciones (proxy de reproducciones)
+    const masEscuchadas = [...playlists]
+      .sort((a, b) => (b.canciones?.length || 0) - (a.canciones?.length || 0))
+      .slice(0, 4);
+    // Playlists añadidas recientemente = por fecha de creación
+    const añadidasRecientemente = [...playlists]
+      .sort((a, b) => (b.fechaCreacion || 0) - (a.fechaCreacion || 0))
+      .slice(0, 5);
+    return `
+      <section class="section" style="margin-top:4px">
+        ${sectionHead("Playlist más escuchadas")}
+        <div class="playlist-grid--three">
+          ${masEscuchadas.map(p => playlistTile(p, "tile")).join("") || '<p class="empty" style="grid-column:1/-1">No hay playlists con canciones.</p>'}
+        </div>
+      </section>
+      <section class="section">
+        ${sectionHead("Playlists añadidas recientemente")}
+        <div class="playlist-grid--three">
+          ${añadidasRecientemente.map(p => playlistTile(p, "tile")).join("") || '<p class="empty" style="grid-column:1/-1">No hay playlists añadidas recientemente.</p>'}
+        </div>
+      </section>
+      <section class="section">
+        ${sectionHead("Playlists", "playlists")}
+        <div class="playlist-grid--three">
+          ${playlists.map(p => playlistTile(p, "tile")).join("") || '<p class="empty">No hay playlists</p>'}
+        </div>
+      </section>
+    `;
+  }
+
+  function renderFavoritesView() {
+    const favPlaylists = playlists.filter(p => favoritosPlaylistUsuario.some(f => f.usuarioId === currentUser?.id && f.playlistId === p.id));
+    const favSongs = canciones.filter(s => favoritosUsuario.some(f => f.usuarioId === currentUser?.id && f.cancionId === s.id));
+    let html = "";
+    if (favPlaylists.length > 0) {
+      html += `<section style="margin-bottom:22px">${sectionHead("Playlists favoritas")}<div class="playlist-grid--three">${favPlaylists.map(p => playlistTile(p, "tile")).join("")}</div></section>`;
+    } else {
+      html += `<section style="margin-bottom:22px">${sectionHead("Playlists favoritas")}<div class="playlist-grid--three"><p class="empty" style="grid-column:1/-1">No hay playlists favoritas.</p></div></section>`;
+    }
+    html += `${sectionHead("Canciones favoritas")}${songListHTML(favSongs)}`;
+    return html;
+  }
+
+  function renderBuscarTags() {
+    const q = terminoBusqueda;
+    const esBusquedaTag = q.startsWith("@");
+    const tag = esBusquedaTag ? q.slice(1).toLowerCase().trim() : "";
+    const texto = q.toLowerCase().trim();
+
+    let cancionesResult = canciones.filter(s => {
+      const hayNombre = (s.nombre + " " + s.artista + " " + (s.album || "")).toLowerCase().includes(texto);
+      const hayTag = esBusquedaTag && tag && (s.tags || []).some(t => t.toLowerCase().includes(tag));
+      return hayNombre || hayTag;
     });
-  }
-
-  async function guardarCancion(archivo, portadaBlob) {
-    return new Promise((resolve, reject) => {
-      const lector = new FileReader();
-      lector.onload = async () => {
-        const arrayBuffer = lector.result;
-        const blob = new Blob([arrayBuffer], { type: archivo.type });
-        const duracion = await obtenerDuracion(blob);
-        const cancion = {
-          nombre: archivo.name.replace(/\.[^/.]+$/, ""),
-          artista: "Desconocido",
-          album: "Local",
-          duracion,
-          archivo: blob,
-          fechaAgregado: Date.now(),
-        };
-        if (portadaBlob) {
-          cancion.portadaUrl = URL.createObjectURL(portadaBlob);
-        }
-        const tx = db.transaction("canciones", "readwrite");
-        const store = tx.objectStore("canciones");
-        const req = store.add(cancion);
-        req.onsuccess = () => resolve(req.result);
-        req.onerror = () => {
-          const err = req.error;
-          if (err && err.name === "QuotaExceededError") {
-            reject(new Error("QuotaExceededError: almacenamiento local lleno"));
-          } else {
-            reject(err);
-          }
-        };
-      };
-      lector.onerror = () => reject(lector.error);
-      lector.readAsArrayBuffer(archivo);
+    let playlistsResult = playlists.filter(p => {
+      const hayNombre = p.nombre.toLowerCase().includes(texto);
+      const hayTag = esBusquedaTag && tag && (p.tags || []).some(t => t.toLowerCase().includes(tag));
+      return hayNombre || hayTag;
     });
+
+    let html = `<div class="section"><h2>Resultados para "${esc(q)}"</h2>`;
+    if (cancionesResult.length > 0) {
+      html += `<section>${sectionHead("Canciones")}${songListHTML(cancionesResult)}</section>`;
+    }
+    if (playlistsResult.length > 0) {
+      html += `<section>${sectionHead("Playlists")}<div class="playlist-grid--three">${playlistsResult.map(p => playlistTile(p, "tile")).join("")}</div></section>`;
+    }
+    if (cancionesResult.length === 0 && playlistsResult.length === 0) {
+      if (!texto) {
+        html += `<p class="buscar-hint">Escribe un nombre, artista o "@tag" para buscar.</p>`;
+      } else {
+        html += `<p class="empty">No se encontraron resultados para "${esc(q)}"</p>`;
+      }
+    }
+    html += `</div>`;
+    return html;
   }
 
-  async function subirCanciones() {
-    if (!dbLista) { mostrarToast("Base de datos aún no está lista"); return; }
-    const files = Array.from(el.inputArchivos.files);
-    if (files.length === 0) return;
-    const audioFiles = files.filter((f) => f.type.startsWith("audio/"));
-    const resultados = await Promise.allSettled(
-      audioFiles.map((file) => guardarCancion(file))
-    );
-    const exitosos = resultados.filter((r) => r.status === "fulfilled").length;
-    const fallidos = resultados.filter((r) => r.status === "rejected").length;
-    const ignorados = files.length - audioFiles.length;
-    el.inputArchivos.value = "";
-    await renderBiblioteca();
-    let msg = `${exitosos} canción(es) subida(s)`;
-    if (ignorados > 0) msg += `, ${ignorados} no son de audio`;
-    if (fallidos > 0) msg += `, ${fallidos} fallaron`;
-    mostrarToast(msg);
+  function filterList(items, q) {
+    q = q.toLowerCase().trim();
+    const results = $("results");
+    if (!results) return;
+    const esBusquedaTag = q.startsWith("@");
+    const tag = esBusquedaTag ? q.slice(1) : "";
+    const filtered = q ? items.filter(s => {
+      const hayNombre = (s.nombre + " " + s.artista).toLowerCase().includes(q);
+      const hayTag = esBusquedaTag && (s.tags || []).some(t => t.toLowerCase().includes(tag));
+      return hayNombre || hayTag;
+    }) : items;
+    results.innerHTML = songListHTML(filtered);
   }
 
-  const PORTADA_NOMBRES = ["cover.jpg", "cover.jpeg", "cover.png", "folder.jpg", "folder.jpeg", "folder.png", "art.jpg", "art.jpeg", "art.png"];
-
-  function esImagenDePortada(archivo) {
-    const nombre = archivo.name.toLowerCase();
-    return PORTADA_NOMBRES.includes(nombre) && archivo.type.startsWith("image/");
+  // ---------- Navegación ----------
+  function go(key) {
+    if (key.startsWith("playlist:")) { openPlaylist(parseInt(key.split(":")[1])); return; }
+    if (key === "playlists") { view = "home"; tab = "playlists"; render(); return; }
+    returnView = view === "library" ? "library" : "home";
+    lastCollection = key;
+    view = "collection";
+    render();
   }
 
-  function carpetaDe(archivo) {
-    const rel = archivo.webkitRelativePath || "";
-    const partes = rel.split("/");
-    partes.pop();
-    return partes.join("/");
+  function openPlaylist(id) {
+    returnView = view === "library" ? "library" : "home";
+    playlistAbierta = id;
+    sort = false;
+    shuffle = false;
+    view = "playlist";
+    render();
   }
 
-  async function importarCarpetaMasiva() {
-    if (!dbLista) { mostrarToast("Base de datos aún no está lista"); return; }
-    const files = Array.from(el.inputCarpetaMasiva.files);
-    if (files.length === 0) return;
-    const audioFiles = files.filter((f) => f.type.startsWith("audio/"));
-    if (audioFiles.length === 0) {
-      mostrarToast("No se encontraron archivos de audio en la carpeta");
-      el.inputCarpetaMasiva.value = "";
+  function back() {
+    if (view === "now") { view = nowReturn; restoreScroll = nowReturnScroll; render(); return; }
+    view = returnView;
+    returnView = "home";
+    if (view !== "playlist") { playlistAbierta = null; }
+    render();
+  }
+
+  // ---------- Manejo del botón atrás del dispositivo ----------
+  window.handleBackPress = function() {
+    // 0. Cerrar drawer de perfil si está abierto
+    if (drawerOpen) {
+      cerrarDrawer();
+      return true; // Consumido
+    }
+    // 1. Cerrar sheet/diálogo abierto
+    if (!el.dialog.hidden) {
+      closeSheet();
+      return true; // Consumido
+    }
+    // 2. Cerrar modales
+    if (el.modalUsers.classList.contains("open")) {
+      el.modalUsers.classList.remove("open");
+      return true;
+    }
+    if (el.modalCrear.classList.contains("open")) {
+      el.modalCrear.classList.remove("open");
+      return true;
+    }
+    if (el.modalCarpeta.classList.contains("open")) {
+      el.modalCarpeta.classList.remove("open");
+      return true;
+    }
+    // 3. Navegación interna
+    if (view === "now") {
+      back();
+      return true;
+    }
+    if (view === "playlist") {
+      view = "home";
+      tab = "playlists";
+      playlistAbierta = null;
+      shuffle = false;
+      sort = false;
+      render();
+      return true;
+    }
+    if (view === "collection" || view === "library") {
+      view = "home";
+      render();
+      return true;
+    }
+    if (view === "home" && tab !== "all") {
+      tab = "all";
+      render();
+      return true;
+    }
+    // 4. En home/recent sin nada abierto -> salir de la app
+    return false;
+  };
+
+  function updateMini() {
+    const s = currentTrack;
+    if (!s) { el.mini.hidden = true; return; }
+    el.mini.hidden = false;
+    el.miniOpen.innerHTML = `${coverHTML(s)}<span class="song-info"><span class="song-name">${esc(s.nombre)}</span><span class="meta">${esc(s.artista)}</span></span>`;
+    el.miniPlay.innerHTML = isPlaying
+      ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="fill-icon" d="M6 4h4v16H6zm8 0h4v16h-4z" style="fill:currentColor;stroke:none"/></svg>'
+      : '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="fill-icon" d="M8 4v16l13-8z" style="fill:currentColor;stroke:none"/></svg>';
+    el.miniPlay.setAttribute("aria-label", isPlaying ? "Pausar" : "Reproducir");
+    el.miniNext.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="fill-icon" d="M4 5v14l12-7zm14 0h3v14h-3z" style="fill:currentColor;stroke:none"/></svg>';
+    const pct = currentDuration() ? Math.min(100, el.audioPlayer.currentTime / currentDuration() * 100) : 0;
+    el.progress.style.width = pct + "%";
+    document.querySelectorAll("[data-song-row]").forEach(r => r.classList.toggle("current", +r.dataset.songRow === s.id));
+    updateNowControls();
+  }
+
+  // ---------- Reproducción ----------
+  function queueTracks() {
+    return (playlistActiva || canciones.map(s => s.id)).map(x => getSong(typeof x === 'object' ? x.id : x)).filter(Boolean);
+  }
+  function shuffledIds(ids) {
+    const a = [...ids];
+    for (let i=a.length-1;i>0;i--) { const k=Math.floor(Math.random()*(i+1)); [a[i],a[k]]=[a[k],a[i]]; }
+    return a;
+  }
+  function start(id, ids) {
+    const s = getSong(id); if (!s) return;
+    const valid = [...new Set((ids?.length ? ids : canciones.map(x=>x.id)).filter(x=>getSong(x)))];
+    if (!valid.includes(id)) valid.unshift(id);
+    queueOriginal = [...valid];
+    playbackShuffle = view === 'playlist' ? shuffle : playbackShuffle;
+    playlistActiva = playbackShuffle ? [id, ...shuffledIds(valid.filter(x=>x!==id))] : valid;
+    const p = playlists.find(x=>x.id===playlistAbierta);
+    playbackOrigin = view === 'playlist' && p ? {type:'Playlist',name:p.nombre}
+      : view === 'collection' ? {type:'Colección',name:collectionNames[lastCollection] || 'Todas las canciones'}
+      : {type:'Biblioteca',name:view==='home' && tab==='all' ? 'Todos' : 'Todas las canciones'};
+    reproducirLocal(s);
+    recientesIds = recientesIds.filter(x => x !== id);
+    recientesIds.unshift(id); if (recientesIds.length > 5) recientesIds.pop();
+    render();
+  }
+  function skip(delta, automatic = false) {
+    if (!currentTrack) return;
+    const lista = queueTracks(); if (!lista.length) return;
+    const i = lista.findIndex(t => t.id === currentTrack.id);
+    if (automatic && repeatMode === 'one') {
+      el.audioPlayer.currentTime = 0;
+      el.audioPlayer.play().then(()=>{isPlaying=true; updateMini(); iniciarReloj();}).catch(()=>toast('No se pudo reproducir'));
       return;
     }
-    const imagenes = files.filter(esImagenDePortada);
-    const portadasPorCarpeta = {};
-    for (const img of imagenes) {
-      const carpeta = carpetaDe(img);
-      if (!portadasPorCarpeta[carpeta]) {
-        portadasPorCarpeta[carpeta] = img;
-      }
-    }
-    const total = audioFiles.length;
-    let exitosos = 0;
-    let fallidos = 0;
-    for (let i = 0; i < total; i++) {
-      try {
-        const carpeta = carpetaDe(audioFiles[i]);
-        const portadaBlob = portadasPorCarpeta[carpeta] || null;
-        await guardarCancion(audioFiles[i], portadaBlob);
-        exitosos++;
-        if (total <= 10 || (i + 1) % 5 === 0 || (i + 1) === total) {
-          mostrarToast(`Importando ${i + 1} de ${total}…`);
+    const target = i < 0 ? (delta > 0 ? 0 : lista.length-1) : i+delta;
+    if (automatic && repeatMode === 'off' && target >= lista.length) { isPlaying=false; cancelarReloj(); updateMini(); return; }
+    const next = lista[(target+lista.length)%lista.length];
+    if (next) reproducirLocal(next);
+  }
+  function togglePlaybackShuffle() {
+    if (!currentTrack) return;
+    playbackShuffle = !playbackShuffle;
+    const ids = queueOriginal.length ? queueOriginal.filter(x=>getSong(x)) : queueTracks().map(x=>x.id);
+    playlistActiva = playbackShuffle ? [currentTrack.id,...shuffledIds(ids.filter(x=>x!==currentTrack.id))] : [...ids];
+    precargarSiguiente(); updateNowControls();
+  }
+  function openQueue() {
+    const lista = queueTracks();
+    const i=lista.findIndex(s=>s.id===currentTrack?.id);
+    const next=lista.slice(i+1);
+    openSheet('Cola de reproducción', (currentTrack ? `<p class="meta">Ahora: ${esc(currentTrack.nombre)}</p>` : '') +
+      (next.length ? next.map(s=>sheetItem('queue',s.nombre,`data-queue-track="${s.id}"`)).join('') : '<p class="empty">No hay más canciones en la cola.</p>'));
+  }
+
+  function toggle() {
+    if (!currentTrack) return;
+    if (!isPlaying) {
+      el.audioPlayer.play().then(() => {
+        isPlaying = true;
+        updateMini();
+        iniciarReloj();
+        if (window.AuralisMediaSession) {
+          window.AuralisMediaSession.updateMetadata(currentTrack.nombre, currentTrack.artista, currentTrack.album || "Local", currentTrack.portadaUrl || "", true);
         }
-      } catch (err) {
-        fallidos++;
-        console.warn("Auralis: no se pudo importar", audioFiles[i].name, err);
+      }).catch(() => toast("No se pudo reproducir"));
+    } else {
+      el.audioPlayer.pause();
+      isPlaying = false;
+      updateMini();
+      if (window.AuralisMediaSession && currentTrack) {
+        window.AuralisMediaSession.updateMetadata(currentTrack.nombre, currentTrack.artista, currentTrack.album || "Local", currentTrack.portadaUrl || "", false);
       }
     }
-    el.inputCarpetaMasiva.value = "";
-    await renderBiblioteca();
-    let msg = `${exitosos} canción(es) importada(s)`;
-    if (fallidos > 0) msg += `, ${fallidos} fallaron`;
-    mostrarToast(msg);
+    updateNowControls();
   }
 
-  async function listarCanciones() {
-    const tx = db.transaction("canciones", "readonly");
-    const store = tx.objectStore("canciones");
-    return await new Promise((resolve) => {
-      const req = store.getAll();
-      req.onsuccess = () => resolve(req.result);
-    });
-  }
-
-  // ---------- Playlists (mismas filas que las canciones, solo agrupaciones) ----------
-async function listarTodo() {
-  const tx = db.transaction("canciones", "readonly");
-  const store = tx.objectStore("canciones");
-  return await new Promise((resolve) => {
-    const req = store.getAll();
-    req.onsuccess = () => resolve(req.result);
-  });
-}
-
-async function crearPlaylist(nombre) {
-  if (!dbLista) { mostrarToast("Base de datos aún no está lista"); return; }
-  if (!nombre.trim()) {
-    mostrarToast("Escribe un nombre");
-    return;
-  }
-  const tx = db.transaction("canciones", "readwrite");
-  const store = tx.objectStore("canciones");
-  await new Promise((resolve) => {
-    const req = store.add({
-      nombre: nombre.trim(),
-      tipo: "playlist",
-      canciones: [],
-      fechaCreacion: Date.now(),
-    });
-    req.onsuccess = resolve;
-  });
-  await renderBiblioteca();
-  mostrarToast(`Playlist "${nombre.trim()}" creada`);
-}
-
-async function agregarCancionPlaylist(playlistId, cancionId) {
-  if (!dbLista) { mostrarToast("Base de datos aún no está lista"); return; }
-  const tx = db.transaction("canciones", "readwrite");
-  const store = tx.objectStore("canciones");
-  const playlist = await new Promise((resolve) => {
-    const req = store.get(playlistId);
-    req.onsuccess = () => resolve(req.result);
-  });
-  if (!playlist || playlist.tipo !== "playlist") return;
-  if (!playlist.canciones) playlist.canciones = [];
-  if (!playlist.canciones.includes(cancionId)) {
-    playlist.canciones.push(cancionId);
+  // Obtener Blob del archivo de audio desde IndexedDB
+  async function obtenerBlobCancion(id) {
     return new Promise((resolve, reject) => {
-      const req = store.put(playlist);
-      req.onsuccess = () => resolve();
+      const tx = db.transaction("canciones", "readonly");
+      const req = tx.objectStore("canciones").get(id);
+      req.onsuccess = () => resolve(req.result?.archivo || null);
       req.onerror = () => reject(req.error);
     });
   }
-}
-
-function abrirSelectorPlaylist(cancionId) {
-  if (!playlists || playlists.length === 0) {
-    mostrarToast("Crea una playlist primero");
-    return;
-  }
-  const previo = document.getElementById("modalSelectorPlaylist");
-  if (previo) previo.remove();
-
-  const modal = document.createElement("div");
-  modal.className = "modal open";
-  modal.id = "modalSelectorPlaylist";
-  modal.setAttribute("role", "dialog");
-  modal.setAttribute("aria-modal", "true");
-  modal.setAttribute("aria-label", "Elegir playlist");
-
-  const lista = playlists.map((p) => `
-    <div class="user-item" style="cursor:pointer;">
-      <div class="name">${escapeHtml(p.nombre)}</div>
-      <button class="icon-btn" data-id="${p.id}" title="Seleccionar">✓</button>
-    </div>
-  `).join("");
-
-  modal.innerHTML = `
-    <div class="panel">
-      <h3>Agregar a playlist</h3>
-      <div class="user-list">${lista}</div>
-      <button class="btn-outline" id="btnCerrarSelector" style="margin-top:1rem;">Cancelar</button>
-    </div>
-  `;
-
-  document.body.appendChild(modal);
-
-  modal.querySelectorAll('[data-id]').forEach((btn) => {
-    btn.addEventListener("click", (ev) => {
-      ev.stopPropagation();
-      const pid = btn.getAttribute("data-id");
-      agregarCancionPlaylist(pid, cancionId).then(() => {
-        const nombre = playlists.find((p) => p.id === pid)?.nombre || "playlist";
-        mostrarToast(`Agregado a "${escapeHtml(nombre)}"`);
-        modal.remove();
-      }).catch(() => {
-        mostrarToast("No se pudo agregar a la playlist");
-        modal.remove();
-      });
-    });
-  });
-
-  modal.querySelector("#btnCerrarSelector").addEventListener("click", () => {
-    modal.remove();
-  });
-
-  modal.addEventListener("click", (ev) => {
-    if (ev.target === modal) modal.remove();
-  });
-}
-
-// ---------- Render ----------
-async function renderBiblioteca() {
-  if (!dbLista) return;
-  el.feed.innerHTML = "";
-
-  const todo = await listarTodo();
-
-  const listaPlaylists = todo.filter((item) => item.tipo === "playlist");
-  let listaCanciones = todo.filter((item) => item.tipo !== "playlist");
-
-  playlists = listaPlaylists;
-
-  if (terminoBusqueda.trim()) {
-    const q = terminoBusqueda.toLowerCase();
-    listaCanciones = listaCanciones.filter(
-      (c) =>
-        c.nombre.toLowerCase().includes(q) ||
-        c.artista.toLowerCase().includes(q) ||
-        c.album.toLowerCase().includes(q)
-    );
-  }
-  canciones = listaCanciones;
-
-  // Cargar favoritos del usuario actual una sola vez (evita lecturas N+1)
-  let favoritosUsuario = [];
-  if (currentUser) {
-    favoritosUsuario = await new Promise((resolve) => {
-      const tx = db.transaction("favoritos", "readonly");
-      const store = tx.objectStore("favoritos");
-      const req = store.getAll();
-      req.onsuccess = () => resolve(req.result);
-    });
-  }
-
-  const hayPlaylists = vistaActual !== "musica" && playlists.length > 0;
-  const hayCanciones = canciones.length > 0;
-
-  if (!hayPlaylists && !hayCanciones) {
-    if (terminoBusqueda.trim()) {
-      el.feed.innerHTML = `
-        <div class="empty-state">
-          <div class="icon"><img src="./auriculares.gif" alt="Buscar" style="width:120px;height:120px;object-fit:contain;filter:brightness(1.15);"></div>
-          <h3>No se encontraron resultados</h3>
-          <p>Prueba con otro nombre de canción, artista o álbum.</p>
-        </div>
-      `;
-    } else {
-      el.feed.innerHTML = `
-        <div class="empty-state">
-          <div class="icon"><img src="./auriculares.gif" alt="Auriculares" style="width:120px;height:120px;object-fit:contain;filter:brightness(1.15);"></div>
-          <h3>Biblioteca vacía</h3>
-          <p>Haz clic en <img src="./carpeta-musica.png" alt="carpeta" style="width:20px;height:20px;object-fit:contain;vertical-align:middle;margin-right:4px;"> para subir tu música local (MP3, WAV, etc.).</p>
-        </div>
-      `;
-    }
-    return;
-  }
-
-  // Sección Playlists
-  if (hayPlaylists) {
-    const seccionPlaylists = document.createElement("div");
-    seccionPlaylists.className = "seccion";
-    seccionPlaylists.innerHTML = `
-      <h3 class="seccion-titulo">Playlists</h3>
-      <div class="grid" id="grid-playlists"></div>
-    `;
-    el.feed.appendChild(seccionPlaylists);
-    const gridPlaylists = seccionPlaylists.querySelector("#grid-playlists");
-
-    for (const playlist of playlists) {
-      const node = document.createElement("article");
-      node.className = `song-card playlist-card ${currentTrack && currentTrack.id === playlist.id ? "active" : ""}`;
-      node.setAttribute("tabindex", "0");
-      node.setAttribute("role", "button");
-      node.setAttribute("aria-label", `Reproducir playlist ${escapeHtml(playlist.nombre)}`);
-      node.innerHTML = `
-        ${portadaHTML(playlist.nombre)}
-        <div class="card-info">
-          <div class="card-title">${escapeHtml(playlist.nombre)}</div>
-          <div class="card-artist">${playlist.canciones ? playlist.canciones.length : 0} canción(es)</div>
-        </div>
-        <div class="card-actions">
-          <button class="icon-btn" data-id="${playlist.id}" title="Reproducir playlist" aria-label="Reproducir playlist">▶</button>
-        </div>
-      `;
-      node.querySelector(".icon-btn").addEventListener("click", (ev) => {
-        ev.stopPropagation();
-        reproducirPlaylist(playlist);
-      });
-      node.addEventListener("click", () => reproducirPlaylist(playlist));
-      node.addEventListener("keydown", (ev) => {
-        if (ev.key === "Enter" || ev.key === " ") {
-          ev.preventDefault();
-          reproducirPlaylist(playlist);
-        }
-      });
-      gridPlaylists.appendChild(node);
-    }
-  }
-
-  // Sección Música
-  if (hayCanciones) {
-    const seccionMusica = document.createElement("div");
-    seccionMusica.className = "seccion";
-    seccionMusica.innerHTML = `
-      <h3 class="seccion-titulo">Música</h3>
-      <div class="grid" id="grid-canciones"></div>
-    `;
-    el.feed.appendChild(seccionMusica);
-    const gridCanciones = seccionMusica.querySelector("#grid-canciones");
-
-    for (const cancion of canciones) {
-      const fav = favoritosUsuario.some(
-        (f) => f.usuarioId === currentUser.id && f.cancionId === cancion.id
-      );
-      const node = document.createElement("article");
-      node.className = `song-card ${currentTrack && currentTrack.id === cancion.id ? "active" : ""}`;
-      node.setAttribute("tabindex", "0");
-      node.setAttribute("role", "button");
-      node.setAttribute("aria-label", `Canción ${escapeHtml(cancion.nombre)} de ${escapeHtml(cancion.artista)}`);
-      node.innerHTML = `
-        ${portadaHTML(cancion.nombre, cancion.portadaUrl)}
-        <div class="card-info">
-          <div class="card-title">${escapeHtml(cancion.nombre)}</div>
-          <div class="card-artist">${escapeHtml(cancion.artista)} · ${escapeHtml(cancion.album)}</div>
-        </div>
-        <div class="card-actions">
-          <button class="icon-btn like-btn ${fav ? "liked" : ""}" data-id="${cancion.id}" aria-label="${fav ? "Quitar me gusta" : "Me gusta"}"><img src="${ICON_FAVORITES}" style="width:100%;height:100%;display:block;"></button>
-          <button class="icon-btn" data-id="${cancion.id}" title="Agregar a playlist" aria-label="Agregar a playlist">⊕</button>
-        </div>
-      `;
-      node.querySelector(".like-btn").addEventListener("click", (ev) => {
-        ev.stopPropagation();
-        toggleFavorito(cancion.id);
-      });
-      node.querySelector('[title="Agregar a playlist"]').addEventListener("click", (ev) => {
-        ev.stopPropagation();
-        abrirSelectorPlaylist(cancion.id);
-      });
-      node.addEventListener("click", () => {
-        playlistActiva = null;
-        reproducirLocal(cancion);
-      });
-      node.addEventListener("keydown", (ev) => {
-        if (ev.key === "Enter" || ev.key === " ") {
-          ev.preventDefault();
-          playlistActiva = null;
-          reproducirLocal(cancion);
-        }
-      });
-      gridCanciones.appendChild(node);
-    }
-  }
-}
-
-async function reproducirPlaylist(playlist) {
-  if (!playlist.canciones || playlist.canciones.length === 0) {
-    mostrarToast("Esta playlist está vacía");
-    return;
-  }
-  playlistActiva = [];
-  for (const id of playlist.canciones) {
-    let c = canciones.find((t) => t.id === id);
-    if (!c) {
-      const todo = await listarTodo();
-      c = todo.find((t) => t.id === id);
-    }
-    if (c) playlistActiva.push(c);
-  }
-  if (playlistActiva.length === 0) {
-    mostrarToast("No se encontraron canciones de la playlist");
-    return;
-  }
-  reproducirLocal(playlistActiva[0]);
-}
-
-// ---------- Reproductor local ----------
-  let audioUrlActual = null;
 
   async function reproducirLocal(cancion) {
-    if (!dbLista) { mostrarToast("Base de datos aún no está lista"); return; }
-    currentTrack = cancion;
+    if (!dbLista) { toast("Base de datos no lista"); return; }
+    const token = ++playbackToken;
     isPlaying = false;
-    pausarAudio();
+    el.audioPlayer.pause();
     cancelarReloj();
+    if (audioUrlActual) { URL.revokeObjectURL(audioUrlActual); audioUrlActual = null; }
 
-    // Revoca la URL del objeto anterior para no fugar memoria
-    if (audioUrlActual) {
-      URL.revokeObjectURL(audioUrlActual);
-      audioUrlActual = null;
-    }
-
-    // Mini player inferior
-    el.miniCover.innerHTML = portadaHTML(cancion.nombre, cancion.portadaUrl);
-    el.miniTitle.textContent = cancion.nombre;
-    el.miniArtist.textContent = `${cancion.artista} · ${cancion.album}`;
-    el.miniTime.textContent = "0:00";
-    el.miniProgressBar.style.width = "0%";
-    el.miniPlay.querySelector("img").src = ICON_PAUSE;
-    el.miniPlay.classList.add("playing");
-
-    // Panel Ahora suena
-    el.npCover.innerHTML = portadaHTML(cancion.nombre, cancion.portadaUrl);
-    el.npTitle.textContent = cancion.nombre;
-    el.npArtist.textContent = `${cancion.artista} · ${cancion.album}`;
-    el.npTime.textContent = "0:00";
-    el.npDuration.textContent = formatearTiempo(cancion.duracion);
-    el.npProgress.max = cancion.duracion;
-    el.npProgress.value = 0;
-    el.npPlay.querySelector("img").src = ICON_PAUSE;
-    el.npPlay.classList.add("playing");
-
-    renderBiblioteca();
-    el.miniPlayer.classList.remove("hidden");
-
-    const url = URL.createObjectURL(cancion.archivo);
+    // Obtener Blob desde IndexedDB si no está en caché
+    const cached = audioUrlPreload && Number(el.audioPreload.dataset.cancionId) === cancion.id;
+    let blob = cached ? null : await obtenerBlobCancion(cancion.id);
+    // Si cached es true, no necesitamos blob (usamos audioUrlPreload directamente)
+    if (!cached && !blob) { toast("No se encontró el archivo de audio"); return; }
+    const url = cached ? audioUrlPreload : URL.createObjectURL(blob);
+    if (cached) audioUrlPreload = null;
+    clearPreload();
     audioUrlActual = url;
     el.audioPlayer.src = url;
 
+    el.audioPlayer.onloadedmetadata = () => {
+      if (window.AuralisMediaSession && el.audioPlayer.duration) {
+        window.AuralisMediaSession.updatePosition(0, Math.floor(el.audioPlayer.duration * 1000));
+      }
+    };
+    el.audioPlayer.onpause = () => {
+      if (isPlaying) {
+        isPlaying = false;
+        updateMini();
+        if (window.AuralisMediaSession) {
+          window.AuralisMediaSession.updateMetadata(currentTrack?.nombre || "", currentTrack?.artista || "", currentTrack?.album || "", "", false);
+        }
+      }
+    };
+    el.audioPlayer.onplay = () => {
+      if (!isPlaying) {
+        isPlaying = true;
+        updateMini();
+        iniciarReloj();
+        if (window.AuralisMediaSession) {
+          window.AuralisMediaSession.updateMetadata(cancion.nombre, cancion.artista, cancion.album || "Local", cancion.portadaUrl || "", true);
+        }
+      }
+    };
+
+    currentTrack = cancion;
+    if (view === "now") renderNow();
     try {
       await el.audioPlayer.play();
+      if (token !== playbackToken) return;
       isPlaying = true;
+      updateMini();
+      if (window.AuralisMediaSession) {
+        window.AuralisMediaSession.updateMetadata(cancion.nombre, cancion.artista, cancion.album || "Local", cancion.portadaUrl || "", true);
+      }
       await registrarReproduccion(cancion.id);
+      if (token !== playbackToken) return;
       iniciarReloj();
+      precargarSiguiente();
+      updateNowControls();
     } catch (err) {
+      if (token !== playbackToken) return;
       console.warn("Auralis: no se pudo reproducir", err);
-      mostrarToast("No se pudo reproducir la canción");
+      toast("No se pudo reproducir la canción");
       isPlaying = false;
-      [el.miniPlay, el.npPlay].forEach((btn) => {
-        btn.querySelector("img").src = ICON_PLAY;
-        btn.classList.remove("playing");
-      });
+      updateMini();
     }
   }
 
-  function pausarAudio() {
-    if (el.audioPlayer) el.audioPlayer.pause();
+  function clearPreload() {
+    el.audioPreload.removeAttribute('src');
+    delete el.audioPreload.dataset.cancionId;
+    if (audioUrlPreload) URL.revokeObjectURL(audioUrlPreload);
+    audioUrlPreload=null;
   }
-
-  function detenerAudio() {
-    if (audioUrlActual) {
-      URL.revokeObjectURL(audioUrlActual);
-      audioUrlActual = null;
-    }
-    pausarAudio();
-    isPlaying = false;
-    currentTrack = null;
-    [el.miniPlay, el.npPlay].forEach((btn) => {
-      btn.querySelector("img").src = ICON_PLAY;
-      btn.classList.remove("playing");
-    });
-    el.npProgress.value = 0;
-    el.npTime.textContent = "0:00";
-    el.miniProgressBar.style.width = "0%";
-    el.miniTime.textContent = "0:00";
-    renderBiblioteca();
-  }
-
-  function togglePlay() {
+  function precargarSiguiente() {
     if (!currentTrack) return;
-    if (!isPlaying) {
-      el.audioPlayer
-        .play()
-        .then(() => {
-          isPlaying = true;
-          [el.miniPlay, el.npPlay].forEach((btn) => {
-            btn.querySelector("img").src = ICON_PAUSE;
-            btn.classList.add("playing");
-          });
-          iniciarReloj();
-        })
-        .catch(() => {
-          mostrarToast("No se pudo reproducir la canción");
-        });
-    } else {
-      pausarAudio();
-      isPlaying = false;
-      [el.miniPlay, el.npPlay].forEach((btn) => {
-        btn.querySelector("img").src = ICON_PLAY;
-        btn.classList.remove("playing");
-      });
-    }
-  }
-
-  function siguiente() {
-    if (!currentTrack) return;
-    const lista = playlistActiva || canciones;
-    const idx = lista.findIndex((t) => t.id === currentTrack.id);
-    const next = lista[(idx + 1) % lista.length];
-    reproducirLocal(next);
-  }
-
-  function anterior() {
-    if (!currentTrack) return;
-    const lista = playlistActiva || canciones;
-    const idx = lista.findIndex((t) => t.id === currentTrack.id);
-    const prev = lista[(idx - 1 + lista.length) % lista.length];
-    reproducirLocal(prev);
+    const lista = queueTracks();
+    const idx = lista.findIndex(t => t.id === currentTrack.id);
+    const sig = repeatMode==='off' && idx===lista.length-1 ? null : lista[(idx+1)%lista.length];
+    if (!sig || sig.id===currentTrack.id || repeatMode==='one') { clearPreload(); return; }
+    if (audioUrlPreload && Number(el.audioPreload.dataset.cancionId)===sig.id) return;
+    clearPreload();
+    obtenerBlobCancion(sig.id).then(blob => {
+      if (!blob) return;
+      audioUrlPreload = URL.createObjectURL(blob);
+      el.audioPreload.src = audioUrlPreload;
+      el.audioPreload.dataset.cancionId = sig.id;
+    }).catch(() => {});
   }
 
   function iniciarReloj() {
     cancelarReloj();
     const tick = () => {
       if (!isPlaying) return;
-      const audio = el.audioPlayer;
-      el.npProgress.max = audio.duration || currentTrack.duracion;
-      el.npProgress.value = audio.currentTime;
-      el.npProgress.setAttribute("aria-valuenow", Math.floor(audio.currentTime));
-      el.npTime.textContent = formatearTiempo(audio.currentTime);
-      el.npDuration.textContent = formatearTiempo(audio.duration || currentTrack.duracion);
-      el.miniProgressBar.style.width = `${(audio.currentTime / (audio.duration || currentTrack.duracion)) * 100}%`;
-      el.miniTime.textContent = formatearTiempo(audio.currentTime);
-      if (audio.duration && audio.currentTime >= audio.duration) {
-        detenerAudio();
-      } else {
-        animationFrame = requestAnimationFrame(tick);
+      const dur = el.audioPlayer.duration || currentTrack?.duracion || 0;
+      const pct = dur ? (el.audioPlayer.currentTime / dur * 100) : 0;
+      el.progress.style.width = pct + "%";
+      if (window.AuralisMediaSession) {
+        window.AuralisMediaSession.updatePosition(Math.floor(el.audioPlayer.currentTime * 1000), Math.floor(dur * 1000));
       }
+      updateNowProgress();
+      animationFrame = requestAnimationFrame(tick); // ended es la única transición automática
     };
     animationFrame = requestAnimationFrame(tick);
   }
@@ -857,154 +1485,1793 @@ async function reproducirPlaylist(playlist) {
     animationFrame = null;
   }
 
-  // ---------- Favoritos e historial ----------
+  function detenerAudio() {
+    if (audioUrlActual) { URL.revokeObjectURL(audioUrlActual); audioUrlActual = null; }
+    el.audioPlayer.pause();
+    isPlaying = false;
+    currentTrack = null;
+    playlistActiva = null;
+    queueOriginal = [];
+    clearPreload();
+    if (window.AuralisMediaSession) window.AuralisMediaSession.updateMetadata("", "", "", "", false);
+    updateMini();
+  }
+
+  function siguiente() { skip(1); }
+  function anterior() { skip(-1); }
+
   async function registrarReproduccion(trackId) {
-    if (!currentUser) return;
-    return new Promise((resolve, reject) => {
+    if (!currentUser || !dbLista) return;
+    return new Promise((resolve) => {
       const tx = db.transaction("reproducciones", "readwrite");
-      const store = tx.objectStore("reproducciones");
-      const req = store.add({ usuarioId: currentUser.id, cancionId: trackId, fecha: Date.now() });
-      req.onsuccess = () => resolve(req.result);
-      req.onerror = () => reject(req.error);
+      const req = tx.objectStore("reproducciones").add({ usuarioId: currentUser.id, cancionId: trackId, fecha: Date.now() });
+      req.onsuccess = () => resolve();
+      req.onerror = () => resolve();
       tx.oncomplete = () => resolve();
-      tx.onerror = () => reject(tx.error);
     });
+  }
+
+  // ---------- Favoritos ----------
+  async function obtenerPlaylistFavoritos() {
+    if (!dbLista || !currentUser) return null;
+    const tx = db.transaction("canciones", "readonly");
+    const store = tx.objectStore("canciones");
+    let index;
+    try { index = store.index("usuarioId"); } catch { index = null; }
+    const existente = await new Promise((resolve) => {
+      if (index) {
+        const req = index.getAll(currentUser.id);
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => resolve([]);
+      } else {
+        const req = store.getAll();
+        req.onsuccess = () => resolve(req.result.filter(p => p.usuarioId === currentUser.id));
+        req.onerror = () => resolve([]);
+      }
+    });
+    return existente.find(p => p.tipo === "playlist" && p.nombre === "Favoritos" && p.favoritos === true) || null;
   }
 
   async function toggleFavorito(trackId) {
-    if (!dbLista) { mostrarToast("Base de datos aún no está lista"); return; }
-    if (!currentUser) return;
-    favoritoLock = favoritoLock.then(async () => {
-      if (!currentUser) return;
-      const tx = db.transaction("favoritos", "readwrite");
-      const store = tx.objectStore("favoritos");
-      const existentes = await new Promise((resolve, reject) => {
-        const req = store.getAll();
+    if (!dbLista || !currentUser) return;
+    const tx = db.transaction("favoritos", "readwrite");
+    const store = tx.objectStore("favoritos");
+    let index;
+    try { index = store.index("usuarioId"); } catch { index = null; }
+    const existentes = await new Promise((resolve) => {
+      if (index) {
+        const req = index.getAll(currentUser.id);
         req.onsuccess = () => resolve(req.result);
-        req.onerror = () => reject(req.error);
-      });
-      const miFavorito = existentes.find(
-        (f) => f.usuarioId === currentUser.id && f.cancionId === trackId
-      );
-      await new Promise((resolve, reject) => {
-        if (miFavorito) {
-          const req = store.delete(miFavorito.id);
-          req.onsuccess = () => resolve();
-          req.onerror = () => reject(req.error);
-        } else {
-          const req = store.add({ usuarioId: currentUser.id, cancionId: trackId, fecha: Date.now() });
-          req.onsuccess = () => resolve(req.result);
-          req.onerror = () => reject(req.error);
-        }
-      });
-      renderBiblioteca();
-      actualizarLikeBtn();
+        req.onerror = () => resolve([]);
+      } else {
+        const req = store.getAll();
+        req.onsuccess = () => resolve(req.result.filter(f => f.usuarioId === currentUser.id));
+        req.onerror = () => resolve([]);
+      }
     });
-    return favoritoLock;
+    const existente = existentes.find(f => f.cancionId === trackId);
+    if (existente) {
+      await new Promise((resolve) => {
+        const req = store.delete(existente.id);
+        req.onsuccess = resolve;
+      });
+      favoritosUsuario = favoritosUsuario.filter(f => !(f.usuarioId === currentUser.id && f.cancionId === trackId));
+      // Quitar de la playlist persistente "Favoritos"
+      const pfav = await obtenerPlaylistFavoritos();
+      if (pfav && pfav.canciones) {
+        await quitarCancionDePlaylist(pfav.id, trackId);
+      }
+    } else {
+      await new Promise((resolve) => {
+        const req = store.add({ usuarioId: currentUser.id, cancionId: trackId, fecha: Date.now() });
+        req.onsuccess = resolve;
+      });
+      favoritosUsuario.push({ usuarioId: currentUser.id, cancionId: trackId });
+      // Agregar a la playlist persistente "Favoritos"
+      const pfav = await obtenerPlaylistFavoritos();
+      if (pfav) {
+        await agregarCancionPlaylist(pfav.id, trackId);
+      }
+    }
+    updateMini();
+    await render();
   }
 
-  async function esFavorito(trackId) {
-    if (!currentUser || !db) return false;
-    const tx = db.transaction("favoritos", "readonly");
-    const store = tx.objectStore("favoritos");
-    const lista = await new Promise((resolve) => {
-      const req = store.getAll();
+  async function togglePlaylistFavorito(playlistId) {
+    if (!dbLista || !currentUser) return;
+    const tx = db.transaction("favoritosPlaylists", "readwrite");
+    const store = tx.objectStore("favoritosPlaylists");
+    let index;
+    try { index = store.index("usuarioId"); } catch { index = null; }
+    const existentes = await new Promise((resolve) => {
+      if (index) {
+        const req = index.getAll(currentUser.id);
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => resolve([]);
+      } else {
+        const req = store.getAll();
+        req.onsuccess = () => resolve(req.result.filter(f => f.usuarioId === currentUser.id));
+        req.onerror = () => resolve([]);
+      }
+    });
+    const existente = existentes.find(f => f.playlistId === playlistId);
+    if (existente) {
+      await new Promise((resolve) => {
+        const req = store.delete(existente.id);
+        req.onsuccess = resolve;
+      });
+      favoritosPlaylistUsuario = favoritosPlaylistUsuario.filter(f => !(f.usuarioId === currentUser.id && f.playlistId === playlistId));
+    } else {
+      await new Promise((resolve) => {
+        const req = store.add({ usuarioId: currentUser.id, playlistId: playlistId, fecha: Date.now() });
+        req.onsuccess = resolve;
+      });
+      favoritosPlaylistUsuario.push({ usuarioId: currentUser.id, playlistId: playlistId });
+    }
+    updateMini();
+  }
+
+  // ---------- Subida / importación ----------
+  async function subirCanciones() {
+    if (!dbLista) return;
+    const files = Array.from(el.inputArchivos.files);
+    if (!files.length) return;
+    const audioFiles = files.filter(f => f.type.startsWith("audio/"));
+    let ok = 0, fail = 0;
+    for (const file of audioFiles) {
+      try {
+        const datos = await construirDatosCancion(file);
+        const tx = db.transaction("canciones", "readwrite");
+        const store = tx.objectStore("canciones");
+        await new Promise((resolve, reject) => {
+          const req = store.add({
+            nombre: datos.nombre,
+            artista: datos.artista,
+            album: datos.album,
+            duracion: datos.duracion,
+            archivo: file,
+            fechaAgregado: Date.now(),
+            tags: [],
+            ...(datos.portadaUrl ? { portadaUrl: datos.portadaUrl } : {}),
+          });
+          req.onsuccess = resolve;
+          req.onerror = reject;
+        });
+        ok++;
+      } catch { fail++; }
+    }
+    el.inputArchivos.value = "";
+    await render();
+    toast(`${ok} canción(es) agregada(s)${fail ? `, ${fail} fallaron` : ""}`);
+  }
+
+  async function importarCarpetaMasiva() {
+    if (!dbLista) return;
+    const files = Array.from(el.inputCarpetaMasiva.files);
+    if (!files.length) return;
+    const audioFiles = files.filter(f => f.type.startsWith("audio/"));
+    let ok = 0, fail = 0;
+    for (let i = 0; i < audioFiles.length; i++) {
+      try {
+        const datos = await construirDatosCancion(audioFiles[i]);
+        const tx = db.transaction("canciones", "readwrite");
+        const store = tx.objectStore("canciones");
+        await new Promise((resolve, reject) => {
+          const req = store.add({
+            nombre: datos.nombre,
+            artista: datos.artista,
+            album: datos.album,
+            duracion: datos.duracion,
+            archivo: audioFiles[i],
+            fechaAgregado: Date.now(),
+            tags: [],
+            ...(datos.portadaUrl ? { portadaUrl: datos.portadaUrl } : {}),
+          });
+          req.onsuccess = resolve;
+          req.onerror = reject;
+        });
+        ok++;
+      } catch { fail++; }
+    }
+    el.inputCarpetaMasiva.value = "";
+    await render();
+    toast(`${ok} canción(es) importada(s)${fail ? `, ${fail} fallaron` : ""}`);
+  }
+
+  async function obtenerDuracion(blob) {
+    return new Promise((resolve) => {
+      const audio = new Audio();
+      const url = URL.createObjectURL(blob);
+      audio.onloadedmetadata = () => { URL.revokeObjectURL(url); resolve(Math.floor(audio.duration) || 0); };
+      audio.onerror = () => { URL.revokeObjectURL(url); resolve(0); };
+      audio.src = url;
+    });
+  }
+
+  // Leer metadatos ID3 (título, artista, álbum, portada) de un archivo de audio
+  async function leerMetadatosArchivo(file) {
+    return new Promise((resolve) => {
+      if (!window.jsmediatags) {
+        resolve(null);
+        return;
+      }
+      window.jsmediatags.read(file, {
+        onSuccess: (tag) => {
+          resolve(tag.tags || {});
+        },
+        onError: () => {
+          resolve(null);
+        }
+      });
+    });
+  }
+
+  // Convierte el picture embebido de ID3 a un data URL
+  function pictureToDataUrl(picture) {
+    try {
+      const bytes = picture.data;
+      let binary = "";
+      const len = bytes.byteLength || bytes.length;
+      for (let i = 0; i < len; i++) binary += String.fromCharCode(bytes[i]);
+      return `data:${picture.format || "image/jpeg"};base64,` + btoa(binary);
+    } catch { return null; }
+  }
+
+  // Construye los datos de canción a partir de un archivo de audio
+  async function construirDatosCancion(file) {
+    const dur = await obtenerDuracion(file);
+    const meta = await leerMetadatosArchivo(file) || {};
+    return {
+      nombre: meta.title ? meta.title : file.name.replace(/\.[^/.]+$/, ""),
+      artista: meta.artist ? meta.artist : "Desconocido",
+      album: meta.album ? meta.album : "Local",
+      duracion: dur,
+      portadaUrl: meta.picture ? pictureToDataUrl(meta.picture) : null
+    };
+  }
+
+  // ---------- Playlist persistente "Favoritos" (no se puede borrar) ----------
+  async function ensureFavoritosPlaylist() {
+    if (!dbLista || !currentUser) return;
+    const tx = db.transaction("canciones", "readonly");
+    const store = tx.objectStore("canciones");
+    let index;
+    try { index = store.index("usuarioId"); } catch { index = null; }
+    const existente = await new Promise((resolve) => {
+      if (index) {
+        const req = index.getAll(currentUser.id);
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => resolve([]);
+      } else {
+        const req = store.getAll();
+        req.onsuccess = () => resolve(req.result.filter(p => p.usuarioId === currentUser.id));
+        req.onerror = () => resolve([]);
+      }
+    });
+    const fav = existente.find(p => p.tipo === "playlist" && p.nombre === "Favoritos" && p.favoritos === true);
+    if (fav) return;
+    const txw = db.transaction("canciones", "readwrite");
+    const storew = txw.objectStore("canciones");
+    await new Promise((resolve) => {
+      const req = storew.add({ nombre: "Favoritos", tipo: "playlist", canciones: [], fechaCreacion: Date.now(), usuarioId: currentUser.id, favoritos: true });
+      req.onsuccess = resolve;
+    });
+  }
+
+  async function crearPlaylist(nombre) {
+    if (!dbLista || !currentUser || !nombre.trim()) { toast("Escribe un nombre"); return; }
+    if (nombre.trim() === "Favoritos") { toast("No se puede crear una playlist llamada 'Favoritos'."); return; }
+    const tagsInput = prompt("Tags (opcional, separados por comas):", "");
+    const tags = tagsInput ? tagsInput.split(",").map(t => t.trim()).filter(Boolean) : [];
+    const tx = db.transaction("canciones", "readwrite");
+    const store = tx.objectStore("canciones");
+    await new Promise((resolve) => {
+      const req = store.add({ nombre: nombre.trim(), tipo: "playlist", canciones: [], fechaCreacion: Date.now(), usuarioId: currentUser.id, tags });
+      req.onsuccess = resolve;
+    });
+    await render();
+    toast(`Playlist "${nombre.trim()}" creada`);
+  }
+
+  async function agregarCancionPlaylist(playlistId, cancionId) {
+    if (!dbLista || !currentUser) return;
+    const tx = db.transaction("canciones", "readwrite");
+    const store = tx.objectStore("canciones");
+    const p = await new Promise((resolve) => {
+      const req = store.get(playlistId);
       req.onsuccess = () => resolve(req.result);
     });
-    return lista.some(
-      (f) => f.usuarioId === currentUser.id && f.cancionId === trackId
+    // Verificar que la playlist pertenece al usuario actual
+    if (!p || p.tipo !== "playlist" || p.usuarioId !== currentUser.id) return;
+    if (!p.canciones) p.canciones = [];
+    if (!p.canciones.includes(cancionId)) {
+      p.canciones.push(cancionId);
+      await new Promise((resolve, reject) => {
+        const req = store.put(p);
+        req.onsuccess = resolve;
+        req.onerror = reject;
+      });
+    }
+  }
+
+  async function quitarCancionDePlaylist(playlistId, cancionId) {
+    if (!dbLista || !currentUser) return;
+    const tx = db.transaction("canciones", "readwrite");
+    const store = tx.objectStore("canciones");
+    const p = await new Promise((resolve) => {
+      const req = store.get(playlistId);
+      req.onsuccess = () => resolve(req.result);
+    });
+    // Verificar que la playlist pertenece al usuario actual
+    if (p && p.canciones && p.usuarioId === currentUser.id) {
+      p.canciones = p.canciones.filter(id => id !== cancionId);
+      await new Promise((resolve, reject) => {
+        const req = store.put(p);
+        req.onsuccess = resolve;
+        req.onerror = reject;
+      });
+      toast("Canción quitada de la playlist");
+    }
+  }
+
+  // ---------- Bottom Sheet ----------
+  let sheetFocusEl = null;
+  function openSheet(title, html) {
+    if (el.dialog.hidden) sheetFocusEl = document.activeElement;
+    el.sheetTitle.textContent = title;
+    el.sheetContent.innerHTML = html;
+    el.dialog.hidden = false;
+    el.sheetContent.scrollTop = 0;
+    el.sheetContent.querySelectorAll('img.menu-glyph').forEach(img=>{
+      const fallback=()=>{ if (img.isConnected) img.outerHTML=playerIcon(img.dataset.fallback || 'more'); };
+      img.addEventListener('error', fallback, {once:true});
+      if (img.complete && !img.naturalWidth) fallback();
+    });
+    el.closeSheet.focus({preventScroll:true});
+  }
+  function closeSheet() {
+    el.dialog.hidden = true;
+    if (sheetFocusEl?.isConnected) sheetFocusEl.focus();
+  }
+
+  function mostrarPerfilUsuario() {
+    if (!currentUser) return;
+    const totalCanciones = canciones.length;
+    const totalPlaylists = playlists.length;
+    const totalFavoritos = favoritosUsuario.filter(f => f.usuarioId === currentUser.id).length;
+
+    // Más escuchada (por reproducciones)
+    const popular = collection("popular");
+    const masEscuchada = popular[0] || null;
+
+    // Playlist más reproducida (por cantidad de canciones)
+    const playlistMasGrande = [...playlists].sort((a,b) => (b.canciones||[]).length - (a.canciones||[]).length)[0] || null;
+
+    const avatarHTML = currentUser.avatar
+      ? `<img src="${esc(currentUser.avatar)}" alt="" style="width:64px;height:64px;border-radius:50%;object-fit:cover;">`
+      : `<div class="avatar" style="width:64px;height:64px;font-size:32px;">${esc(currentUser.nombre.charAt(0).toUpperCase())}</div>`;
+
+    const html = `
+      <div style="display:flex;align-items:center;gap:16px;margin-bottom:20px;">
+        ${avatarHTML}
+        <div>
+          <h3 style="font-size:22px;font-weight:800;margin:0;">${esc(currentUser.nombre)}</h3>
+          <p style="color:var(--fg-muted);font-size:14px;margin:4px 0 0;">Mi perfil</p>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px;">
+        <div style="background:var(--surface-lift);border-radius:12px;padding:16px;">
+          <p style="font-size:13px;color:var(--fg-muted);margin:0 0 4px;">Canciones</p>
+          <p style="font-size:28px;font-weight:800;margin:0;">${totalCanciones}</p>
+        </div>
+        <div style="background:var(--surface-lift);border-radius:12px;padding:16px;">
+          <p style="font-size:13px;color:var(--fg-muted);margin:0 0 4px;">Playlists</p>
+          <p style="font-size:28px;font-weight:800;margin:0;">${totalPlaylists}</p>
+        </div>
+        <div style="background:var(--surface-lift);border-radius:12px;padding:16px;">
+          <p style="font-size:13px;color:var(--fg-muted);margin:0 0 4px;">Favoritos</p>
+          <p style="font-size:28px;font-weight:800;margin:0;">${totalFavoritos}</p>
+        </div>
+        <div style="background:var(--surface-lift);border-radius:12px;padding:16px;">
+          <p style="font-size:13px;color:var(--fg-muted);margin:0 0 4px;">Reproducciones</p>
+          <p style="font-size:28px;font-weight:800;margin:0;">${window.reproduccionesUsuario ? window.reproduccionesUsuario.length : 0}</p>
+        </div>
+      </div>
+      <div style="border-top:1px solid var(--border);padding-top:16px;">
+        <p style="font-size:14px;font-weight:700;color:var(--fg);margin:0 0 12px;">Datos destacados</p>
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <svg width="20" height="20" viewBox="0 0 24 24" style="color:var(--accent);flex:none;"><path d="M9 18V5l12-2v13" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="6" cy="18" r="3" fill="currentColor"/><circle cx="18" cy="16" r="3" fill="currentColor"/></svg>
+            <div style="min-width:0;">
+              <p style="font-size:12px;color:var(--fg-muted);margin:0;">Canción más escuchada</p>
+              <p style="font-size:15px;font-weight:600;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${masEscuchada ? esc(masEscuchada.nombre) + " · " + esc(masEscuchada.artista || "Desconocido") : "Aún no hay datos"}</p>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;">
+            <svg width="20" height="20" viewBox="0 0 24 24" style="color:var(--accent);flex:none;"><path d="M3 5h14M3 9h14M3 13h14M3 17h8" stroke="currentColor" stroke-width="2" fill="none"/></svg>
+            <div style="min-width:0;">
+              <p style="font-size:12px;color:var(--fg-muted);margin:0;">Playlist con más canciones</p>
+              <p style="font-size:15px;font-weight:600;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${playlistMasGrande ? esc(playlistMasGrande.nombre) + " (" + (playlistMasGrande.canciones||[]).length + ")" : "Aún no hay playlists"}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+    openSheet("Perfil", html);
+  }
+
+  function mostrarEstadisticas() {
+    if (!currentUser) return;
+
+    // Días fijos (Lun a Dom), el índice 0 = Lunes, 6 = Domingo
+    const nombresDias = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
+    const ahora = new Date();
+    const diaSemanaHoy = ahora.getDay(); // 0=Dom, 1=Lun, ..., 6=Sáb
+    // Convertir a índice 0=Lun...6=Dom
+    const indiceHoy = diaSemanaHoy === 0 ? 6 : diaSemanaHoy - 1;
+
+    // Crear array de 7 días: hoy está en la posición correcta, los anteriores van hacia la izquierda
+    const dias = [];
+    const datosPorDia = {};
+
+    for (let i = 6; i >= 0; i--) {
+      // i=6 es hace 6 días (el más a la izquierda), i=0 es hoy (el más a la derecha)
+      const fecha = new Date(ahora);
+      fecha.setDate(fecha.getDate() - i);
+      const key = fecha.toISOString().split('T')[0]; // YYYY-MM-DD
+      // Etiqueta fija según día de la semana
+      const diaIdx = (indiceHoy - i + 7) % 7;
+      const label = nombresDias[diaIdx];
+      dias.push({ key, label });
+      datosPorDia[key] = 0;
+    }
+
+    // Contar reproducciones por día
+    for (const rep of (window.reproduccionesUsuario || [])) {
+      const fecha = new Date(rep.fecha);
+      const key = fecha.toISOString().split('T')[0];
+      if (datosPorDia.hasOwnProperty(key)) {
+        datosPorDia[key]++;
+      }
+    }
+
+    const valores = dias.map(d => datosPorDia[d.key]);
+    const maxValor = Math.max(...valores, 1);
+
+    // Generar SVG de barras
+    const ancho = 300;
+    const alto = 160;
+    const padding = 20;
+    const anchoBarra = (ancho - padding * 2) / dias.length * 0.6;
+    const espacio = (ancho - padding * 2) / dias.length;
+
+    const barras = dias.map((d, i) => {
+      const valor = datosPorDia[d.key];
+      const h = (valor / maxValor) * (alto - padding * 2);
+      const x = padding + i * espacio + (espacio - anchoBarra) / 2;
+      const y = alto - padding - h;
+      const colorBarra = valor > 0 ? '#E1289F' : 'var(--border)';
+      return `<rect x="${x}" y="${y}" width="${anchoBarra}" height="${h}" fill="${colorBarra}" rx="2" stroke="none" stroke-width="0" />
+              <text x="${x + anchoBarra/2}" y="${alto - padding + 14}" text-anchor="middle" font-size="10" font-weight="500" fill="#B3B3B3" stroke="none" stroke-width="0" paint-order="fill" style="-webkit-text-stroke:0;text-shadow:none;">${d.label}</text>
+              ${valor > 0 ? `<text x="${x + anchoBarra/2}" y="${y - 4}" text-anchor="middle" font-size="11" font-weight="600" fill="#FFFFFF" stroke="none" stroke-width="0" paint-order="fill" style="-webkit-text-stroke:0;text-shadow:none;">${valor}</text>` : ''}`;
+    }).join('');
+
+    const totalSemana = valores.reduce((a, b) => a + b, 0);
+    const diaTop = dias.reduce((max, d, i) => valores[i] > valores[max] ? i : max, 0);
+    const promedio = totalSemana > 0 ? (totalSemana / 7).toFixed(1) : 0;
+
+    // Encontrar la canción más reproducida esta semana
+    const conteoCanciones = {};
+    const semanaInicio = new Date(ahora);
+    semanaInicio.setDate(semanaInicio.getDate() - 6);
+    semanaInicio.setHours(0, 0, 0, 0);
+
+    for (const rep of (window.reproduccionesUsuario || [])) {
+      const fechaRep = new Date(rep.fecha);
+      if (fechaRep >= semanaInicio) {
+        const cancion = (bibliotecaCompleta || new Map()).get(rep.cancionId);
+        if (cancion) {
+          const nombre = cancion.nombre || 'Desconocida';
+          conteoCanciones[nombre] = (conteoCanciones[nombre] || 0) + 1;
+        }
+      }
+    }
+
+    let cancionTop = '—';
+    let maxRepCancion = 0;
+    for (const [nombre, count] of Object.entries(conteoCanciones)) {
+      if (count > maxRepCancion) {
+        maxRepCancion = count;
+        cancionTop = nombre;
+      }
+    }
+
+    const html = `
+      <div style="margin-bottom:16px;">
+        <p style="font-size:14px;color:var(--fg-muted);margin:0 0 8px;">Últimos 7 días</p>
+        <svg width="${ancho}" height="${alto}" viewBox="0 0 ${ancho} ${alto}" style="background:var(--surface);border-radius:12px;display:block;width:100%;height:auto;stroke:none;stroke-width:0;fill:none;">
+          ${barras}
+        </svg>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;text-align:center;">
+        <div style="background:var(--surface-lift);border-radius:12px;padding:16px;">
+          <p style="font-size:12px;color:var(--fg-muted);margin:0 0 4px;">Reproducciones esta semana</p>
+          <p style="font-size:24px;font-weight:800;margin:0;color:var(--accent);">${totalSemana}</p>
+        </div>
+        <div style="background:var(--surface-lift);border-radius:12px;padding:16px;">
+          <p style="font-size:12px;color:var(--fg-muted);margin:0 0 4px;">Promedio por día</p>
+          <p style="font-size:24px;font-weight:800;margin:0;">${promedio}</p>
+        </div>
+      </div>
+      ${totalSemana > 0 ? `
+      <div style="margin-top:16px;background:var(--surface-lift);border-radius:12px;padding:16px;text-align:center;">
+        <p style="font-size:12px;color:var(--fg-muted);margin:0 0 4px;">Canción más reproducida</p>
+        <p style="font-size:16px;font-weight:600;margin:0;color:var(--fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(cancionTop)}</p>
+        ${maxRepCancion > 0 ? `<p style="font-size:12px;color:var(--fg-muted);margin:4px 0 0;">${maxRepCancion} reproducción${maxRepCancion !== 1 ? 'es' : ''}</p>` : ''}
+      </div>
+      ` : '<p style="text-align:center;color:var(--fg-muted);margin-top:16px;">No hay reproducciones esta semana</p>'}
+    `;
+    openSheet("Estadísticas de Reproducción", html);
+  }
+
+  function sheetItem(icon, label, dataAttr, destructive = false, imgSrc = null) {
+    const symbol = playerIcons[icon] ? icon : null;
+    const fallback = symbol || 'more';
+    const iconHtml = imgSrc
+      ? `<img class="menu-glyph" width="22" height="22" src="${esc(imgSrc)}" data-fallback="${fallback}" alt="" aria-hidden="true">`
+      : symbol ? playerIcon(symbol) : `<span aria-hidden="true">${esc(icon)}</span>`;
+    return `<button type="button" class="sheet-item ${destructive ? 'destructive' : ''}" ${dataAttr}>
+      <span class="menu-icon-box" aria-hidden="true">${iconHtml}</span><span class="menu-label">${esc(label)}</span></button>`;
+  }
+
+  // ---------- Context Menu / Long Press (pointer-based) ----------
+  // Un único menú por tipo, invocado tanto desde ⋮ como desde pulsación larga.
+  function sheetDivider() {
+    return `<div class="sheet-divider" role="separator"></div>`;
+  }
+
+  function openSongMenu(id) {
+    const s = getSong(id);
+    if (!s) return;
+    const fav = favoritosUsuario.some(f => f.usuarioId === currentUser?.id && f.cancionId === id);
+    const heartIcon = fav ? window.ICONS?.heartFilled : window.ICONS?.heartOutline;
+    return openSheet(s.nombre,
+      sheetItem("heart", fav ? "Quitar de favoritos" : "Agregar a favoritos", `data-fav="${id}"`, false, heartIcon) +
+      sheetDivider() +
+      sheetItem("add", "Agregar a una playlist", `data-pick="${id}"`) +
+      (view === "playlist" ? sheetItem("remove", "Quitar de esta playlist", `data-remove="${id}"`, true) : "") +
+      sheetDivider() +
+      sheetItem("edit", "Editar detalles", `data-song-edit="${id}"`, false, "./auralis_edit_name.png") +
+      sheetItem("cover", "Cambiar portada", `data-song-cover="${id}"`, false, "./auralis_edit_cover.png") +
+      sheetDivider() +
+      sheetItem("trash", "Eliminar canción", `data-song-delete="${id}"`, true, "./auralis_delete.png")
     );
   }
 
-  async function actualizarLikeBtn() {
+  function openPlaylistMenu(id) {
+    const p = playlists.find(x => x.id === id);
+    if (!p) return;
+    const fav = favoritosPlaylistUsuario.some(f => f.usuarioId === currentUser?.id && f.playlistId === id);
+    const heartIcon = fav ? window.ICONS?.heartFilled : window.ICONS?.heartOutline;
+    return openSheet(p.nombre,
+      sheetItem("heart", fav ? "Quitar de favoritos" : "Agregar a favoritos", `data-playlist-fav="${id}"`, false, heartIcon) +
+      sheetDivider() +
+      sheetItem("edit", "Renombrar", `data-rename="${id}"`, false, "./auralis_edit_name.png") +
+      sheetItem("cover", "Cambiar portada", `data-cover="${id}"`, false, "./auralis_edit_cover.png") +
+      sheetDivider() +
+      sheetItem("tag", "Editar tags", `data-playlist-tag-edit="${id}"`, false, "./auralis_edit_name.png") +
+      sheetItem("trash", "Eliminar playlist", `data-delete-playlist="${id}"`, true, "./auralis_delete.png")
+    );
+  }
+
+  let press = null;
+  let blockClickUntil = 0;
+
+  const editable = t => t.closest('input, textarea, [contenteditable="true"]');
+  const menuTarget = t => {
+    const song = t.closest('[data-song-row]');
+    const playlist = t.closest('[data-playlist]');
+    return song ? { type: 'song', id: +song.dataset.songRow, node: song }
+         : playlist ? { type: 'playlist', id: +playlist.dataset.playlist, node: playlist }
+         : null;
+  };
+
+  function cancelPress() {
+    if (press) { clearTimeout(press.timer); press = null; }
+  }
+
+  function openTarget(t) {
+    if (t.type === 'song') openSongMenu(t.id);
+    else openPlaylistMenu(t.id);
+  }
+
+  // pointerdown en screen para iniciar long press
+  on(el.screen, 'pointerdown', e => {
+    if (!e.isPrimary || e.button !== 0 || editable(e.target) || e.target.closest('[data-more]')) return;
+    const t = menuTarget(e.target);
+    if (!t) return;
+    cancelPress();
+    blockClickUntil = 0;
+    const state = { ...t, x: e.clientX, y: e.clientY, pointer: e.pointerId, fired: false, timer: null };
+    press = state;
+    state.timer = setTimeout(() => {
+      if (press !== state || !state.node.isConnected) return;
+      state.fired = true;
+      blockClickUntil = Infinity;
+      openTarget(state);
+      if (navigator.vibrate) navigator.vibrate(10);
+    }, 500);
+  });
+
+  // pointermove para cancelar si se mueve > 10px
+  on(document, 'pointermove', e => {
+    if (press && press.pointer === e.pointerId && !press.fired && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 10) {
+      cancelPress();
+    }
+  }, { passive: true });
+
+  function finishPress(e) {
+    if (!press || press.pointer !== e.pointerId) return;
+    if (press.fired) blockClickUntil = performance.now() + 500;
+    cancelPress();
+  }
+  on(document, 'pointerup', finishPress, true);
+  on(document, 'pointercancel', finishPress, true);
+
+  // Cancelar en scroll
+  on(document, 'scroll', () => { if (press && !press.fired) cancelPress(); }, true);
+
+  // Capturar click sintético tras long press
+  on(el.screen, 'click', e => {
+    if (performance.now() < blockClickUntil) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      blockClickUntil = 0;
+    }
+  }, true);
+
+  // Contextmenu (clic derecho / long press nativo en algunos dispositivos)
+  on(document, 'contextmenu', e => {
+    if (editable(e.target)) return;
+    e.preventDefault();
+    const t = menuTarget(e.target);
+    if (t && el.dialog.hidden) {
+      if (press) { clearTimeout(press.timer); press.fired = true; blockClickUntil = Infinity; }
+      else blockClickUntil = performance.now() + 500;
+      openTarget(t);
+    }
+  });
+
+  function abrirSelectorCancionesParaPlaylist(pid) {
+    const p=playlists.find(x=>x.id===pid); if(!p) return;
+    const available=canciones.filter(s=>!(p.canciones||[]).includes(s.id));
+    openSheet('Agregar canciones', available.map(s=>sheetItem('add',s.nombre,`data-pick-target="${pid}" data-pick-song="${s.id}"`)).join('') || '<p class="empty">No hay canciones disponibles para agregar.</p>');
+  }
+  function cambiarPortada(id) {
+    const item=playlists.find(x=>x.id===id)||getSong(id); if(!item) return;
+    const input=document.createElement('input'); input.type='file'; input.accept='image/*';
+    input.addEventListener('change',async()=>{
+      const file=input.files?.[0]; if(!file) return;
+      try {
+        const url=await new Promise((resolve,reject)=>{const reader=new FileReader(); reader.onload=()=>resolve(reader.result); reader.onerror=reject; reader.readAsDataURL(file);});
+        const updated={...item,portadaUrl:url};
+        await new Promise((resolve,reject)=>{const tx=db.transaction('canciones','readwrite'); tx.objectStore('canciones').put(updated); tx.oncomplete=resolve; tx.onerror=reject; tx.onabort=reject;});
+        if(currentTrack?.id===id) currentTrack=updated;
+        await render(); toast('Portada actualizada');
+      } catch { toast('No se pudo cambiar la portada'); }
+    },{once:true}); input.click();
+  }
+  async function eliminarCancionLocal(id) {
+    const s=getSong(id); if(!s || !confirm(`¿Eliminar "${s.nombre}" de Auralis? Se quitará de tus playlists. El archivo original no se modifica.`)) return;
+    try {
+      await new Promise((resolve,reject)=>{
+        const tx=db.transaction(['canciones','favoritos'],'readwrite'); const store=tx.objectStore('canciones');
+        store.delete(id);
+        for(const p of playlists) if((p.canciones||[]).includes(id)) store.put({...p,canciones:p.canciones.filter(x=>x!==id)});
+        const req=tx.objectStore('favoritos').openCursor(); req.onsuccess=()=>{const cursor=req.result;if(cursor){if(cursor.value.cancionId===id) cursor.delete();cursor.continue();}};
+        tx.oncomplete=resolve;tx.onerror=reject;tx.onabort=reject;
+      });
+      if(currentTrack?.id===id){++playbackToken;cancelarReloj();detenerAudio();if(view==='now')view=nowReturn;}
+      else {if(playlistActiva)playlistActiva=playlistActiva.filter(x=>x!==id);queueOriginal=queueOriginal.filter(x=>x!==id);clearPreload();}
+      recientesIds=recientesIds.filter(x=>x!==id); await render(); toast('Canción eliminada de Auralis');
+    } catch {toast('No se pudo eliminar la canción');}
+  }
+
+  // ---------- Editar detalles ----------
+  // ---------- Editar detalles (modal personalizado) ----------
+  const elModalEditar = document.getElementById("modalEditarCancion");
+  const elModalEditarNombre = document.getElementById("modalEditarNombre");
+  const elModalEditarArtista = document.getElementById("modalEditarArtista");
+  const elModalEditarAlbum = document.getElementById("modalEditarAlbum");
+  const elModalEditarTags = document.getElementById("modalEditarTags");
+  const elModalEditarGuardar = document.getElementById("modalEditarGuardar");
+  const elModalEditarCancelar = document.getElementById("modalEditarCancelar");
+  let modalEditarResolve = null;
+  let modalEditarCancion = null;
+
+  function cerrarModalEditar() {
+    elModalEditar.classList.remove("open");
+    modalEditarCancion = null;
+    if (modalEditarResolve) { modalEditarResolve(null); modalEditarResolve = null; }
+  }
+
+  elModalEditarCancelar.addEventListener("click", cerrarModalEditar);
+  elModalEditar.addEventListener("click", (e) => { if (e.target === elModalEditar) cerrarModalEditar(); });
+
+  elModalEditarGuardar.addEventListener("click", () => {
+    if (!modalEditarResolve || !modalEditarCancion) return;
+    const nombre = elModalEditarNombre.value.trim();
+    const artista = elModalEditarArtista.value.trim();
+    const album = elModalEditarAlbum.value.trim();
+    const tagsRaw = elModalEditarTags.value.trim();
+    const tags = tagsRaw ? tagsRaw.split(",").map(t => t.trim()).filter(Boolean) : [];
+    const datos = {
+      nombre: nombre || modalEditarCancion.nombre,
+      artista: artista || "Desconocido",
+      album: album || "Local",
+      tags
+    };
+    elModalEditar.classList.remove("open");
+    modalEditarCancion = null;
+    const resolve = modalEditarResolve;
+    modalEditarResolve = null;
+    resolve(datos);
+  });
+
+  async function editarDetallesCancion(cancion) {
+    if (!dbLista) return;
+    modalEditarCancion = cancion;
+    elModalEditarNombre.value = cancion.nombre || "";
+    elModalEditarArtista.value = cancion.artista || "";
+    elModalEditarAlbum.value = cancion.album || "";
+    elModalEditarTags.value = (cancion.tags || []).join(", ");
+    elModalEditar.classList.add("open");
+    elModalEditarNombre.focus();
+
+    const datos = await new Promise((resolve) => { modalEditarResolve = resolve; });
+    if (!datos) return;
+
+    cancion.nombre = datos.nombre;
+    cancion.artista = datos.artista;
+    cancion.album = datos.album;
+    cancion.tags = datos.tags;
+    await new Promise((resolve) => {
+      const tx = db.transaction("canciones", "readwrite");
+      const req = tx.objectStore("canciones").put(cancion);
+      req.onsuccess = resolve;
+    });
+    if (currentTrack?.id === cancion.id) currentTrack = cancion;
+    toast("Cambios guardados");
+    render();
+  }
+
+  async function editarTagsPlaylist(playlist) {
+    const actual = (playlist.tags || []).join(", ");
+    const input = prompt("Tags (separados por comas):", actual);
+    if (input === null) return;
+    playlist.tags = input ? input.split(",").map(t => t.trim()).filter(Boolean) : [];
+    await new Promise((resolve) => {
+      const tx = db.transaction("canciones", "readwrite");
+      const req = tx.objectStore("canciones").put(playlist);
+      req.onsuccess = resolve;
+    });
+    toast("Tags actualizados");
+    render();
+  }
+
+  // ---------- Toast ----------
+  // ---------- Barra de escaneo (feedback visual sutil) ----------
+  function actualizarBarraEscaneo(activa, progreso, texto) {
+    if (!el.barraEscaneo) return;
+    if (activa) {
+      el.barraEscaneo.classList.add("activa");
+      if (progreso !== undefined) el.barraProgreso.style.width = progreso + "%";
+      if (texto !== undefined) el.textoEscaneo.textContent = texto;
+    } else {
+      el.barraEscaneo.classList.remove("activa");
+      el.barraProgreso.style.width = "0%";
+      el.textoEscaneo.textContent = "Escaneando biblioteca…";
+    }
+  }
+
+  function toast(msg) {
+    el.toast.textContent = msg;
+    el.toast.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { el.toast.hidden = true; }, 2500);
+  }
+
+  // ---------- Eventos ----------
+  // Mini player
+  el.miniPlay.addEventListener("click", toggle);
+  el.miniNext.addEventListener("click", () => skip(1));
+  el.miniOpen.addEventListener("click", () => {
+    if (view === "now") return back();
     if (!currentTrack) return;
-    const fav = await esFavorito(currentTrack.id);
-    el.npLike.querySelector("img").src = ICON_FAVORITES;
-    el.npLike.classList.toggle("liked", fav);
-    el.npLike.setAttribute("aria-pressed", fav ? "true" : "false");
-    renderBiblioteca();
+    nowReturn = view;
+    nowReturnScroll = el.scroll.scrollTop;
+    view = "now";
+    render();
+  });
+
+  // Cerrar sheet
+  el.closeSheet.addEventListener("click", closeSheet);
+  el.dialog.addEventListener("click", (e) => { if (e.target === el.dialog) closeSheet(); });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      if (drawerOpen) {
+        cerrarDrawer();
+        return;
+      }
+      if (!el.dialog.hidden) closeSheet();
+      else if (view !== "home") back();
+      if (el.modalUsers.classList.contains("open")) el.modalUsers.classList.remove("open");
+      if (el.modalCrear.classList.contains("open")) el.modalCrear.classList.remove("open");
+      if (el.modalCarpeta.classList.contains("open")) el.modalCarpeta.classList.remove("open");
+      if (el.contextMenu.classList.contains("open")) cerrarContextMenu();
+    }
+  });
+
+  // Perfil - abrir drawer lateral
+  el.profile.addEventListener("click", () => {
+    abrirDrawer();
+  });
+
+  // Drawer: click en scrim para cerrar
+  el.drawerScrim.addEventListener("click", cerrarDrawer);
+
+  // Drawer: delegación de clicks en acciones
+  el.profileDrawer.addEventListener("click", (e) => {
+    const btn = e.target.closest('[data-drawer-action]');
+    if (!btn) return;
+    const action = btn.dataset.drawerAction;
+    handleDrawerAction(action);
+  });
+
+  // Drawer: click en "Ver perfil"
+  el.drawerViewProfile.addEventListener("click", () => {
+    cerrarDrawer();
+    mostrarPerfilUsuario();
+  });
+
+  // Drawer: click en "Agregar cuenta"
+  el.drawerAddAccount.addEventListener("click", () => {
+    cerrarDrawer();
+    el.modalUsers.classList.add("open");
+    el.newUserName.focus();
+  });
+
+  // Drawer: click en "Cambiar foto"
+  el.drawerChangeAvatar.addEventListener("click", () => {
+    cerrarDrawer();
+    el.inputAvatar.click();
+  });
+
+  // Avatar input change handler
+  el.inputAvatar.addEventListener("change", async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async () => {
+      const avatarDataUrl = reader.result;
+      currentUser.avatar = avatarDataUrl;
+      await actualizarAvatarUsuario(currentUser.id, avatarDataUrl);
+      actualizarDrawerPerfil();
+      // Update profile button in header
+      if (currentUser.avatar) {
+        el.profile.innerHTML = `<img src="${esc(currentUser.avatar)}" alt="" style="width:100%;height:100%;object-fit:cover;">`;
+        el.profile.style.background = "transparent";
+      } else {
+        el.profile.textContent = (currentUser.nombre || "?").charAt(0).toUpperCase();
+        el.profile.style.background = colorParaUsuario(currentUser.id);
+      }
+      toast("Foto actualizada");
+    };
+    reader.readAsDataURL(file);
+    el.inputAvatar.value = "";
+  });
+
+  // Nav
+  [el.navInicio, el.navOperaciones, el.navBiblioteca, el.navCrear].forEach(b => {
+    b.addEventListener("click", async (e) => {
+      e.stopPropagation();
+      cerrarPlaylistDetalle();
+      if (b === el.navInicio) { view = "home"; tab = "all"; render(); }
+      else if (b === el.navOperaciones) {
+        el.dropdownOperaciones.classList.toggle("open");
+      }
+      else if (b === el.navBiblioteca) { view = "library"; render(); }
+      else if (b === el.navCrear) {
+        el.modalCrear.classList.add("open");
+        el.nuevaPlaylist.focus();
+      }
+    });
+  });
+
+  // Botón Buscar (por tags con @)
+  el.btnBuscar.addEventListener("click", (e) => {
+    e.stopPropagation();
+    cerrarPlaylistDetalle();
+    view = "buscar";
+    terminoBusqueda = "";
+    render();
+  });
+
+  // Dropdown Operaciones: acciones Importar / Descargar
+  el.dropdownOperaciones.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-op]");
+    if (!btn) return;
+    const op = btn.dataset.op;
+    el.dropdownOperaciones.classList.remove("open");
+    if (op === "descargar") {
+      const advertencia = "El usuario se hace responsable legalmente de las acciones cometidas por él mismo.\nEsta app no se hace responsable por las decisiones del usuario.\n\n¿Desea continuar?";
+      if (confirm(advertencia)) {
+        window.open(EXTERNAL_LINKS.descargar, "_system");
+      }
+    } else if (op === "importar") {
+      el.inputArchivos.click();
+    }
+  });
+
+  // Cerrar dropdown al hacer clic fuera
+  document.addEventListener("click", (e) => {
+    if (!el.navOperaciones.contains(e.target) && !el.dropdownOperaciones.contains(e.target)) {
+      el.dropdownOperaciones.classList.remove("open");
+    }
+  });
+
+  function cerrarPlaylistDetalle() {
+    playlistAbierta = null;
+    shuffle = false;
+    sort = false;
   }
 
-  // ---------- Utilidades ----------
-  function formatearTiempo(segundos) {
-    const m = Math.floor(segundos / 60);
-    const s = Math.floor(segundos % 60);
-    return `${m}:${s < 10 ? "0" : ""}${s}`;
+  // Tabs
+  document.querySelectorAll("[data-tab]").forEach(b => {
+    on(b, "click", () => {
+      tab = b.dataset.tab;
+      view = "home";
+      playlistAbierta = null;
+      render();
+    });
+  });
+
+  // Click delegación en screen
+  async function handleAction(e) {
+    const b = e.target.closest("button");
+    if (!b || b.disabled) return;
+    const d = b.dataset;
+
+    if (d.tab) { tab = d.tab; view = "home"; playlistAbierta = null; return render(); }
+    if (d.action === "buscar") { view = "buscar"; terminoBusqueda = ""; render(); return; }
+    if (d.nav) {
+      if (d.nav === "home") { view = "home"; playlistAbierta = null; render(); }
+      else if (d.nav === "library") { view = "library"; render(); }
+      return;
+    }
+    if (d.go) return go(d.go);
+    if (d.playlist) return openPlaylist(+d.playlist);
+    if ("back" in d) return back();
+    if (d.play) {
+      const ids = view === "playlist" ? playlistSongs().map(s => s.id)
+        : view === "collection" ? collection(lastCollection).map(s => s.id)
+        : canciones.map(s => s.id);
+      return start(+d.play, ids);
+    }
+    if (d.more) {
+      return openSongMenu(+d.more);
+    }
+    if (d.playlistMore) {
+      return openPlaylistMenu(+d.playlistMore);
+    }
+    if (d.fav) {
+      const id = +d.fav;
+      await toggleFavorito(id);
+      closeSheet();
+      toast("Favoritos actualizados");
+      return;
+    }
+    if (d.playlistFav) {
+      const id = +d.playlistFav;
+      await togglePlaylistFavorito(id);
+      closeSheet();
+      render();
+      toast("Favoritos de playlist actualizados");
+      return;
+    }
+    if (d.pick) {
+      const id = +d.pick;
+      const items = playlists.map(p => sheetItem("add", p.nombre + ((p.canciones || []).includes(id) ? ' (ya agregada)' : ''), `data-pick-target="${p.id}" data-pick-song="${id}"`)).join("");
+      openSheet("Agregar a playlist", items || '<p class="empty">No hay playlists. Crea una desde la biblioteca.</p>');
+      return;
+    }
+    if (d.pickTarget) {
+      const pid = +d.pickTarget;
+      const cid = +d.pickSong;
+      b.disabled = true;
+      try { await agregarCancionPlaylist(pid, cid); closeSheet(); await render(); toast("Canción agregada"); }
+      catch { toast("No se pudo agregar la canción"); } finally { b.disabled=false; }
+      return;
+    }
+    if (d.remove) {
+      await quitarCancionDePlaylist(playlistAbierta, +d.remove);
+      closeSheet();
+      render();
+      return;
+    }
+    if ("add" in d) return abrirSelectorCancionesParaPlaylist(playlistAbierta);
+    if (d.nowFav) { await toggleFavorito(+d.nowFav); updateNowControls(); return; }
+    if ("nowShuffle" in d) return togglePlaybackShuffle();
+    if ("nowRepeat" in d) { repeatMode=({off:'all',all:'one',one:'off'})[repeatMode]; precargarSiguiente(); updateNowControls(); return; }
+    if ("nowQueue" in d) return openQueue();
+    if (d.queueTrack) { const s=getSong(+d.queueTrack); closeSheet(); if (s) reproducirLocal(s); return; }
+    if (d.songEdit) { const s=getSong(+d.songEdit); closeSheet(); if(s) await editarDetallesCancion(s); return; }
+    if (d.songCover) { closeSheet(); return cambiarPortada(+d.songCover); }
+    if (d.songDelete) { closeSheet(); return eliminarCancionLocal(+d.songDelete); }
+    if ("sort" in d) {
+      sort = !sort;
+      const si = $("searchInput");
+      filterList(playlistSongs(), si?.value || "");
+      toast(sort ? "Orden alfabético" : "Orden original");
+      return;
+    }
+    if ("shuffle" in d) {
+      shuffle = !shuffle;
+      b.setAttribute("aria-pressed", String(shuffle));
+      b.classList.toggle("active-shuffle", shuffle);
+      return;
+    }
+    if ("playlistPlay" in d) {
+      const ids = playlistSongs().map(s => s.id);
+      const first = shuffle ? ids[Math.floor(Math.random()*ids.length)] : ids[0];
+      if (ids.length) start(first, ids);
+      return;
+    }
+    if ("prev" in d) return skip(-1);
+    if ("next" in d) return skip(1);
+    if ("toggle" in d) return toggle();
+
+    // Playlist actions from context menu / long press
+    if (d.playlistTagEdit) { const p=playlists.find(x=>x.id===+d.playlistTagEdit); closeSheet(); if(p) await editarTagsPlaylist(p); return; }
+    if (d.rename) {
+      const p = playlists.find(x => x.id === +d.rename);
+      if (!p) return;
+      const nuevo = prompt("Nuevo nombre:", p.nombre);
+      if (nuevo?.trim()) {
+        p.nombre = nuevo.trim();
+        await new Promise((resolve) => {
+          const tx = db.transaction("canciones", "readwrite");
+          const req = tx.objectStore("canciones").put(p);
+          req.onsuccess = resolve;
+        });
+        closeSheet();
+        toast("Playlist renombrada");
+        render();
+      }
+      return;
+    }
+    if (d.cover) {
+      closeSheet();
+      cambiarPortada(+d.cover);
+      return;
+    }
+    if (d.deletePlaylist) {
+      const p = playlists.find(x => x.id === +d.deletePlaylist);
+      if (!p) return;
+      if (p.favoritos === true) {
+        toast("La playlist \"Favoritos\" no se puede eliminar.");
+        return;
+      }
+      if (confirm(`¿Eliminar la playlist "${p.nombre}"? Las canciones no se borran.`)) {
+        await new Promise((resolve) => {
+          const tx = db.transaction("canciones", "readwrite");
+          const req = tx.objectStore("canciones").delete(p.id);
+          req.onsuccess = resolve;
+        });
+        closeSheet();
+        toast("Playlist eliminada");
+        if (playlistAbierta === p.id) { playlistAbierta = null; view = "home"; }
+        render();
+      }
+      return;
+    }
+
+    // Profile actions
+    if (d.profileAction) {
+      const action = d.profileAction;
+      closeSheet();
+      if (action === "usuarios") el.modalUsers.classList.add("open");
+      if (action === "carpeta") configurarCarpeta();
+      if (action === "refrescar") { caches.keys().then(keys => Promise.all(keys.map(k => caches.delete(k)))).then(() => { toast("Caché limpiada. Recargando…"); location.reload(); }); }
+      if (action === "hardRefresh") { location.reload(); }
+      if (action === "paypal") {
+        // Abre el modal de PayPal si existe
+        mostrarDialogoPaypal();
+      }
+      return;
+    }
+  }
+  el.screen.addEventListener("click", handleAction);
+  el.sheetContent.addEventListener("click", handleAction);
+
+  // Modal Crear
+  on(el.btnCrearPlaylist, "click", async () => {
+    await crearPlaylist(el.nuevaPlaylist.value);
+    el.nuevaPlaylist.value = "";
+    el.modalCrear.classList.remove("open");
+  });
+
+  on(el.btnSubirCancionModal, "click", () => {
+    el.modalCrear.classList.remove("open");
+    el.inputArchivos.click();
+  });
+
+  on(el.modalCrear, "click", (e) => {
+    if (e.target === el.modalCrear) el.modalCrear.classList.remove("open");
+  });
+
+  // Modal Usuarios
+  on(el.btnCreateUser, "click", async () => await crearUsuario(el.newUserName.value));
+  on(el.modalUsers, "click", (e) => {
+    if (e.target === el.modalUsers) el.modalUsers.classList.remove("open");
+  });
+
+  // Subida de archivos
+  on(el.inputArchivos, "change", subirCanciones);
+  on(el.inputCarpetaMasiva, "change", importarCarpetaMasiva);
+
+  // Modal carpeta
+  on(el.btnCarpetaOk, "click", () => el.modalCarpeta.classList.remove("open"));
+  on(el.btnCarpetaConfigurar, "click", async () => {
+    el.modalCarpeta.classList.remove("open");
+    await configurarCarpeta();
+  });
+  on(el.modalCarpeta, "click", (e) => {
+    if (e.target === el.modalCarpeta) el.modalCarpeta.classList.remove("open");
+  });
+
+  // FAB
+  on(el.fabCrearPlaylist, "click", async () => {
+    const nombre = prompt("Nombre de la nueva playlist:");
+    if (nombre?.trim()) await crearPlaylist(nombre.trim());
+  });
+
+  // ---------- Configurar carpeta (File System Access API) ----------
+  let directorioConfigurado = null; // FileSystemDirectoryHandle | { name, _safUri } | { name, _nativePath } | { name, _pickerFiles }
+  let escaneoEnProgreso = false; // Guardia para evitar escaneos concurrentes
+
+  async function cargarDirectorioConfigurado() {
+    if (!dbLista || !currentUser) return;
+    try {
+      const tx = db.transaction("usuarios", "readonly");
+      const store = tx.objectStore("usuarios");
+      const user = await new Promise((resolve) => {
+        const req = store.get(currentUser.id);
+        req.onsuccess = () => resolve(req.result);
+      });
+      // Restaurar datos de carpeta (puede ser File System Access API, SAF URI o legacy)
+      if (user) {
+        currentUser.nombreCarpetaConfigurada = user.nombreCarpetaConfigurada;
+        currentUser.carpetaConfigurada = user.carpetaConfigurada;
+        // Si hay SAF URI guardado (nuevo sistema persistente Android), restaurar para UI y reescaneo
+        if (user._safUri) {
+          // Refrescar nombre desde la URI SAF para corregir nombres basura guardados previamente
+          let folderName = user.nombreCarpetaConfigurada;
+          if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.SafFs) {
+            try {
+              const dirResult = await window.Capacitor.Plugins.SafFs.listDirectory({ uri: user._safUri });
+              if (dirResult.dirName && !dirResult.dirName.includes("%3A")) {
+                folderName = dirResult.dirName;
+                console.log("[cargarDirectorioConfigurado] Nombre refrescado desde SAF:", folderName);
+              }
+            } catch (e) {
+              console.warn("[cargarDirectorioConfigurado] No se pudo refrescar nombre:", e);
+            }
+          }
+          directorioConfigurado = { name: folderName, _safUri: user._safUri };
+          // Actualizar también en currentUser e IndexedDB si cambió
+          if (folderName !== user.nombreCarpetaConfigurada) {
+            currentUser.nombreCarpetaConfigurada = folderName;
+            try {
+              const txW = db.transaction("usuarios", "readwrite");
+              const storeW = txW.objectStore("usuarios");
+              user.nombreCarpetaConfigurada = folderName;
+              storeW.put(user);
+            } catch {}
+          }
+        }
+        // Si hay path nativo guardado (legacy), restaurar directorioConfigurado para UI
+        else if (user._nativePath) {
+          directorioConfigurado = { name: user.nombreCarpetaConfigurada, _nativePath: user._nativePath };
+        }
+      }
+    } catch (e) {
+      console.warn("No se pudo cargar directorio configurado", e);
+    }
   }
 
-  // ---------- Drawer (menú hamburguesa) ----------
-  function abrirDrawer() {
-    el.drawerMenu.classList.add("open");
-    el.drawerOverlay.classList.add("open");
-    el.drawerMenu.setAttribute("aria-hidden", "false");
-    el.btnHamburguesa.setAttribute("aria-expanded", "true");
+  async function guardarDirectorioConfigurado(handle) {
+    if (!dbLista || !currentUser) return;
+
+    const tx = db.transaction("usuarios", "readwrite");
+    const store = tx.objectStore("usuarios");
+    const user = await new Promise((resolve) => {
+      const req = store.get(currentUser.id);
+      req.onsuccess = () => resolve(req.result);
+    });
+    if (user) {
+      user.nombreCarpetaConfigurada = handle.name;
+      user.carpetaConfigurada = true;
+      // Guardar SAF URI si existe (nuevo sistema persistente Android)
+      if (handle._safUri) {
+        user._safUri = handle._safUri;
+      }
+      // Guardar path nativo si existe (para picker nativo Android legacy)
+      if (handle._nativePath) {
+        user._nativePath = handle._nativePath;
+      }
+      // Actualizar también currentUser para reflejo inmediato en UI
+      currentUser.nombreCarpetaConfigurada = handle.name;
+      currentUser.carpetaConfigurada = true;
+      if (handle._safUri) {
+        currentUser._safUri = handle._safUri;
+      }
+      if (handle._nativePath) {
+        currentUser._nativePath = handle._nativePath;
+      }
+      await new Promise((resolve) => {
+        const req = store.put(user);
+        req.onsuccess = resolve;
+      });
+    }
   }
 
-  function cerrarDrawer() {
-    el.drawerMenu.classList.remove("open");
-    el.drawerOverlay.classList.remove("open");
-    el.submenuOpciones.classList.remove("open");
-    submenuAbierto = false;
-    el.drawerMenu.setAttribute("aria-hidden", "true");
-    el.btnHamburguesa.setAttribute("aria-expanded", "false");
-    el.drawerOpciones.setAttribute("aria-expanded", "false");
+  async function solicitarPermisoDirectorio(handle, modo = "read") {
+    try {
+      const estado = await handle.queryPermission({ mode: modo });
+      if (estado === "granted") return true;
+      const nuevoEstado = await handle.requestPermission({ mode: modo });
+      return nuevoEstado === "granted";
+    } catch (e) {
+      console.warn("Error solicitando permiso", e);
+      return false;
+    }
   }
 
-  function toggleSubmenuOpciones() {
-    submenuAbierto = !submenuAbierto;
-    el.submenuOpciones.classList.toggle("open", submenuAbierto);
-    el.submenuOpciones.setAttribute("aria-hidden", !submenuAbierto);
-    el.drawerOpciones.setAttribute("aria-expanded", submenuAbierto);
-    const chevron = document.getElementById("chevronOpciones");
-    if (chevron) chevron.classList.toggle("girado", submenuAbierto);
+  // Escanear directorio configurado (SAF, File System Access API, o legacy)
+  // Devuelve number (legacy) u object con stats { nuevos, duplicados, incompatibles, errores, totalEncontrados, ... }
+  async function escanearDirectorioConfigurado() {
+    console.log("[escanearDirectorioConfigurado] INICIO, directorioConfigurado:", directorioConfigurado ? { name: directorioConfigurado.name, hasSafUri: !!directorioConfigurado._safUri, hasNativePath: !!directorioConfigurado._nativePath } : null);
+    if (!directorioConfigurado) return 0;
+
+    actualizarBarraEscaneo(true, 0, "Escaneando biblioteca…");
+
+    // Si es SAF URI (nuevo sistema persistente Android), usar plugin SafFs
+    if (directorioConfigurado._safUri) {
+      return await escanearDirectorioSaf(directorioConfigurado._safUri);
+    }
+
+    // Si es picker nativo con archivos (_pickerFiles), abrir picker para agregar más
+    if (directorioConfigurado._pickerFiles) {
+      // configurarCarpetaNativo ya muestra toast internamente
+      await configurarCarpetaNativo();
+      return { nuevos: 0, duplicados: 0, incompatibles: 0, errores: 0, totalEncontrados: 0 };
+    }
+
+    // Si es picker nativo legacy (tiene _nativePath), ya no soportado
+    if (directorioConfigurado._nativePath) {
+      toast("Reescaneo no disponible para carpeta legacy. Use 'Cambiar carpeta'.");
+      return 0;
+    }
+
+    // File System Access API (desktop/Chrome)
+    const tienePermiso = await solicitarPermisoDirectorio(directorioConfigurado, "read");
+    if (!tienePermiso) {
+      toast("Permiso denegado para acceder a la carpeta configurada");
+      return 0;
+    }
+
+    // Guardia anti-concurrencia para FSA API también
+    if (escaneoEnProgreso) {
+      console.warn("[escanearDirectorioConfigurado] Escaneo ya en progreso");
+      return { nuevos: 0, duplicados: 0, incompatibles: 0, errores: 0, totalEncontrados: 0, yaEnProgreso: true };
+    }
+    escaneoEnProgreso = true;
+
+    try {
+      let nuevos = 0;
+      let duplicados = 0;
+      let incompatibles = 0;
+      let errores = 0;
+      let totalEncontrados = 0;
+
+      try {
+        for await (const [name, entry] of directorioConfigurado.entries()) {
+          totalEncontrados++;
+          if (entry.kind === "file" && name.match(/\.(mp3|flac|wav|ogg|m4a|aac)$/i)) {
+            const file = await entry.getFile();
+            // Verificar si ya existe en BD (por nombre y tamaño aprox)
+            const existe = await new Promise((resolve) => {
+              const tx = db.transaction("canciones", "readonly");
+              const req = tx.objectStore("canciones").getAll();
+              req.onsuccess = () => {
+                const existe = req.result.some(c =>
+                  c.nombre === name.replace(/\.[^/.]+$/, "") &&
+                  c.tamano === file.size
+                );
+                resolve(existe);
+              };
+            });
+            if (!existe) {
+              try {
+                const dur = await obtenerDuracion(file);
+                const tx = db.transaction("canciones", "readwrite");
+                await new Promise((res, rej) => {
+                  const req = tx.objectStore("canciones").add({
+                    nombre: name.replace(/\.[^/.]+$/, ""),
+                    artista: "Desconocido",
+                    album: "Local",
+                    duracion: dur,
+                    archivo: file,
+                    fechaAgregado: Date.now(),
+                    tamano: file.size,
+                  });
+                  req.onsuccess = res;
+                  req.onerror = rej;
+                });
+                nuevos++;
+              } catch (e) {
+                console.warn("Error agregando", name, e);
+                errores++;
+              }
+            } else {
+              duplicados++;
+            }
+          } else if (entry.kind === "file") {
+            incompatibles++;
+          }
+        }
+      } catch (e) {
+        console.error("Error escaneando directorio", e);
+        errores++;
+      }
+
+      return { nuevos, duplicados, incompatibles, errores, totalEncontrados };
+    } finally {
+      escaneoEnProgreso = false;
+    }
   }
 
   async function configurarCarpeta() {
-    if (!dbLista) { mostrarToast("Base de datos aún no está lista"); return; }
-    el.inputCarpeta.value = "";
-    return new Promise((resolve) => {
-      const handler = async () => {
-        const files = Array.from(el.inputCarpeta.files);
-        const audioFiles = files.filter((f) => f.type.startsWith("audio/"));
-        if (audioFiles.length === 0) {
-          mostrarToast("No se encontraron archivos de audio en la carpeta");
-          el.inputCarpeta.value = "";
-          resolve();
+    if (!dbLista) { toast("BD no lista"); return; }
+
+    // Verificar soporte File System Access API
+    // En Android nativo (Capacitor), usar SAF explícitamente via plugin nativo
+    // No depender de showDirectoryPicker que no tiene UI en WebView
+    const isCapacitor = window.Capacitor && window.Capacitor.isNativePlatform();
+    if (isCapacitor) {
+      console.log("[configurarCarpeta] Plataforma nativa detectada, usando picker SAF nativo");
+      return await configurarCarpetaNativo();
+    }
+
+    const tieneAPI = "showDirectoryPicker" in window;
+    console.log("[configurarCarpeta] showDirectoryPicker in window:", tieneAPI);
+
+    if (!tieneAPI) {
+      toast("Tu navegador no soporta selección de carpeta persistente.");
+      console.log("[configurarCarpeta] API no soportada, usando fallback legacy");
+      return configurarCarpetaLegacy();
+    }
+
+    try {
+      toast("Selecciona la carpeta de tu biblioteca musical…");
+      console.log("[configurarCarpeta] Llamando showDirectoryPicker...");
+      const handle = await window.showDirectoryPicker({ mode: "read" });
+      console.log("[configurarCarpeta] Handle obtenido:", handle);
+      const tienePermiso = await solicitarPermisoDirectorio(handle, "read");
+      console.log("[configurarCarpeta] Permiso:", tienePermiso);
+      if (!tienePermiso) {
+        toast("Permiso denegado. No se puede configurar la carpeta.");
+        return;
+      }
+
+      directorioConfigurado = handle;
+      await guardarDirectorioConfigurado(handle);
+
+      // Escanear inmediatamente
+      toast(`Escaneando "${handle.name}"…`);
+      const resultado = await escanearDirectorioConfigurado();
+      await render();
+
+      // Manejar resultado (number legacy u object stats)
+      if (typeof resultado === 'object' && resultado !== null) {
+        const stats = resultado;
+        if (stats.yaEnProgreso) {
+          toast("Ya hay un escaneo en curso");
           return;
         }
+
+        const partes = [];
+        if (stats.nuevos > 0) partes.push(`${stats.nuevos} nueva(s)`);
+        if (stats.duplicados > 0) partes.push(`${stats.duplicados} ya existía(n)`);
+        if (stats.incompatibles > 0) partes.push(`${stats.incompatibles} incompatible(s)`);
+        if (stats.errores > 0) partes.push(`${stats.errores} con error`);
+
+        const mensaje = partes.length > 0
+          ? `Carpeta configurada: "${handle.name}". ${partes.join(", ")}.`
+          : `Carpeta configurada: "${handle.name}". Sin cambios.`;
+        toast(mensaje);
+      } else {
+        // Formato legacy (number) - mantener compatibilidad
+        const count = resultado;
+        toast(`Carpeta configurada: "${handle.name}". ${count} canción(es) nueva(s) agregada(s).`);
+      }
+    } catch (e) {
+      // Distinguir cancelación del usuario de error real
+      if (e.name === "AbortError") {
+        console.log("[configurarCarpeta] Usuario canceló selección (AbortError)");
+        return;
+      }
+      console.error("Error configurando carpeta", e);
+      toast("Error al configurar la carpeta: " + e.message);
+    }
+  }
+
+  // Picker nativo via Capacitor plugin (@capawesome/capacitor-file-picker) + plugin custom SafFs
+  // Usa pickDirectory para obtener URI SAF persistente de una CARPETA real
+  async function configurarCarpetaNativo() {
+    try {
+      console.log("[Auralis][SAF] Build:", BUILD_ID);
+      const { FilePicker } = window.Capacitor.Plugins;
+      console.log("[configurarCarpetaNativo] Abriendo selector de CARPETA (pickDirectory)...");
+      const result = await FilePicker.pickDirectory();
+      if (!result?.path) {
+        toast("No se seleccionó carpeta");
+        return;
+      }
+      console.log("[configurarCarpetaNativo] SAF URI obtenida:", result.path);
+
+      // Obtener nombre legible de la carpeta usando el plugin
+      let folderName = "Carpeta";
+      try {
+        const dirResult = await window.Capacitor.Plugins.SafFs.listDirectory({ uri: result.path });
+        folderName = dirResult.dirName || "Carpeta";
+      } catch (e) {
+        console.warn("[configurarCarpetaNativo] No se pudo obtener nombre de carpeta:", e);
+        // Fallback: decodificar del URI
+        try {
+          const decoded = decodeURIComponent(result.path.split("/").pop() || "");
+          folderName = decoded.split(":").pop() || decoded;
+        } catch {}
+      }
+
+      // Obtener permiso persistente ANTES de guardar la configuración
+      const permisoOk = await obtenerPermisoSaf(result.path);
+      if (!permisoOk) {
+        toast("No se pudo obtener permiso de lectura persistente. Vuelve a intentarlo.");
+        return;
+      }
+
+      // Guardar la URI SAF para uso futuro (persistente) solo si el permiso se obtuvo
+      directorioConfigurado = { name: folderName, _safUri: result.path };
+      await guardarDirectorioConfigurado({ name: folderName, _safUri: result.path });
+
+      const stats = await escanearDirectorioSaf(result.path);
+
+      await render();
+
+      // Manejar resultado del escaneo con mensajes precisos
+      if (stats.yaEnProgreso) {
+        toast("Ya hay un escaneo en curso");
+        return;
+      }
+
+      if (stats.error === "plugin_no_disponible") {
+        toast("El plugin de almacenamiento nativo no está disponible");
+        return;
+      }
+
+      if (stats.error === "permiso_expirado") {
+        // toast ya se mostró dentro de la función
+        return;
+      }
+
+      if (stats.totalEncontrados === 0) {
+        toast("La carpeta no contiene archivos");
+        return;
+      }
+
+      if (stats.totalEncontrados > 0 && stats.nuevos === 0 && stats.duplicados === 0 && stats.incompatibles === stats.totalEncontrados) {
+        toast("La carpeta no contiene archivos de audio compatibles");
+        return;
+      }
+
+      const partes = [];
+      if (stats.nuevos > 0) partes.push(`${stats.nuevos} nueva(s)`);
+      if (stats.duplicados > 0) partes.push(`${stats.duplicados} ya existía(n)`);
+      if (stats.incompatibles > 0) partes.push(`${stats.incompatibles} incompatible(s)`);
+      if (stats.errores > 0) partes.push(`${stats.errores} con error`);
+
+      const mensaje = partes.length > 0
+        ? `Carpeta: "${folderName}". ${partes.join(", ")}.`
+        : `Carpeta configurada: "${folderName}". Sin cambios.`;
+
+      toast(mensaje);
+    } catch (e) {
+      console.error("[configurarCarpetaNativo] Error:", e);
+      toast("Error con picker nativo: " + e.message);
+      return configurarCarpetaLegacy();
+    }
+  }
+
+  // Obtener permiso persistente para URI SAF
+  // Devuelve true si el permiso se obtuvo correctamente, false en caso contrario
+  async function obtenerPermisoSaf(safUri) {
+    try {
+      console.log("[Auralis][SAF] Solicitando permiso persistente para:", safUri);
+      if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.SafFs) {
+        const result = await window.Capacitor.Plugins.SafFs.getUriPermission({ uri: safUri });
+        // Verificar explícitamente la propiedad success devuelta por el plugin nativo
+        if (result && result.success === true) {
+          console.log("[Auralis][SAF] Permiso de lectura: true");
+          console.log("[Auralis][SAF] Permiso persistente: true");
+          return true;
+        } else {
+          console.warn("[Auralis][SAF] Plugin no devolvió success=true:", result);
+          console.log("[Auralis][SAF] Permiso persistente: false");
+          return false;
+        }
+      } else {
+        console.warn("[Auralis][SAF] Plugin SafFs no disponible al solicitar permiso");
+        return false;
+      }
+    } catch (e) {
+      console.error("[Auralis][SAF] Error obteniendo permiso persistente:", e);
+      return false;
+    }
+  }
+
+  // Escanear directorio SAF usando plugin custom
+  // Devuelve objeto con estadísticas detalladas: { nuevos, duplicados, incompatibles, errores, totalEncontrados }
+  async function escanearDirectorioSaf(safUri) {
+    if (!dbLista) {
+      console.log("[Auralis][SAF] BD no lista");
+      return { nuevos: 0, duplicados: 0, incompatibles: 0, errores: 0, totalEncontrados: 0 };
+    }
+
+    // Guardia anti-concurrencia
+    if (escaneoEnProgreso) {
+      console.warn("[Auralis][SAF] Escaneo ya en progreso, ignorando solicitud duplicada");
+      return { nuevos: 0, duplicados: 0, incompatibles: 0, errores: 0, totalEncontrados: 0, yaEnProgreso: true };
+    }
+    escaneoEnProgreso = true;
+    actualizarBarraEscaneo(true, 0, "Escaneando biblioteca…");
+
+    try {
+      console.log("[Auralis][SAF] Build:", BUILD_ID);
+      console.log("[Auralis][SAF] Inicio de escaneo");
+      console.log("[Auralis][SAF] URI recibida:", safUri);
+
+      // Verificar disponibilidad real del plugin
+      const plugin = window.Capacitor?.Plugins?.SafFs;
+      console.log("[Auralis][SAF] Plugin disponible:", !!plugin);
+      if (!plugin) {
+        console.error("[Auralis][SAF] Plugin SafFs no disponible");
+        toast("El plugin nativo de almacenamiento no está disponible");
+        return { nuevos: 0, duplicados: 0, incompatibles: 0, errores: 1, totalEncontrados: 0, error: "plugin_no_disponible" };
+      }
+
+      // Listar archivos recursivamente
+      let result;
+      try {
+        result = await plugin.listDirectory({ uri: safUri, recursive: true });
+        console.log("[Auralis][SAF] Directorio accesible: true");
+        console.log("[Auralis][SAF] Plugin version:", result?.pluginVersion || "desconocida");
+      } catch (e) {
+        console.error("[Auralis][SAF] Error listando directorio:", e);
+        // Verificar si es error de permisos
+        const msg = String(e?.message || e).toLowerCase();
+        if (msg.includes("permission") || msg.includes("permiso") || msg.includes("security")) {
+          console.log("[Auralis][SAF] Permiso de lectura: EXPIRADO");
+          toast("El permiso de lectura ha expirado. Vuelve a configurar la carpeta.");
+          return { nuevos: 0, duplicados: 0, incompatibles: 0, errores: 1, totalEncontrados: 0, error: "permiso_expirado" };
+        }
+        toast("No se pudo leer la carpeta: " + (e?.message || e));
+        return { nuevos: 0, duplicados: 0, incompatibles: 0, errores: 1, totalEncontrados: 0, error: String(e) };
+      }
+
+      const files = result?.files || [];
+      console.log("[Auralis][SAF] Archivos encontrados:", files.length);
+      console.log("[Auralis][SAF] Muestra:", files.slice(0, 10).map(f => ({ name: f.name, mimeType: f.mimeType, uri: f.uri ? 'sí' : 'no', size: f.size })));
+
+      if (files.length === 0) {
+        toast("La carpeta no contiene archivos");
+        return { nuevos: 0, duplicados: 0, incompatibles: 0, errores: 0, totalEncontrados: 0 };
+      }
+
+      // Filtrar solo archivos de audio por extensión Y MIME type
+      const audioExtensions = /\.(mp3|flac|wav|ogg|m4a|aac)$/i;
+      const audioMimeTypes = /^audio\/(mpeg|flac|wav|ogg|mp4|aac|x-m4a)$/i;
+      const audioFiles = files.filter(f =>
+        f.name?.match(audioExtensions) || f.mimeType?.match(audioMimeTypes)
+      );
+      const incompatibles = files.length - audioFiles.length;
+      console.log("[Auralis][SAF] Archivos de audio:", audioFiles.length, "Incompatibles:", incompatibles);
+
+      if (audioFiles.length === 0) {
+        toast("La carpeta no contiene archivos de audio compatibles");
+        return { nuevos: 0, duplicados: 0, incompatibles, errores: 0, totalEncontrados: files.length };
+      }
+
+      // Cargar canciones existentes UNA SOLA VEZ para detectar duplicados (evita getAll() por archivo)
+      const existingSongs = await new Promise((resolve, reject) => {
+        const tx = db.transaction("canciones", "readonly");
+        const req = tx.objectStore("canciones").getAll();
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+      const existingKeys = new Set(existingSongs.map(c => `${c.nombre}|${c.tamano}`));
+      console.log("[Auralis][SAF] Canciones existentes en BD:", existingKeys.size);
+
+      let nuevos = 0;
+      let duplicados = 0;
+      let errores = 0;
+      const erroresDetalle = [];
+
+      for (const file of audioFiles) {
+        if (!file.uri) {
+          console.warn("[Auralis][SAF] Archivo sin URI, saltando:", file.name);
+          errores++;
+          erroresDetalle.push({ archivo: file.name, error: "sin_uri" });
+          continue;
+        }
+
+        // Verificar duplicado usando Set (O(1) en lugar de O(n) por archivo)
+        const key = `${file.name.replace(/\.[^/.]+$/, "")}|${file.size}`;
+        if (existingKeys.has(key)) {
+          duplicados++;
+          continue;
+        }
+
+        let tempFileUri = null;
+        try {
+          const fileUri = file.uri;
+          console.log("[Auralis][SAF] Leyendo archivo:", file.name, "(" + file.size + " bytes)");
+
+          // Leer archivo via plugin custom → devuelve file:// URI temporal
+          const readResult = await plugin.readFile({ uri: fileUri });
+          tempFileUri = readResult?.fileUri;
+          const fileSize = readResult?.size;
+          if (!tempFileUri) throw new Error("Sin URI de archivo temporal");
+
+          // MIME type según extensión
+          const ext = file.name.toLowerCase().split('.').pop();
+          const mimeMap = { mp3: 'audio/mpeg', flac: 'audio/flac', wav: 'audio/wav', ogg: 'audio/ogg', m4a: 'audio/mp4', aac: 'audio/aac' };
+          const mimeType = mimeMap[ext] || 'audio/mpeg';
+
+          // Convertir file:// URI usando Capacitor.convertFileSrc() antes de fetch
+          const fetchUri = window.Capacitor?.convertFileSrc
+            ? window.Capacitor.convertFileSrc(tempFileUri)
+            : tempFileUri;
+          console.log("[Auralis][SAF] Fetch URI:", fetchUri);
+
+          const response = await fetch(fetchUri);
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          const blob = await response.blob();
+
+          // Validar tamaño del blob contra tamaño original
+          if (fileSize && blob.size !== fileSize) {
+            console.warn("[Auralis][SAF] Tamaño mismatch:", file.name, "original:", fileSize, "blob:", blob.size);
+          }
+          // Validar MIME type básico
+          if (!blob.type.startsWith("audio/")) {
+            console.warn("[Auralis][SAF] MIME inesperado:", file.name, blob.type);
+          }
+
+          const dur = await obtenerDuracion(blob);
+
+          // Guardar en IndexedDB - esperar confirmación completa de transacción
+          await new Promise((res, rej) => {
+            const tx = db.transaction("canciones", "readwrite");
+            const req = tx.objectStore("canciones").add({
+              nombre: file.name.replace(/\.[^/.]+$/, ""),
+              artista: "Desconocido",
+              album: "Local",
+              duracion: dur,
+              archivo: blob,
+              fechaAgregado: Date.now(),
+              tamano: file.size,
+              _safUri: fileUri,
+              _safDirUri: safUri
+            });
+            req.onsuccess = () => {
+              console.log("[Auralis][SAF] Registrado en IndexedDB:", file.name);
+              existingKeys.add(key); // Actualizar Set para siguientes iteraciones
+              res(req.result);
+            };
+            req.onerror = () => rej(req.error);
+          });
+          nuevos++;
+        } catch (e) {
+          errores++;
+          erroresDetalle.push({ archivo: file.name, error: String(e?.message || e) });
+          console.warn("[Auralis][SAF] Error agregando:", file.name, e);
+        } finally {
+          // Liberar archivo temporal SIEMPRE (éxito o error)
+          if (tempFileUri && plugin.releaseTempFile) {
+            try {
+              await plugin.releaseTempFile({ uri: tempFileUri });
+              console.log("[Auralis][SAF] Temp file liberado:", tempFileUri);
+            } catch (cleanupErr) {
+              console.warn("[Auralis][SAF] Error limpiando temp file:", cleanupErr);
+            }
+          }
+        }
+      }
+
+      actualizarBarraEscaneo(true, 0, "Escaneando biblioteca…");
+      const totalEncontrados = files.length;
+      const resumen = { nuevos, duplicados, incompatibles, errores, totalEncontrados, erroresDetalle };
+      console.log("[Auralis][SAF] Archivos descartados (incompatibles):", incompatibles);
+      console.log("[Auralis][SAF] Canciones importadas:", nuevos);
+      console.log("[Auralis][SAF] Canciones duplicadas:", duplicados);
+      console.log("[Auralis][SAF] Errores de lectura:", errores);
+      console.log("[Auralis][SAF] Registros guardados en IndexedDB:", nuevos);
+      console.log("[Auralis][SAF] Escaneo finalizado");
+      return resumen;
+
+    } finally {
+      escaneoEnProgreso = false;
+      actualizarBarraEscaneo(false);
+    }
+  }
+
+  // Fallback legacy para navegadores sin File System Access API
+  async function configurarCarpetaLegacy() {
+    el.inputCarpeta.value = "";
+    await new Promise((resolve) => {
+      const handler = async () => {
+        const files = Array.from(el.inputCarpeta.files);
+        const audioFiles = files.filter(f => f.type.startsWith("audio/"));
+        if (!audioFiles.length) { toast("No se encontraron archivos de audio"); el.inputCarpeta.value = ""; resolve(); return; }
         for (const file of audioFiles) {
           try {
-            await guardarCancion(file);
-          } catch (err) {
-            if (err.message && err.message.includes("QuotaExceededError")) {
-              mostrarToast("Almacenamiento lleno: no se guardaron todas las canciones de la carpeta");
-              break;
-            }
-            throw err;
-          }
+            const dur = await obtenerDuracion(file);
+            const tx = db.transaction("canciones", "readwrite");
+            await new Promise((res, rej) => {
+              const req = tx.objectStore("canciones").add({
+                nombre: file.name.replace(/\.[^/.]+$/, ""),
+                artista: "Desconocido",
+                album: "Local",
+                duracion: dur,
+                archivo: file,
+                fechaAgregado: Date.now(),
+                tamano: file.size,
+              });
+              req.onsuccess = res;
+              req.onerror = rej;
+            });
+          } catch { /* skip */ }
         }
-        const nombreCarpeta = (audioFiles[0].webkitRelativePath || "").split("/")[0] || "Carpeta";
         if (currentUser) {
+          const nombreCarpeta = (audioFiles[0].webkitRelativePath || "").split("/")[0] || "Carpeta";
           const tx = db.transaction("usuarios", "readwrite");
-          const store = tx.objectStore("usuarios");
-          const user = await new Promise((resolveUser) => {
-            const req = store.get(currentUser.id);
-            req.onsuccess = () => resolveUser(req.result);
+          const user = await new Promise((resolve) => {
+            const req = tx.objectStore("usuarios").get(currentUser.id);
+            req.onsuccess = () => resolve(req.result);
           });
           if (user) {
-            user.defaultFolder = nombreCarpeta;
+            user.nombreCarpetaConfigurada = nombreCarpeta;
             user.carpetaConfigurada = true;
-            await new Promise((resolve, reject) => {
-              const req = store.put(user);
-              req.onsuccess = () => resolve();
-              req.onerror = () => reject(req.error);
+            await new Promise((resolve) => {
+              const req = tx.objectStore("usuarios").put(user);
+              req.onsuccess = resolve;
             });
-            currentUser = user;
-            el.userName.textContent = user.nombre;
           }
         }
-        await renderBiblioteca();
-        mostrarToast(`${audioFiles.length} canción(es) cargadas desde "${nombreCarpeta}"`);
+        await render();
+        toast(`${audioFiles.length} canción(es) cargadas (modo legacy, no persistente)`);
         el.inputCarpeta.value = "";
         resolve();
       };
@@ -1013,249 +3280,112 @@ async function reproducirPlaylist(playlist) {
     });
   }
 
-  // ---------- Eventos ----------
-  // Mini player
-  el.miniPlay.addEventListener("click", togglePlay);
-  el.miniNext.addEventListener("click", siguiente);
-  el.miniAbrirNP.addEventListener("click", () => {
-    el.nowPlayingPanel.classList.add("open");
-  });
-
-  // Mini player: al tocar la info se abre el panel Ahora suena
-  el.miniPlayer.addEventListener("click", (ev) => {
-    if (ev.target.closest(".icon-btn")) return;
-    el.nowPlayingPanel.classList.add("open");
-  });
-
-  // Panel Ahora suena
-  el.btnCerrarNP.addEventListener("click", () => {
-    el.nowPlayingPanel.classList.remove("open");
-  });
-
-  el.npPlay.addEventListener("click", togglePlay);
-  el.npNext.addEventListener("click", siguiente);
-  el.npPrev.addEventListener("click", anterior);
-
-  el.npLike.addEventListener("click", async () => {
-    if (!currentTrack) return;
-    await toggleFavorito(currentTrack.id);
-    actualizarLikeBtn();
-  });
-
-  el.npProgress.addEventListener("input", () => {
-    if (!el.audioPlayer) return;
-    const valor = parseFloat(el.npProgress.value);
-    el.audioPlayer.currentTime = valor;
-    el.npTime.textContent = formatearTiempo(valor);
-    el.npProgress.setAttribute("aria-valuenow", Math.floor(valor));
-  });
-
-  el.npVolume.addEventListener("input", () => {
-    if (!el.audioPlayer) return;
-    el.audioPlayer.volume = parseFloat(el.npVolume.value);
-    el.npVolume.setAttribute("aria-valuenow", el.npVolume.value);
-  });
-
-  // Subida de música
-  el.btnSubirCancion.addEventListener("click", () => {
-    el.inputArchivos.click();
-  });
-
-  el.inputArchivos.addEventListener("change", subirCanciones);
-
-  el.btnImportarCarpeta.addEventListener("click", () => {
-    el.inputCarpetaMasiva.click();
-  });
-
-  el.inputCarpetaMasiva.addEventListener("change", importarCarpetaMasiva);
-
-  el.btnCreateUser.addEventListener("click", async () => {
-    await crearUsuario(el.newUserName.value);
-  });
-
-  el.userChip.addEventListener("click", () => {
-    el.modalUsers.classList.add("open");
-    el.newUserName.focus();
-  });
-
-  el.modalUsers.addEventListener("click", (ev) => {
-    if (ev.target === el.modalUsers) el.modalUsers.classList.remove("open");
-  });
-
-  // Modal Crear
-  el.btnCrearPlaylist.addEventListener("click", async () => {
-    await crearPlaylist(el.nuevaPlaylist.value);
-    el.nuevaPlaylist.value = "";
-    el.modalCrear.classList.remove("open");
-    el.nuevaPlaylist.focus();
-  });
-
-  el.btnSubirCancionModal.addEventListener("click", () => {
-    el.modalCrear.classList.remove("open");
-    el.inputArchivos.click();
-  });
-
-  el.modalCrear.addEventListener("click", (ev) => {
-    if (ev.target === el.modalCrear) el.modalCrear.classList.remove("open");
-  });
-
-  // Drawer / menú hamburguesa
-  el.btnHamburguesa.addEventListener("click", abrirDrawer);
-  el.btnCerrarDrawer.addEventListener("click", cerrarDrawer);
-  el.drawerOverlay.addEventListener("click", cerrarDrawer);
-  el.drawerOpciones.addEventListener("click", (ev) => {
-    ev.stopPropagation();
-    toggleSubmenuOpciones();
-  });
-
-  el.drawerOpciones.addEventListener("keydown", (ev) => {
-    if (ev.key === "Enter" || ev.key === " ") {
-      ev.preventDefault();
-      ev.stopPropagation();
-      toggleSubmenuOpciones();
+  // ---------- PayPal ----------
+  function mostrarDialogoPaypal() {
+    if (window.paypal && window.paypal.HostedButtons) {
+      const container = document.createElement("div");
+      container.style.cssText = "display:flex;justify-content:center;padding:20px;";
+      openSheet("Donar con PayPal", `<div id="paypal-container"></div>`);
+      window.paypal.HostedButtons({ hostedButtonId: "DRXREEXKF8PNS" }).render("#paypal-container");
+    } else {
+      toast("PayPal no disponible");
     }
-  });
-
-  el.drawerRefrescar.addEventListener("click", async () => {
-    cerrarDrawer();
-    try {
-      const keys = await caches.keys();
-      await Promise.all(keys.map((key) => caches.delete(key)));
-      mostrarToast("Caché borrado. Recargando…");
-    } catch (err) {
-      console.warn("Auralis: no se pudo borrar el caché", err);
-    }
-    location.reload();
-  });
-
-  el.drawerRefrescar.addEventListener("keydown", (ev) => {
-    if (ev.key === "Enter" || ev.key === " ") {
-      ev.preventDefault();
-      el.drawerRefrescar.click();
-    }
-  });
-  el.btnConfigurarCarpeta.addEventListener("click", async (ev) => {
-    ev.stopPropagation();
-    cerrarDrawer();
-    await configurarCarpeta().catch((err) => {
-      console.error("configurarCarpeta falló", err);
-      mostrarToast("No se pudo configurar la carpeta");
-    });
-  });
-
-  // Modal carpeta predeterminada
-  el.btnCarpetaOk.addEventListener("click", () => {
-    el.modalCarpeta.classList.remove("open");
-  });
-
-  el.btnCarpetaConfigurar.addEventListener("click", async () => {
-    el.modalCarpeta.classList.remove("open");
-    await configurarCarpeta();
-  });
-
-  el.modalCarpeta.addEventListener("click", (ev) => {
-    if (ev.target === el.modalCarpeta) el.modalCarpeta.classList.remove("open");
-  });
-
-  // Cerrar modales y drawer con la tecla Escape
-  document.addEventListener("keydown", (ev) => {
-    if (ev.key !== "Escape") return;
-    if (el.modalUsers.classList.contains("open")) el.modalUsers.classList.remove("open");
-    if (el.modalCrear.classList.contains("open")) el.modalCrear.classList.remove("open");
-    if (el.modalCarpeta.classList.contains("open")) el.modalCarpeta.classList.remove("open");
-    if (el.nowPlayingPanel.classList.contains("open")) el.nowPlayingPanel.classList.remove("open");
-    if (el.drawerMenu.classList.contains("open")) cerrarDrawer();
-  });
-
-  // Barra de navegación inferior (cambio de vista real)
-  [el.navInicio, el.navBuscar, el.navBiblioteca, el.navCrear].forEach((item) => {
-    item.addEventListener("click", () => {
-      [el.navInicio, el.navBuscar, el.navBiblioteca, el.navCrear].forEach((i) => {
-        i.classList.remove("active");
-        i.setAttribute("aria-pressed", "false");
-      });
-      item.classList.add("active");
-      item.setAttribute("aria-pressed", "true");
-      if (item === el.navCrear) {
-        el.modalCrear.classList.add("open");
-        return;
-      }
-      if (item === el.navBuscar) {
-        vistaActual = "buscar";
-        el.buscadorTop.focus();
-      } else {
-        vistaActual = "todas";
-      }
-      renderBiblioteca();
-    });
-  });
-
-  // Pestañas superiores: Todas / Música
-  el.tabTodas.addEventListener("click", () => {
-    el.tabTodas.classList.add("active");
-    el.tabTodas.setAttribute("aria-pressed", "true");
-    el.tabMusica.classList.remove("active");
-    el.tabMusica.setAttribute("aria-pressed", "false");
-    vistaActual = "todas";
-    renderBiblioteca();
-  });
-
-  el.tabMusica.addEventListener("click", () => {
-    el.tabMusica.classList.add("active");
-    el.tabMusica.setAttribute("aria-pressed", "true");
-    el.tabTodas.classList.remove("active");
-    el.tabTodas.setAttribute("aria-pressed", "false");
-    vistaActual = "musica";
-    renderBiblioteca();
-  });
-
-  // Búsqueda con debounce
-  let debounceTemporizador = null;
-  el.buscadorTop.addEventListener("input", () => {
-    terminoBusqueda = el.buscadorTop.value;
-    if (debounceTemporizador) clearTimeout(debounceTemporizador);
-    debounceTemporizador = setTimeout(() => {
-      renderBiblioteca();
-    }, 250);
-  });
-
-  // ---------- Toast ----------
-  function mostrarToast(msg) {
-    el.toast.textContent = msg;
-    el.toast.classList.add("show");
-    setTimeout(() => el.toast.classList.remove("show"), 2000);
   }
 
-  // ---------- Service Worker (PWA) ----------
-  if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("./sw.js").catch((err) => {
-      console.warn("Auralis: service worker no registrado", err);
-    });
-  }
-
-  // Swipe de izquierda a derecha para abrir el menú (borde izquierdo)
-  let touchStartX = 0;
-  let touchStartY = 0;
-  document.addEventListener("touchstart", (ev) => {
-    touchStartX = ev.changedTouches[0].clientX;
-    touchStartY = ev.changedTouches[0].clientY;
+  // ---------- Pull-to-refresh ----------
+  let pullStartY = 0, isPulling = false;
+  on(document, "touchstart", (e) => {
+    if (e.target.closest(".mini, .bottom-nav, .dialog, .modal")) return;
+    pullStartY = e.changedTouches[0].clientY;
+    isPulling = true;
   }, { passive: true });
 
-  document.addEventListener("touchend", (ev) => {
-    const diffX = ev.changedTouches[0].clientX - touchStartX;
-    const diffY = Math.abs(ev.changedTouches[0].clientY - touchStartY);
-    if (diffX > 70 && touchStartX < 50 && diffY < 100) {
-      abrirDrawer();
+  on(document, "touchend", (e) => {
+    if (!isPulling) return;
+    isPulling = false;
+    const endY = e.changedTouches[0].clientY;
+    // Pull-to-refresh solo si estamos en home, sin playlist abierta, y en la parte superior del scroll
+    if (endY - pullStartY > 100 && el.scroll.scrollTop <= 0) {
+      if (view === "home" && !playlistAbierta) {
+        toast("Actualizando biblioteca…");
+        if ("caches" in window) caches.keys().then(keys => Promise.all(keys.map(k => caches.delete(k))));
+        render();
+      }
     }
   }, { passive: true });
 
-  // Evento ended del audio para saltar al siguiente de forma fiable
-  el.audioPlayer.addEventListener("ended", () => {
-    detenerAudio();
-    siguiente();
+  // ---------- Swipe para abrir drawer (borde izquierdo) ----------
+  let touchStartX = 0, touchStartY = 0;
+  on(document, "touchstart", (e) => {
+    touchStartX = e.changedTouches[0].clientX;
+    touchStartY = e.changedTouches[0].clientY;
+  }, { passive: true });
+
+  on(document, "touchend", (e) => {
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    const dy = Math.abs(e.changedTouches[0].clientY - touchStartY);
+    if (!drawerOpen && view !== "now" && el.dialog.hidden && dx > 70 && touchStartX < 50 && dy < 100) {
+      el.profile.click();
+    }
+  }, { passive: true });
+
+  // ---------- Evento ended del audio ----------
+  on(el.audioPlayer, "ended", () => {
+    cancelarReloj(); isPlaying = false; updateMini(); skip(1, true);
+  });
+  ['timeupdate','loadedmetadata','durationchange','seeked'].forEach(event => on(el.audioPlayer, event, updateNowProgress));
+
+  // ---------- MediaSession bridge ----------
+  window.auralisMediaPlay = function() {
+    if (!appIniciada || !currentTrack) return;
+    if (!isPlaying) el.audioPlayer.play().then(() => { isPlaying = true; iniciarReloj(); updateMini(); });
+  };
+  window.auralisMediaPause = function() {
+    if (!appIniciada) return;
+    el.audioPlayer.pause();
+    isPlaying = false;
+    updateMini();
+  };
+  window.auralisMediaNext = function() { if (appIniciada) siguiente(); };
+  window.auralisMediaPrev = function() { if (appIniciada) skip(-1); };
+  window.auralisMediaSeek = function(posMs) {
+    if (!appIniciada || !currentTrack || !el.audioPlayer) return;
+    const posSec = posMs / 1000;
+    const dur = el.audioPlayer.duration || currentTrack.duracion;
+    if (posSec >= 0 && posSec <= dur) el.audioPlayer.currentTime = posSec;
+  };
+
+  // ---------- Service Worker ----------
+  // En Android (Capacitor) no registrar SW: los recursos van en el APK
+  const isCapacitor = window.Capacitor && window.Capacitor.isNativePlatform();
+
+  if ("serviceWorker" in navigator && !isCapacitor) {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  }
+
+  // Cleanup on page unload
+  window.addEventListener("beforeunload", () => {
+    offAll();
+    cancelarReloj();
+    if (audioUrlActual) { URL.revokeObjectURL(audioUrlActual); audioUrlActual = null; }
+    if (audioUrlPreload) { URL.revokeObjectURL(audioUrlPreload); audioUrlPreload = null; }
   });
 
-  // ---------- Arranque ----------
+  // Leer información de build desde MainActivity (Android) o generar fallback
+  if (window.AuralisBuildInfo) {
+    window.AuralisBundleId = window.AuralisBuildInfo.bundleId;
+    window.AuralisVersionCode = window.AuralisBuildInfo.versionCode;
+    window.AuralisVersionName = window.AuralisBuildInfo.versionName;
+    window.AuralisCacheCleared = window.AuralisBuildInfo.cacheCleared;
+  } else {
+    // Fallback para desarrollo web: leer de bundle-id.json
+    window.AuralisBundleId = "web-dev";
+    window.AuralisVersionCode = 0;
+    window.AuralisVersionName = "dev";
+    window.AuralisCacheCleared = false;
+  }
+
+  // ---------- Iniciar ----------
   initDB();
 
 })();
