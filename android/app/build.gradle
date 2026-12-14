@@ -7,8 +7,8 @@ android {
         applicationId "com.sparky.auralis"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 34
-        versionName "2.8"
+        versionCode 35
+        versionName "2.9"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -19,9 +19,9 @@ android {
     signingConfigs {
         release {
             storeFile file("auralis-release.keystore")
-            storePassword "auralis123"
+            storePassword 'aB7#kP2$mQ9@vW5&xR8!nL3*zY4^cA6'
             keyAlias "auralis-release"
-            keyPassword "auralis123"
+            keyPassword 'aB7#kP2$mQ9@vW5&xR8!nL3*zY4^cA6'
         }
     }
     buildTypes {

@@ -94,8 +94,9 @@
   let appIniciada = false;
 
 // Estado de selección múltiple
-let seleccionados = new Set();   // IDs de canciones seleccionadas
+let seleccionados = new Set();   // IDs seleccionados (canciones o playlists)
 let modoSeleccion = false;       // true cuando el modo selección está activo
+let tipoSeleccion = null;        // 'song' | 'playlist' | null — solo un tipo a la vez
 
   // Estado de vistas
   let view = "home";         // "home" | "collection" | "library" | "playlist" | "now"
@@ -130,11 +131,9 @@ let modoSeleccion = false;       // true cuando el modo selección está activo
   let debounceBusqueda = null;
 
   // Guardas
-  let viewBuscar = false;
   let renderizando = false;
   let renderPendiente = false;
   let previousCancionIds = new Set();
-  let isSmartRefreshing = false;
 
   // Toast timer
   let toastTimer = null;
@@ -177,13 +176,15 @@ let modoSeleccion = false;       // true cuando el modo selección está activo
     return `${m}:${s < 10 ? "0" : ""}${s}`;
   }
 
-  function coverHTML(item, extra = "") {
+  function coverHTML(item, extra = "", allowGif = false) {
     if (item.portadaUrl) {
-      return `<span class="cover ${extra}" style="--art:#333" aria-hidden="true"><img src="${esc(item.portadaUrl)}" alt=""></span>`;
+      const isGif = allowGif && String(item.portadaUrl).includes("image/gif");
+      const gifClass = isGif ? " cover-gif" : "";
+      return `<span class="cover${gifClass} ${extra}" style="--art:#333" aria-hidden="true"><img src="${esc(item.portadaUrl)}" alt=""></span>`;
     }
     const color = colorParaNombre(item.nombre);
     const letra = (item.nombre || "?").charAt(0).toUpperCase();
-    return `<span class="cover ${extra}" style="--art:${color}" aria-hidden="true">${esc(letra)}</span>`;
+    return `<span class="cover ${extra}" style="--art:${color}" aria-hidden="true"><span class="cover-letra">${esc(letra)}</span></span>`;
   }
 
   function songRow(s, context) {
@@ -212,22 +213,26 @@ let modoSeleccion = false;       // true cuando el modo selección está activo
   }
 
   function playlistTile(p, cls = "tile") {
-    const n = p.canciones ? p.canciones.length : 0;
-    const tags = tagsHTML(p.tags);
-    const fav = favoritosPlaylistUsuario.some(f => f.usuarioId === currentUser?.id && f.playlistId === p.id);
-    const estaSeleccionado = seleccionados.has(p.id);
-    const heartSvg = `<svg viewBox="0 0 24 24" aria-hidden="true" style="${fav ? 'fill:var(--accent);stroke:none' : 'fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round'}"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8Z"/></svg>`;
-    const seleccionHtml = modoSeleccion
-      ? `<button class="song-select ${estaSeleccionado ? 'activa' : ''}" data-playlist-select="${p.id}" aria-label="${estaSeleccionado ? 'Quitar selección' : 'Seleccionar'}" style="position:absolute;top:8px;left:8px;width:32px;height:32px;display:grid;place-items:center;border-radius:50%;font-size:14px;z-index:3;">${estaSeleccionado ? '✓' : '○'}</button>`
-      : '';
-    return `<button class="${cls} ${estaSeleccionado ? 'seleccionada' : ''}" data-playlist="${p.id}" aria-label="Abrir playlist ${esc(p.nombre)}, ${n} ${n === 1 ? 'canción' : 'canciones'}">
-      ${seleccionHtml}
-      ${coverHTML(p)}
-      <span class="name">${esc(p.nombre)}</span>
-      <span class="meta">${count(n)}</span>
-      ${tags}
-      <button class="playlist-fav ${fav ? 'activa' : ''}" data-playlist-fav="${p.id}" aria-label="${fav ? 'Quitar playlist de favoritos' : 'Agregar playlist a favoritos'}">${heartSvg}</button>
-    </button>`;
+    try {
+      const n = p.canciones ? p.canciones.length : 0;
+      const tags = tagsHTML(p.tags);
+      const estaFijada = favoritosPlaylistUsuario.some(f => f.usuarioId === currentUser?.id && f.playlistId === p.id);
+      const estaSeleccionado = seleccionados.has(p.id);
+      const seleccionHtml = modoSeleccion
+        ? `<span role="button" class="song-select ${estaSeleccionado ? 'activa' : ''}" data-playlist-select="${p.id}" aria-label="${estaSeleccionado ? 'Quitar selección' : 'Seleccionar'}" aria-pressed="${estaSeleccionado}" style="position:absolute;top:8px;left:8px;width:32px;height:32px;display:grid;place-items:center;border-radius:50%;font-size:14px;z-index:3;">${estaSeleccionado ? '✓' : '○'}</span>`
+        : '';
+      return `<button class="${cls} ${estaSeleccionado ? 'seleccionada' : ''}" data-playlist="${p.id}" aria-label="Abrir playlist ${esc(p.nombre)}, ${n} ${n === 1 ? 'canción' : 'canciones'}">
+        ${seleccionHtml}
+        ${coverHTML(p, "tile", true)}
+        <span class="name">${esc(p.nombre)}</span>
+        <span class="meta">${count(n)}</span>
+        ${tags}
+        <svg class="playlist-pin ${estaFijada ? 'activa' : ''}" data-playlist-pin="${p.id}" aria-label="${estaFijada ? 'Quitar playlist de fijadas' : 'Agregar playlist a fijadas'}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" style="${estaFijada ? '' : 'opacity:0;'}"><path fill="${estaFijada ? '#1ED760' : 'none'}" stroke="none" transform="rotate(45 12 12)" d="M8 3H16Q17.5 3 17.5 4.5Q17.5 5.5 16 6L15.5 10Q19 11.5 19 14Q19 15 17.5 15H13.2L12.7 20.5Q12 22 11.3 20.5L10.8 15H6.5Q5 15 5 14Q5 11.5 8.5 10L8 6Q6.5 5.5 6.5 4.5Q6.5 3 8 3Z"/></svg>
+  <span class="playlist-more-btn" role="button" data-playlist-more="${p.id}" aria-label="Opciones de ${esc(p.nombre)}">···</span>
+      </button>`;
+    } catch (e) {
+      return `<button class="${cls} error-tile" data-playlist="${p.id}" style="border:4px solid #ff0000;background:#8b0000;color:#fff;">ERROR playlistTile: ${String(e).slice(0,60)}</button>`;
+    }
   }
 
   function sectionHead(title, action, label = "Ver todo") {
@@ -755,8 +760,6 @@ let modoSeleccion = false;       // true cuando el modo selección está activo
 
       // Detectar nuevas
       const currentIds = new Set(listaCanciones.map(c => c.id));
-      const nuevasCancionIds = new Set();
-      currentIds.forEach(id => { if (!previousCancionIds.has(id)) nuevasCancionIds.add(id); });
       // Limitar previousCancionIds a 1000 entradas para evitar memory leak
       if (previousCancionIds.size > 1000) {
         const arr = Array.from(currentIds);
@@ -923,7 +926,7 @@ let modoSeleccion = false;       // true cuando el modo selección está activo
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5-7 7 7 7"/></svg>
           </button>
           <div style="flex:1; display:flex; flex-direction:column; align-items:center; gap:8px;">
-            ${coverHTML({ nombre: albumAbierta, portadaUrl: albumSongs[0]?.portadaUrl || null }, "")}
+            ${coverHTML({ nombre: albumAbierta, portadaUrl: albumSongs[0]?.portadaUrl || null }, "", true)}
             <h1 class="view-title" style="align-self:center">${esc(albumAbierta)}</h1>
             <p class="meta" style="align-self:center">${count(albumSongs.length)}</p>
           </div>
@@ -936,8 +939,8 @@ let modoSeleccion = false;       // true cuando el modo selección está activo
         <div id="results">${songListHTML(albumSongs)}</div>
       `;
     } else if (view === "buscar") {
-      el.screen.setAttribute("aria-label", "Buscar por tag");
-      el.screen.innerHTML = backHead("Buscar por tag", true) + `<div id="results">${renderBuscarTags()}</div>`;
+      el.screen.setAttribute("aria-label", "Buscar");
+      el.screen.innerHTML = backHead("Buscar", true) + `<p class="buscar-hint">Para buscar tags usa '@'</p><div id="results">${renderBuscarTags()}</div>`;
       const si = $("searchInput");
       if (si) {
         si.value = terminoBusqueda;
@@ -950,7 +953,7 @@ let modoSeleccion = false;       // true cuando el modo selección está activo
       renderNow();
     }
 
-    scroller.scrollTop = restoreScroll ?? 0;
+    scroller.scrollTop = restoreScroll ?? y;
     restoreScroll = null;
     updateMini();
   }
@@ -1100,10 +1103,10 @@ let modoSeleccion = false;       // true cuando el modo selección está activo
     // ---------- 1. Recientes (canciones reproducidas recientemente) ----------
     const recentSongs = collection("recent").slice(0, 6);
 
-    // ---------- 2. Playlists favoritas (incluye la playlist persistente "Favoritos") ----------
+    // ---------- 2. Playlists fijadas (incluye la playlist persistente "Favoritos") ----------
     const favPlaylists = playlists.filter(p =>
       favoritosPlaylistUsuario.some(f => f.usuarioId === currentUser?.id && f.playlistId === p.id) || p.favoritos === true
-    ).slice(0, 6);
+    ).slice(0, 10);
 
     // ---------- 3. Volver a escuchar (canciones que hace rato no se escuchan) ----------
     const cancionesOlvidadas = cancionesOlvidadasParaVolverAEscuchar();
@@ -1125,9 +1128,9 @@ let modoSeleccion = false;       // true cuando el modo selección está activo
       </section>
 
       <section class="section">
-        ${sectionHead("Playlists favoritas", "playlists")}
+        ${sectionHead("Playlists fijadas", "playlists")}
         <div class="playlist-grid--three">
-          ${favPlaylists.map(p => playlistTile(p, "tile")).join("") || '<p class="empty" style="grid-column:1/-1">No hay playlists favoritas.</p>'}
+          ${favPlaylists.map(p => playlistTile(p, "tile")).join("") || '<p class="empty" style="grid-column:1/-1">No hay playlists fijadas.</p>'}
         </div>
       </section>
 
@@ -1197,8 +1200,11 @@ let modoSeleccion = false;       // true cuando el modo selección está activo
   function albumTile(albumNombre, cantidad, primeraCancion) {
     const color = colorParaNombre(albumNombre);
     const letra = albumNombre.charAt(0).toUpperCase();
-    const cover = primeraCancion?.portadaUrl
-      ? `<span class="cover" style="--art:#333" aria-hidden="true"><img src="${esc(primeraCancion.portadaUrl)}" alt=""></span>`
+    const portada = primeraCancion?.portadaUrl || null;
+    const isGif = portada && portada.includes("image/gif");
+    const gifClass = isGif ? " cover-gif" : "";
+    const cover = portada
+      ? `<span class="cover${gifClass}" style="--art:#333" aria-hidden="true"><img src="${esc(portada)}" alt=""></span>`
       : `<span class="cover" style="--art:${color}" aria-hidden="true">${esc(letra)}</span>`;
     return `<button class="tile" data-album="${esc(albumNombre)}" aria-label="Abrir álbum ${esc(albumNombre)}, ${cantidad} ${cantidad === 1 ? 'canción' : 'canciones'}">
       ${cover}
@@ -1230,13 +1236,13 @@ let modoSeleccion = false;       // true cuando el modo selección está activo
   }
 
   function renderFavoritesView() {
-    const favPlaylists = playlists.filter(p => favoritosPlaylistUsuario.some(f => f.usuarioId === currentUser?.id && f.playlistId === p.id));
+    const favPlaylists = playlists.filter(p => favoritosPlaylistUsuario.some(f => f.usuarioId === currentUser?.id && f.playlistId === p.id)).slice(0, 10);
     const favSongs = canciones.filter(s => favoritosUsuario.some(f => f.usuarioId === currentUser?.id && f.cancionId === s.id));
     let html = "";
     if (favPlaylists.length > 0) {
-      html += `<section style="margin-bottom:22px">${sectionHead("Playlists favoritas")}<div class="playlist-grid--three">${favPlaylists.map(p => playlistTile(p, "tile")).join("")}</div></section>`;
+      html += `<section style="margin-bottom:22px">${sectionHead("Playlists fijadas")}<div class="playlist-grid--three">${favPlaylists.map(p => playlistTile(p, "tile")).join("")}</div></section>`;
     } else {
-      html += `<section style="margin-bottom:22px">${sectionHead("Playlists favoritas")}<div class="playlist-grid--three"><p class="empty" style="grid-column:1/-1">No hay playlists favoritas.</p></div></section>`;
+      html += `<section style="margin-bottom:22px">${sectionHead("Playlists fijadas")}<div class="playlist-grid--three"><p class="empty" style="grid-column:1/-1">No hay playlists fijadas.</p></div></section>`;
     }
     html += `${sectionHead("Canciones favoritas")}${songListHTML(favSongs)}`;
     return html;
@@ -1259,7 +1265,7 @@ let modoSeleccion = false;       // true cuando el modo selección está activo
       return hayNombre || hayTag;
     });
 
-    let html = `<div class="section"><h2>Resultados para "${esc(q)}"</h2>`;
+    let html = `<div class="section"><h2 class="resultados-buscar">Resultados para "${esc(q)}"</h2>`;
     if (cancionesResult.length > 0) {
       html += `<section>${sectionHead("Canciones")}${songListHTML(cancionesResult)}</section>`;
     }
@@ -1293,6 +1299,7 @@ let modoSeleccion = false;       // true cuando el modo selección está activo
 
   // ---------- Navegación ----------
   function go(key) {
+    limpiarSeleccion();
     if (key.startsWith("playlist:")) { openPlaylist(parseInt(key.split(":")[1])); return; }
     if (key === "playlists") { view = "home"; tab = "playlists"; render(); return; }
     returnView = view === "library" ? "library" : "home";
@@ -1302,6 +1309,7 @@ let modoSeleccion = false;       // true cuando el modo selección está activo
   }
 
   function openPlaylist(id) {
+    limpiarSeleccion();
     returnView = view === "library" ? "library" : "home";
     playlistAbierta = id;
     sort = false;
@@ -1311,6 +1319,7 @@ let modoSeleccion = false;       // true cuando el modo selección está activo
   }
 
   function openAlbum(nombreAlbum) {
+    limpiarSeleccion();
     returnView = view === "library" ? "library" : "home";
     albumAbierta = nombreAlbum;
     playlistAbierta = null;
@@ -1321,6 +1330,7 @@ let modoSeleccion = false;       // true cuando el modo selección está activo
   }
 
   function back() {
+    limpiarSeleccion();
     if (view === "now") { view = nowReturn; restoreScroll = nowReturnScroll; render(); return; }
     view = returnView;
     returnView = "home";
@@ -1355,6 +1365,7 @@ let modoSeleccion = false;       // true cuando el modo selección está activo
       return true;
     }
     // 3. Navegación interna
+    limpiarSeleccion();
     if (view === "now") {
       back();
       return true;
@@ -1387,8 +1398,13 @@ let modoSeleccion = false;       // true cuando el modo selección está activo
       render();
       return true;
     }
-    // 4. En home/recent sin nada abierto -> salir de la app
-    return false;
+    // 4. Cualquier otra vista (incluida "buscar") -> volver a Todos, no cerrar la app
+    view = "home";
+    tab = "all";
+    playlistAbierta = null;
+    albumAbierta = null;
+    render();
+    return true;
   };
 
   function updateMini() {
@@ -1696,7 +1712,7 @@ let modoSeleccion = false;       // true cuando el modo selección está activo
     await render();
   }
 
-  async function togglePlaylistFavorito(playlistId) {
+  async function togglePlaylistPin(playlistId) {
     if (!dbLista || !currentUser) return;
     const tx = db.transaction("favoritosPlaylists", "readwrite");
     const store = tx.objectStore("favoritosPlaylists");
@@ -1728,6 +1744,7 @@ let modoSeleccion = false;       // true cuando el modo selección está activo
       favoritosPlaylistUsuario.push({ usuarioId: currentUser.id, playlistId: playlistId });
     }
     updateMini();
+    await render();
   }
 
   // ---------- Subida / importación ----------
@@ -1805,9 +1822,12 @@ let modoSeleccion = false;       // true cuando el modo selección está activo
     return new Promise((resolve) => {
       const audio = new Audio();
       const url = URL.createObjectURL(blob);
-      audio.onloadedmetadata = () => { URL.revokeObjectURL(url); resolve(Math.floor(audio.duration) || 0); };
-      audio.onerror = () => { URL.revokeObjectURL(url); resolve(0); };
+      let resuelto = false;
+      const resolver = (dur) => { if (!resuelto) { resuelto = true; URL.revokeObjectURL(url); resolve(dur); } };
+      audio.onloadedmetadata = () => resolver(Math.floor(audio.duration) || 0);
+      audio.onerror = () => resolver(0);
       audio.src = url;
+      setTimeout(() => resolver(0), 10000);
     });
   }
 
@@ -1943,6 +1963,7 @@ let modoSeleccion = false;       // true cuando el modo selección está activo
     el.sheetTitle.textContent = title;
     el.sheetContent.innerHTML = html;
     // Forzar reflow para que el navegador registre el estado inicial antes de agregar .open
+    sheetFocusEl = document.activeElement;
     void el.dialog.offsetHeight;
     el.dialog.classList.add("open");
     el.sheetContent.scrollTop = 0;
@@ -2186,14 +2207,11 @@ let modoSeleccion = false;       // true cuando el modo selección está activo
   function openPlaylistMenu(id) {
     const p = playlists.find(x => x.id === id);
     if (!p) return;
-    const fav = favoritosPlaylistUsuario.some(f => f.usuarioId === currentUser?.id && f.playlistId === id);
-    const heartPath = 'M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41 0.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35Z';
-    const heartHtml = fav
-      ? `<svg viewBox="0 0 24 24" style="color:var(--accent);fill:currentColor;stroke:none"><path d="${heartPath}"/></svg>`
-      : `<svg viewBox="0 0 24 24" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="${heartPath}"/></svg>`;
+    const estaFijada = favoritosPlaylistUsuario.some(f => f.usuarioId === currentUser?.id && f.playlistId === id);
+    const pinHtml = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="' + (estaFijada ? '#1ED760' : 'none') + '" stroke="' + (estaFijada ? 'none' : '#1ED760') + '" stroke-width="' + (estaFijada ? '0' : '2') + '" transform="rotate(45 12 12)" d="M8 3H16Q17.5 3 17.5 4.5Q17.5 5.5 16 6L15.5 10Q19 11.5 19 14Q19 15 17.5 15H13.2L12.7 20.5Q12 22 11.3 20.5L10.8 15H6.5Q5 15 5 14Q5 11.5 8.5 10L8 6Q6.5 5.5 6.5 4.5Q6.5 3 8 3Z"/></svg>';
     return openSheet(p.nombre,
-      sheetItem("heart", fav ? "Quitar de favoritos" : "Agregar a favoritos", `data-playlist-fav="${id}"`, false, undefined, heartHtml) +
       sheetDivider() +
+      sheetItem("pin", estaFijada ? "Quitar de fijadas" : "Fijar playlist", `data-playlist-pin="${id}"`, false, undefined, pinHtml) +
       sheetItem("edit", "Renombrar", `data-rename="${id}"`, false, "./auralis_edit_name.png") +
       sheetItem("cover", "Cambiar portada", `data-cover="${id}"`, false, "./auralis_edit_cover.png") +
       sheetDivider() +
@@ -2227,6 +2245,7 @@ let modoSeleccion = false;       // true cuando el modo selección está activo
   // ---------- Selección múltiple ----------
   function iniciarSeleccion(t) {
     modoSeleccion = true;
+    tipoSeleccion = t.type;
     if (t.type === 'song') toggleSeleccionCancion(t.id);
     else toggleSeleccionPlaylist(t.id);
     $("app").classList.add("seleccionando");
@@ -2235,6 +2254,7 @@ let modoSeleccion = false;       // true cuando el modo selección está activo
   }
 
   function toggleSeleccionCancion(id) {
+    if (tipoSeleccion !== 'song') return;
     if (seleccionados.has(id)) seleccionados.delete(id);
     else seleccionados.add(id);
     if (seleccionados.size === 0) cancelarSeleccion();
@@ -2242,6 +2262,7 @@ let modoSeleccion = false;       // true cuando el modo selección está activo
   }
 
   function toggleSeleccionPlaylist(id) {
+    if (tipoSeleccion !== 'playlist') return;
     if (seleccionados.has(id)) seleccionados.delete(id);
     else seleccionados.add(id);
     if (seleccionados.size === 0) cancelarSeleccion();
@@ -2249,21 +2270,50 @@ let modoSeleccion = false;       // true cuando el modo selección está activo
   }
 
   function cancelarSeleccion() {
-    modoSeleccion = false;
-    seleccionados.clear();
-    $("app").classList.remove("seleccionando");
+    limpiarSeleccion();
     render();
     actualizarBtnFavSeleccion();
   }
 
-  // Actualiza el estado visual (corazón relleno rosa) del botón de favoritos del nav de edición:
-  // se pone .activa si hay al menos 1 canción seleccionada ya en favoritos.
+  function limpiarSeleccion() {
+    modoSeleccion = false;
+    tipoSeleccion = null;
+    seleccionados.clear();
+    $("app").classList.remove("seleccionando");
+  }
+
+  const heartSvgNav = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8Z" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"/></svg>`;
+  const pinPath = 'M8 3H16Q17.5 3 17.5 4.5Q17.5 5.5 16 6L15.5 10Q19 11.5 19 14Q19 15 17.5 15H13.2L12.7 20.5Q12 22 11.3 20.5L10.8 15H6.5Q5 15 5 14Q5 11.5 8.5 10L8 6Q6.5 5.5 6.5 4.5Q6.5 3 8 3Z';
+  const pinSvgNavFilled = `<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="#1ED760" stroke="none" transform="rotate(45 12 12)" d="${pinPath}"/></svg>`;
+  const pinSvgNavOutline = `<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="none" stroke="#1ED760" stroke-width="2" transform="rotate(45 12 12)" d="${pinPath}"/></svg>`;
+
+  // Actualiza el botón del nav de edición según el tipo de selección:
+  // - Canciones: corazón de favoritos (relleno si alguna está en favoritos)
+  // - Playlists: pin de fijación (relleno si alguna está fijada, contorno si no)
   function actualizarBtnFavSeleccion() {
     if (!el.navEdit) return;
-    const algunaFavorita = modoSeleccion && [...seleccionados].some(id =>
-      favoritosUsuario.some(f => f.usuarioId === currentUser?.id && f.cancionId === id)
-    );
-    el.navEdit.classList.toggle("activa", !!algunaFavorita);
+    const btn = $("btnEditFav");
+    if (!btn) return;
+
+    if (tipoSeleccion === 'song') {
+      el.navEdit.style.display = '';
+      btn.innerHTML = heartSvgNav + '<span>Favoritos</span>';
+      btn.setAttribute("aria-label", "Favoritos de la selección");
+      const algunaFavorita = [...seleccionados].some(id =>
+        favoritosUsuario.some(f => f.usuarioId === currentUser?.id && f.cancionId === id)
+      );
+      el.navEdit.classList.toggle("activa", !!algunaFavorita);
+    } else if (tipoSeleccion === 'playlist') {
+      el.navEdit.style.display = '';
+      const algunaFijada = [...seleccionados].some(id =>
+        favoritosPlaylistUsuario.some(f => f.usuarioId === currentUser?.id && f.playlistId === id)
+      );
+      btn.innerHTML = (algunaFijada ? pinSvgNavFilled : pinSvgNavOutline) + '<span>Fijar</span>';
+      btn.setAttribute("aria-label", "Fijar/desfijar playlists seleccionadas");
+      el.navEdit.classList.toggle("activa", !!algunaFijada);
+    } else {
+      el.navEdit.style.display = 'none';
+    }
   }
 
   // ---------- Acciones masivas ----------
@@ -2278,14 +2328,78 @@ let modoSeleccion = false;       // true cuando el modo selección está activo
       const s = getSong(id);
       if (s) await toggleFavorito(id);
     }
-    cancelarSeleccion();
+    render();
+    actualizarBtnFavSeleccion();
     const accion = algunaFavorita ? "quitados" : "agregados";
     toast(ids.length + " canción(es) " + accion + " a favoritos");
+  }
+
+  // Toggle inteligente de fijación para la selección de playlists:
+  // - Si hay al menos 1 playlist seleccionada ya fijada → quita fijación a TODAS las seleccionadas.
+  // - Si ninguna seleccionada está fijada → agrega fijación a TODAS las seleccionadas.
+  async function accionMasivaPin() {
+    const ids = [...seleccionados].filter(id => !isNaN(id));
+    if (!ids.length) return;
+    const algunaFijada = ids.some(id =>
+      favoritosPlaylistUsuario.some(f => f.usuarioId === currentUser?.id && f.playlistId === id)
+    );
+    for (const id of ids) {
+      await togglePlaylistPin(id);
+    }
+    render();
+    actualizarBtnFavSeleccion();
+    const accion = algunaFijada ? "desfijadas" : "fijadas";
+    toast(ids.length + " playlist(es) " + accion);
   }
 
   async function abrirEdicionMasiva() {
     const ids = [...seleccionados].filter(id => !isNaN(id));
     if (!ids.length) return;
+
+    // -------- Playlists: editar nombre de cada una --------
+    if (tipoSeleccion === 'playlist') {
+      const playlistsSel = ids.map(id => playlists.find(p => p.id === id)).filter(Boolean);
+      if (!playlistsSel.length) return;
+
+      const inputsHtml = playlistsSel.map(p => `
+        <div style="display:flex;flex-direction:column;gap:4px;">
+          <label style="font-size:12px;color:var(--fg-muted);">${esc(p.nombre)}</label>
+          <input id="editPlNombre-${p.id}" type="text" value="${esc(p.nombre)}" style="width:100%;padding:8px;border:1px solid var(--border);border-radius:6px;background:#1a1a1a;color:var(--fg);">
+        </div>
+      `).join("");
+
+      const html = `
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <div style="overflow:auto;max-height:240px;padding-right:4px;">${inputsHtml}</div>
+          <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px;">
+            <button id="editMasivoCancelar" style="padding:8px 16px;border:1px solid var(--border);border-radius:6px;background:#1a1a1a;color:var(--fg);">Cancelar</button>
+            <button id="editMasivoGuardar" style="padding:8px 16px;border:none;border-radius:6px;background:var(--accent);color:#fff;font-weight:600;">Guardar en ${playlistsSel.length}</button>
+          </div>
+        </div>
+      `;
+
+      openSheet("Editar selección (" + playlistsSel.length + ")", html);
+
+      $("editMasivoGuardar").addEventListener("click", async () => {
+        try {
+          for (const p of playlistsSel) {
+            const input = $("editPlNombre-" + p.id);
+            if (input) {
+              const nuevoNombre = input.value.trim() || p.nombre;
+              await guardarCancion(p.id, { nombre: nuevoNombre });
+            }
+          }
+          closeSheet();
+          render();
+          actualizarBtnFavSeleccion();
+          toast("Editadas " + playlistsSel.length + " playlist(es)");
+        } catch { toast("Error al editar"); }
+      }, { once: true });
+      $("editMasivoCancelar").addEventListener("click", () => closeSheet(), { once: true });
+      return;
+    }
+
+    // -------- Canciones: edición masiva de álbum, artista y tags --------
     const cancionesSel = ids.map(id => getSong(id)).filter(Boolean);
     if (!cancionesSel.length) return;
 
@@ -2334,9 +2448,9 @@ let modoSeleccion = false;       // true cuando el modo selección está activo
           }
         }
         closeSheet();
-        cancelarSeleccion();
-        toast("Editadas " + cancionesSel.length + " canción(es)");
         render();
+        actualizarBtnFavSeleccion();
+        toast("Editadas " + cancionesSel.length + " canción(es)");
       } catch { toast("Error al editar"); }
     }, { once: true });
     $("editMasivoCancelar").addEventListener("click", () => closeSheet(), { once: true });
@@ -2345,13 +2459,29 @@ let modoSeleccion = false;       // true cuando el modo selección está activo
   async function accionMasivaEliminar() {
     const ids = [...seleccionados].filter(id => !isNaN(id));
     if (!ids.length) return;
-    if (!confirm(`¿Eliminar ${ids.length} canción(es)? Se quitarán de tus playlists.`)) return;
+    if (!confirm(`¿Eliminar ${ids.length} elemento(s)?`)) return;
+
+    if (tipoSeleccion === 'playlist') {
+      for (const id of ids) {
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction("canciones", "readwrite");
+          const req = tx.objectStore("canciones").delete(id);
+          req.onsuccess = resolve;
+          req.onerror = reject;
+        });
+      }
+      render();
+      actualizarBtnFavSeleccion();
+      toast("Playlist(es) eliminada(s)");
+      return;
+    }
+
     for (const id of ids) {
       await eliminarCancionLocal(id);
     }
-    cancelarSeleccion();
-    toast("Canción(es) eliminada(s)");
     render();
+    actualizarBtnFavSeleccion();
+    toast("Canción(es) eliminada(s)");
   }
 
   // pointerdown en screen para iniciar long press
@@ -2542,15 +2672,20 @@ let modoSeleccion = false;       // true cuando el modo selección está activo
     cancion.artista = datos.artista;
     cancion.album = datos.album;
     cancion.tags = datos.tags;
-    await guardarCancion(cancion.id, {
-      nombre: cancion.nombre,
-      artista: cancion.artista,
-      album: cancion.album,
-      tags: cancion.tags,
-    });
-    if (currentTrack?.id === cancion.id) currentTrack = cancion;
-    toast("Cambios guardados");
-    render();
+    try {
+      await guardarCancion(cancion.id, {
+        nombre: cancion.nombre,
+        artista: cancion.artista,
+        album: cancion.album,
+        tags: cancion.tags,
+      });
+      if (currentTrack?.id === cancion.id) currentTrack = cancion;
+      toast("Cambios guardados");
+      render();
+    } catch (e) {
+      console.warn("No se pudo guardar los cambios de la canción", e);
+      toast("No se pudieron guardar los cambios");
+    }
   }
 
   async function editarTagsPlaylist(playlist) {
@@ -2685,11 +2820,11 @@ let modoSeleccion = false;       // true cuando el modo selección está activo
     b.addEventListener("click", async (e) => {
       e.stopPropagation();
       cerrarPlaylistDetalle();
-      if (b === el.navInicio) { view = "home"; tab = "all"; render(); }
+      if (b === el.navInicio) { limpiarSeleccion(); view = "home"; tab = "all"; render(); }
       else if (b === el.navOperaciones) {
         el.dropdownOperaciones.classList.toggle("open");
       }
-      else if (b === el.navBiblioteca) { view = "library"; render(); }
+      else if (b === el.navBiblioteca) { limpiarSeleccion(); view = "library"; render(); }
       else if (b === el.navCrear) {
         el.modalCrear.classList.add("open");
         el.nuevaPlaylist.focus();
@@ -2702,6 +2837,7 @@ let modoSeleccion = false;       // true cuando el modo selección está activo
     e.stopPropagation();
     cerrarPlaylistDetalle();
     view = "buscar";
+    limpiarSeleccion();
     terminoBusqueda = "";
     render();
   });
@@ -2747,13 +2883,34 @@ let modoSeleccion = false;       // true cuando el modo selección está activo
 
   // Click delegación en screen
   async function handleAction(e) {
+    // Pin de playlist: puede estar dentro del botón tile (como span), así que
+    // hay que comprobarlo antes del closest("button") para no confundirlo con data-playlist.
+    const pin = e.target.closest("[data-playlist-pin]");
+    if (pin) {
+      const id = +pin.dataset.playlistPin;
+      if (!isNaN(id)) { await togglePlaylistPin(id); }
+      return;
+    }
+    // Pin de selección (playlist): es un svg dentro del tile, no un button.
+    const select = e.target.closest("[data-playlist-select]");
+    if (select) {
+      const id = +select.dataset.playlistSelect;
+      if (!isNaN(id)) { toggleSeleccionPlaylist(id); }
+      return;
+    }
+    const more = e.target.closest("[data-playlist-more]");
+    if (more) {
+      const id = +more.dataset.playlistMore;
+      if (!isNaN(id)) { return openPlaylistMenu(id); }
+    }
     const b = e.target.closest("button");
     if (!b || b.disabled) return;
     const d = b.dataset;
 
-    if (d.tab) { tab = d.tab; view = "home"; playlistAbierta = null; return render(); }
-    if (d.action === "buscar") { view = "buscar"; terminoBusqueda = ""; render(); return; }
+    if (d.tab) { limpiarSeleccion(); tab = d.tab; view = "home"; playlistAbierta = null; return render(); }
+    if (d.action === "buscar") { limpiarSeleccion(); view = "buscar"; terminoBusqueda = ""; render(); return; }
     if (d.nav) {
+      limpiarSeleccion();
       if (d.nav === "home") { view = "home"; playlistAbierta = null; render(); }
       else if (d.nav === "library") { view = "library"; render(); }
       return;
@@ -2773,14 +2930,13 @@ let modoSeleccion = false;       // true cuando el modo selección está activo
       render();
       return;
     }
-    if (d.playlistFav) {
-      await togglePlaylistFavorito(+d.playlistFav);
-      render();
-      return;
-    }
     // -------- Nav de edición masiva --------
     if ("editFav" in d) {
-      await accionMasivaFavoritos();
+      if (tipoSeleccion === 'playlist') {
+        await accionMasivaPin();
+      } else {
+        await accionMasivaFavoritos();
+      }
       return;
     }
     if ("editDetalles" in d) {
@@ -2820,19 +2976,17 @@ let modoSeleccion = false;       // true cuando el modo selección está activo
       if (modoSeleccion) return;
       return openPlaylistMenu(+d.playlistMore);
     }
+    if (d.playlistPin) {
+      const id = +d.playlistPin;
+      await togglePlaylistPin(id);
+      render();
+      return;
+    }
     if (d.fav) {
       const id = +d.fav;
       await toggleFavorito(id);
       closeSheet();
       toast("Favoritos actualizados");
-      return;
-    }
-    if (d.playlistFav) {
-      const id = +d.playlistFav;
-      await togglePlaylistFavorito(id);
-      closeSheet();
-      render();
-      toast("Favoritos de playlist actualizados");
       return;
     }
     if (d.pick) {
@@ -3057,7 +3211,7 @@ let modoSeleccion = false;       // true cuando el modo selección está activo
               const storeW = txW.objectStore("usuarios");
               user.nombreCarpetaConfigurada = folderName;
               storeW.put(user);
-            } catch {}
+            } catch (e) { console.warn("No se pudo guardar carpeta configurada", e); }
           }
         }
         // Si hay path nativo guardado (legacy), restaurar directorioConfigurado para UI
@@ -3172,6 +3326,9 @@ let modoSeleccion = false;       // true cuando el modo selección está activo
       try {
         for await (const [name, entry] of directorioConfigurado.entries()) {
           totalEncontrados++;
+          if (totalEncontrados % 10 === 0) {
+            actualizarBarraEscaneo(true, undefined, `Escaneando… (${totalEncontrados} archivos)`);
+          }
           if (entry.kind === "file" && name.match(/\.(mp3|flac|wav|ogg|m4a|aac)$/i)) {
             const file = await entry.getFile();
             // Verificar si ya existe en BD (por nombre y tamaño aprox)
@@ -3327,7 +3484,7 @@ let modoSeleccion = false;       // true cuando el modo selección está activo
         try {
           const decoded = decodeURIComponent(result.path.split("/").pop() || "");
           folderName = decoded.split(":").pop() || decoded;
-        } catch {}
+        } catch (e) { console.warn("No se pudo decodificar ruta de carpeta", e); }
       }
 
       // Obtener permiso persistente ANTES de guardar la configuración

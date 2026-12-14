@@ -446,8 +446,9 @@ body.drawer-open .scroll {
 /* ===================== COVER (portada genérica) ===================== */
 .cover {
   position: relative;
-  display: grid;
-  place-items: center;
+  display: flex;
+  justify-content: center;
+  align-items: center;
   overflow: hidden;
   border-radius: 6px;
   background: var(--art, #5c28b5);
@@ -464,9 +465,18 @@ body.drawer-open .scroll {
   object-fit: cover;
   display: block;
 }
+.cover-gif {
+  border-radius: 0;
+  overflow: visible;
+}
+.cover-gif > img {
+  object-fit: contain;
+}
+.cover-letra { margin: auto; }
 
 /* ===================== SECTIONS ===================== */
 .section { margin-top: 28px; min-width: 0; }
+.resultados-buscar { font-size: 15px; font-weight: 650; margin: 0 0 10px var(--edge); color: var(--fg-muted); }
 .section-head {
   display: flex;
   align-items: center;
@@ -614,18 +624,53 @@ body.drawer-open .scroll {
 .song-fav.activa { color: var(--accent); }
 .song-main:active { opacity: .75; }
 
-.playlist-fav {
-  position: absolute; top: 8px; right: 8px;
-  width: 32px; height: 32px;
-  display: grid; place-items: center;
-  color: var(--fg-muted);
-  background: rgba(0,0,0,0.4);
-  border-radius: 50%;
-  backdrop-filter: blur(2px);
+.playlist-pin {
+    width: 14px;
+    height: 14px;
+    min-width: 14px;
+    min-height: 14px;
+    max-width: 14px;
+    max-height: 14px;
+    flex: 0 0 14px;
+    display: block;
+    overflow: hidden;
 }
-.playlist-fav svg { width: 18px; height: 18px; }
-.playlist-fav.activa { color: var(--accent); background: var(--accent); color: #fff; }
-.tile { position: relative; }
+.playlist-pin path {
+    fill: none;
+    stroke: #1ED760;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.playlist-pin.activa path {
+    fill: #1ED760;
+    stroke: none !important;
+    stroke-width: 0 !important;
+}
+.playlist-more-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+    min-height: 32px;
+    max-width: 32px;
+    max-height: 32px;
+    flex: 0 0 32px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.10);
+    color: #fff;
+    font-size: 16px;
+    line-height: 1;
+    z-index: 2;
+    overflow: hidden;
+}
+.playlist-more-btn:active { background: rgba(255,255,255,0.20); }
+.tile { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.playlist-grid--three .tile .cover { width: 100%; max-width: 200px; aspect-ratio: 1; }
 
 /* Nav de edición masiva (slide-left) */
 .bottom-nav-edit {
@@ -1572,7 +1617,7 @@ body.drawer-open .scroll {
         <button class="tab" role="tab" data-tab="music" aria-selected="false" id="tabMusica">Música</button>
         <button class="tab" role="tab" data-tab="playlists" aria-selected="false" id="tabPlaylists">Playlists</button>
         <button class="tab" role="tab" data-tab="albums" aria-selected="false" id="tabAlbums">Albums</button>
-        <button class="tab" role="tab" data-action="buscar" id="btnBuscar" aria-label="Buscar por tag"><img src="lupa.svg" alt="Buscar" style="width:24px;height:24px;display:block;"></button>
+        <button class="tab" role="tab" data-action="buscar" id="btnBuscar" aria-label="Buscar"><img src="lupa.svg" alt="Buscar" style="width:24px;height:24px;display:block;"></button>
       </div>
     </header>
 
@@ -1628,9 +1673,9 @@ body.drawer-open .scroll {
         <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="3 6 5 6 21 6" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"/></svg>
         <span>Eliminar</span>
       </button>
-      <button class="nav-edit-item" data-edit-cancelar aria-label="Cancelar selección">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"/><line x1="6" y1="6" x2="18" y2="18" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"/></svg>
-        <span>Cancelar</span>
+      <button class="nav-edit-item" data-edit-cancelar aria-label="Listo selección">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6L9 17l-5-5" style="fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round"/></svg>
+        <span>Listo</span>
       </button>
     </nav>
   </div>
@@ -1857,7 +1902,7 @@ body.drawer-open .scroll {
 
   <script src="https://unpkg.com/jsmediatags@3.1.3/dist/jsmediatags.min.js"></script>
   <script src="icons.js"></script>
-  <script src="app.js?v=10"></script>
+  <script src="app-v2.js?v=1"></script>
 </div>
 </body>
 </html>

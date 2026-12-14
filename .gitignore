@@ -33,3 +33,4 @@ google-services.json
 *.hprof
 CONTEXTO_APP.md
 CODE_SUMMARY.md
+/android/.kotlin/sessions
