@@ -25,6 +25,8 @@
   --mini-h: 58px;
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --shadow: 0 8px 24px rgba(0,0,0,0.45);
+  --transition: 0.15s ease;
+  --transition-slow: 0.2s ease;
 }
 
 * { box-sizing: border-box; }
@@ -92,7 +94,7 @@ svg {
   z-index: 40;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.2s ease;
+  transition: opacity var(--transition);
 }
 .drawer-scrim.open {
   opacity: 1;
@@ -112,7 +114,7 @@ svg {
   flex-direction: column;
   border-right: 1px solid rgba(255, 255, 255, 0.05);
   transform: translateX(-100%);
-  transition: transform 0.25s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  transition: transform var(--transition-slow);
 }
 .profile-drawer.open {
   transform: translateX(0);
@@ -353,11 +355,11 @@ body.drawer-open .scroll {
   border-radius: 999px;
   background: #242424;
   color: #eee;
-  font-size: 13px;
+  font-size: 11px;
   font-weight: 600;
   white-space: nowrap;
-  padding: 0 12px;
-  min-height: 36px;
+  padding: 0 11px;
+  min-height: 34px;
   flex: none;
   display: inline-flex;
   align-items: center;
@@ -399,7 +401,7 @@ body.drawer-open .scroll {
 }
 
 /* ===================== SCREEN / CONTENT AREA ===================== */
-.screen { padding-top: 2px; transition: opacity 0.2s ease, transform 0.2s ease; }
+.screen { padding-top: 2px; transition: opacity var(--transition), transform var(--transition); }
 .screen[hidden] { display: none !important; }
 .screen.view-exiting { opacity: 0; transform: translateY(6px); pointer-events: none; }
 
@@ -590,6 +592,68 @@ body.drawer-open .scroll {
 .song-menu svg { width: 20px; height: 20px; }
 .song-main:active { opacity: .75; }
 
+/* Selección múltiple */
+.song-select {
+  width: 42px; height: 48px;
+  display: grid; place-items: center;
+  color: var(--fg-muted);
+  flex: none;
+  font-size: 18px;
+}
+.song-select.activa { color: var(--accent); }
+.song-row.seleccionada { background: rgba(225, 40, 159, 0.10); }
+.song-row.seleccionada .song-select { color: var(--accent); }
+
+.song-fav {
+  width: 42px; height: 48px;
+  display: grid; place-items: center;
+  color: var(--fg-muted);
+  flex: none;
+}
+.song-fav svg { width: 20px; height: 20px; }
+.song-fav.activa { color: var(--accent); }
+.song-main:active { opacity: .75; }
+
+.playlist-fav {
+  position: absolute; top: 8px; right: 8px;
+  width: 32px; height: 32px;
+  display: grid; place-items: center;
+  color: var(--fg-muted);
+  background: rgba(0,0,0,0.4);
+  border-radius: 50%;
+  backdrop-filter: blur(2px);
+}
+.playlist-fav svg { width: 18px; height: 18px; }
+.playlist-fav.activa { color: var(--accent); background: var(--accent); color: #fff; }
+.tile { position: relative; }
+
+/* Nav de edición masiva (slide-left) */
+.bottom-nav-edit {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  height: var(--nav-h);
+  align-items: center;
+  padding: 3px 6px 4px;
+  background: linear-gradient(0deg, #000 60%, rgba(0,0,0,.94) 85%, transparent);
+  z-index: 9;
+  transform: translateX(100%);
+  transition: transform var(--transition);
+}
+.app.seleccionando .bottom-nav { transform: translateX(-100%); }
+.app.seleccionando .bottom-nav-edit { transform: translateX(0); }
+.nav-edit-item {
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 4px; min-height: 52px;
+  color: #9a9a9a; font-size: 10.5px; font-weight: 600;
+  white-space: nowrap; border-radius: 8px;
+}
+.nav-edit-item svg { color: #eee; width: 24px; height: 24px; }
+.nav-edit-item.activa, .nav-edit-item.activa svg { color: var(--accent); }
+.nav-edit-item:active { opacity: .75; }
+
 /* ===================== VIEW HEADER (back + title + search) ===================== */
 .view-header {
   padding: 12px var(--edge) 14px;
@@ -636,31 +700,45 @@ body.drawer-open .scroll {
 /* ===================== PLAYLIST GRID 3×N ===================== */
 .playlist-grid--three {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
   gap: 22px 12px;
   padding: 0 var(--edge);
 }
 .tile {
   min-width: 0;
   text-align: left;
+  width: 100%;
+  max-width: 224px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  overflow: hidden;
+  padding: 0 6px 6px 6px;
 }
 .tile .cover {
-  width: 100%;
+  width: 80%;
   aspect-ratio: 1;
   font-size: 32px;
+  margin-bottom: 6px;
 }
 .tile .name {
-  white-space: normal;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow-wrap: anywhere;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   font-size: 13px;
   font-weight: 650;
-  margin-top: 8px;
+  margin: 0 0 6px 0;
   line-height: 1.3;
 }
-.tile .meta { margin-top: 4px; }
+.tile .meta {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin: 0 0 4px 0;
+  font-size: 11.5px;
+  color: var(--fg-muted);
+}
+.tile .tags-chips { display: none; }
 
 /* ===================== PLAYLIST HERO (detalle full-bleed) ===================== */
 .playlist-hero {
@@ -841,7 +919,7 @@ body.drawer-open .scroll {
   background: var(--accent);
   height: 100%;
   width: 0%;
-  transition: width .2s;
+  transition: width var(--transition);
 }
 
 /* ===================== BOTTOM NAV ===================== */
@@ -889,7 +967,7 @@ body.drawer-open .scroll {
   min-width: 120px;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.16s ease, transform 0.16s ease;
+  transition: opacity var(--transition), transform var(--transition);
 }
 .dropdown.open {
   opacity: 1;
@@ -920,15 +998,27 @@ body.drawer-open .scroll {
   display: flex;
   align-items: flex-end;
   background: #0009;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--transition);
 }
-.dialog[hidden] { display: none; }
-
+.dialog.open {
+  opacity: 1;
+  pointer-events: auto;
+}
 .sheet {
   width: 100%;
   padding: 20px 16px calc(20px + var(--safe-bottom));
   border-radius: 16px 16px 0 0;
   background: #202020;
   box-shadow: 0 -12px 40px #0008;
+  transform: translateY(20px);
+  opacity: 0;
+  transition: transform var(--transition), opacity var(--transition);
+}
+.dialog.open .sheet {
+  transform: translateY(0);
+  opacity: 1;
 }
 .sheet-head {
   display: flex;
@@ -967,7 +1057,7 @@ body.drawer-open .scroll {
   z-index: 35;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.2s ease, transform 0.2s ease;
+  transition: opacity var(--transition), transform var(--transition);
   transform: translateY(8px);
 }
 #barraEscaneo.activa {
@@ -1025,7 +1115,7 @@ body.drawer-open .scroll {
   background: rgba(0,0,0,.65);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.22s ease;
+  transition: opacity var(--transition);
 }
 .modal.open {
   opacity: 1;
@@ -1042,7 +1132,7 @@ body.drawer-open .scroll {
   box-shadow: 0 24px 70px rgba(0,0,0,0.7);
   transform: translateY(24px);
   opacity: 0;
-  transition: transform 0.24s ease, opacity 0.24s ease;
+  transition: transform var(--transition), opacity var(--transition);
 }
 .modal.open .panel {
   transform: translateY(0);
@@ -1102,7 +1192,7 @@ body.drawer-open .scroll {
   align-items: center;
   justify-content: center;
   background: var(--accent);
-  color: #000;
+  color: #fff;
   border: none;
   border-radius: 999px;
   padding: .75rem 1.5rem;
@@ -1110,7 +1200,8 @@ body.drawer-open .scroll {
   font-size: .95rem;
   width: 100%;
 }
-.btn:hover { background: var(--accent-hover); }
+.btn:hover { background: #000; color: var(--accent); }
+.btn:active { background: #000; color: var(--accent); transform: scale(.98); }
 .btn-outline {
   background: transparent;
   border: 1px solid var(--border);
@@ -1123,7 +1214,7 @@ body.drawer-open .scroll {
   margin-top: .5rem;
 }
 .btn-outline:hover { border-color: var(--accent); background: var(--surface-lift2); }
-.btn:active, .btn-outline:active { transform: scale(.98); }
+.btn-outline:active { transform: scale(.98); }
 
 .user-list {
   display: flex;
@@ -1198,7 +1289,7 @@ body.drawer-open .scroll {
   opacity: 0;
   pointer-events: none;
   transform: translateY(12px) scale(.9);
-  transition: opacity .2s, transform .2s;
+  transition: opacity var(--transition), transform var(--transition);
   box-shadow: 0 4px 16px rgba(225,40,159,.4);
 }
 .fab.visible {
@@ -1222,7 +1313,7 @@ body.drawer-open .scroll {
   font-weight: 600;
   z-index: 30;
   pointer-events: none;
-  transition: transform .2s ease, opacity .2s ease;
+  transition: transform var(--transition), opacity var(--transition);
   opacity: 0;
 }
 .pull-spinner {
@@ -1317,7 +1408,7 @@ body.drawer-open .scroll {
   .app { border-inline: 1px solid #333; }
 }
 @media (prefers-reduced-motion: reduce) {
-  * { scroll-behavior: auto !important; transition: none !important; }
+  * { scroll-behavior: auto !important; }
 }
 
 /* Auralis: protección del menú contextual (PNG, SVG e iconos de respaldo). */
@@ -1423,7 +1514,7 @@ body.drawer-open .scroll {
 	  background: #161616;
 	  color: var(--fg);
 	  outline: none;
-	  transition: border-color 0.18s, box-shadow 0.18s;
+	  transition: border-color var(--transition), box-shadow var(--transition);
 	}
 
 	#modalEditarCancion input:focus {
@@ -1433,6 +1524,31 @@ body.drawer-open .scroll {
 
 	#modalEditarCancion input::placeholder {
 	  color: var(--fg-dim);
+	}
+
+	#modalEditarCancion select {
+	  width: 100%;
+	  padding: 0.85rem 1rem;
+	  font-size: 1.1rem;
+	  border-radius: 12px;
+	  border: 1px solid var(--border);
+	  background: #161616;
+	  color: var(--fg);
+	  outline: none;
+	  transition: border-color var(--transition), box-shadow var(--transition);
+	  appearance: none;
+	  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23a6a6a6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+	  background-repeat: no-repeat;
+	  background-position: right 1rem center;
+	  background-size: 16px;
+	}
+	#modalEditarCancion select:focus {
+	  border-color: var(--accent);
+	  box-shadow: 0 0 0 4px rgba(225, 40, 159, 0.12);
+	}
+	#modalEditarAlbumNuevo {
+	  display: none;
+	  margin-top: 6px;
 	}
 
 	#modalEditarCancion .actions {
@@ -1455,6 +1571,7 @@ body.drawer-open .scroll {
         <button class="tab" role="tab" data-tab="all" aria-selected="true" id="tabTodos">Todos</button>
         <button class="tab" role="tab" data-tab="music" aria-selected="false" id="tabMusica">Música</button>
         <button class="tab" role="tab" data-tab="playlists" aria-selected="false" id="tabPlaylists">Playlists</button>
+        <button class="tab" role="tab" data-tab="albums" aria-selected="false" id="tabAlbums">Albums</button>
         <button class="tab" role="tab" data-action="buscar" id="btnBuscar" aria-label="Buscar por tag"><img src="lupa.svg" alt="Buscar" style="width:24px;height:24px;display:block;"></button>
       </div>
     </header>
@@ -1498,10 +1615,28 @@ body.drawer-open .scroll {
         <img id="iconCrear" alt="Crear" style="width:24px;height:24px;display:block;">Crear
       </button>
     </nav>
+    <nav class="bottom-nav-edit" aria-label="Acciones de selección">
+      <button class="nav-edit-item" id="btnEditFav" data-edit-fav aria-label="Favoritos de la selección">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8Z" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"/></svg>
+        <span>Favoritos</span>
+      </button>
+      <button class="nav-edit-item" data-edit-detalles aria-label="Editar álbum, artista y tags">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"/></svg>
+        <span>Editar</span>
+      </button>
+      <button class="nav-edit-item" data-edit-eliminar aria-label="Eliminar canciones seleccionadas" style="color:#ef4444;">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="3 6 5 6 21 6" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"/></svg>
+        <span>Eliminar</span>
+      </button>
+      <button class="nav-edit-item" data-edit-cancelar aria-label="Cancelar selección">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"/><line x1="6" y1="6" x2="18" y2="18" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"/></svg>
+        <span>Cancelar</span>
+      </button>
+    </nav>
   </div>
 
   <!-- BOTTOM SHEET DIALOG -->
-  <div class="dialog" id="dialog" hidden>
+  <div class="dialog" id="dialog">
     <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
       <div class="sheet-head">
         <h2 id="sheetTitle"></h2>
@@ -1555,6 +1690,26 @@ body.drawer-open .scroll {
     </div>
   </div>
 
+  <!-- MODAL: descargar -->
+  <div class="modal" id="modalDescargar" role="dialog" aria-modal="true" aria-label="Descargar música">
+    <div class="panel">
+      <h3>Descargar música</h3>
+      <p style="font-size:0.95rem; color:var(--fg-muted); margin-bottom:1.15rem; line-height:1.5;">
+        La descarga se realiza en un sitio externo. Tú eres el único responsable del uso que le des al contenido descargado.
+      </p>
+      <div class="form-group" style="display:flex; align-items:flex-start; gap:10px;">
+        <input type="checkbox" id="chkDescargar" style="width:auto; flex:none; margin-top:0.2rem;">
+        <label for="chkDescargar" style="margin:0; font-size:1rem; text-transform:none; font-weight:600;">
+          Asumo las responsabilidades de mis actos
+        </label>
+      </div>
+      <div class="actions">
+        <button class="btn-outline" id="btnDescargarCancelar">Cancelar</button>
+        <button class="btn" id="btnDescargarAceptar" disabled>Descargar</button>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL: editar detalles de canción -->
   <div class="modal" id="modalEditarCancion" role="dialog" aria-modal="true" aria-label="Editar detalles de canción">
     <div class="panel">
@@ -1569,7 +1724,8 @@ body.drawer-open .scroll {
       </div>
       <div class="form-group">
         <label for="modalEditarAlbum">Álbum</label>
-        <input type="text" id="modalEditarAlbum" maxlength="100">
+        <select id="modalEditarAlbum"></select>
+        <input type="text" id="modalEditarAlbumNuevo" placeholder="Nombre del nuevo álbum" maxlength="100">
       </div>
       <div class="form-group">
         <label for="modalEditarTags">Tags (separados por comas)</label>
