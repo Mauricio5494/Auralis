@@ -4,6 +4,9 @@
   // Identificador de compilación para diagnóstico
   const BUILD_ID = "AURALIS-SAF-FIX-R3";
 
+  // Versión de la app (se sincroniza con versionName de android/app/build.gradle)
+  const APP_VERSION = "0.3b-Hotfix";
+
   // ---------- Elementos DOM ----------
   const $ = (id) => document.getElementById(id);
   const el = {
@@ -552,11 +555,20 @@ let tipoSeleccion = null;        // 'song' | 'playlist' | null — solo un tipo 
       const resp = await fetch("https://api.github.com/repos/Mauricio5494/Auralis/releases/latest", {
         headers: { Accept: "application/vnd.github+json" },
       });
-      if (!resp.ok) return;
+      if (!resp.ok) {
+        toast("No se pudo verificar actualizaciones");
+        return;
+      }
       const data = await resp.json();
       const remota = (data.tag_name || data.name || "").replace(/^v/, "");
-      const actual = (window.AuralisVersionName || "dev").replace(/^v/, "");
-      if (remota && remota !== actual) {
+      const rawActual = window.AuralisVersionName || APP_VERSION;
+      const actual = (rawActual === "dev" ? APP_VERSION : rawActual).replace(/^v/, "");
+      if (!remota) {
+        toast("No se pudo verificar actualizaciones");
+        return;
+      }
+      // Solo avisar si la versión remota es mayor que la actual
+      if (versionMayorQue(remota, actual)) {
         const url = data.html_url || "https://github.com/Mauricio5494/Auralis/releases/latest";
         toast(
           "Nueva versión " + remota + " disponible",
@@ -570,11 +582,23 @@ let tipoSeleccion = null;        // 'song' | 'playlist' | null — solo un tipo 
           }
         );
       } else {
-        console.log("[Auralis] No hay actualizaciones disponibles");
+        toast("Ya tienes la versión más reciente (" + actual + ")");
       }
     } catch (err) {
-      console.warn("[Auralis] No se pudo verificar actualizaciones:", err.message);
+      toast("No se pudo verificar actualizaciones");
     }
+  }
+
+  function versionMayorQue(a, b) {
+    const partesA = a.match(/\d+/g) || [0];
+    const partesB = b.match(/\d+/g) || [0];
+    for (let i = 0; i < Math.max(partesA.length, partesB.length); i++) {
+      const na = parseInt(partesA[i] || "0", 10);
+      const nb = parseInt(partesB[i] || "0", 10);
+      if (na > nb) return true;
+      if (na < nb) return false;
+    }
+    return false;
   }
 
   async function initDB() {
@@ -4420,7 +4444,7 @@ let tipoSeleccion = null;        // 'song' | 'playlist' | null — solo un tipo 
     // Fallback para desarrollo web: leer de bundle-id.json
     window.AuralisBundleId = "web-dev";
     window.AuralisVersionCode = 0;
-    window.AuralisVersionName = "dev";
+    window.AuralisVersionName = APP_VERSION;
     window.AuralisCacheCleared = false;
   }
 
