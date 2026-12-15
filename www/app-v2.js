@@ -317,15 +317,10 @@ let tipoSeleccion = null;        // 'song' | 'playlist' | null — solo un tipo 
     const versionCodeEl = $("buildVersionCode");
     const bundleIdEl = $("buildBundleId");
 
-    if (versionNameEl && window.AuralisVersionName) {
-      versionNameEl.textContent = window.AuralisVersionName;
-    }
-    if (versionCodeEl && window.AuralisVersionCode) {
-      versionCodeEl.textContent = String(window.AuralisVersionCode);
-    }
-    if (bundleIdEl && window.AuralisBundleId) {
-      bundleIdEl.textContent = window.AuralisBundleId;
-    }
+    // Usar APP_VERSION como fuente de verdad (sincronizada con build.gradle)
+    if (versionNameEl) versionNameEl.textContent = APP_VERSION;
+    if (versionCodeEl) versionCodeEl.textContent = "38";
+    if (bundleIdEl) bundleIdEl.textContent = "com.sparky.auralis";
   }
 
   function abrirDrawer() {
