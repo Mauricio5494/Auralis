@@ -38,7 +38,12 @@
     sheetContent: $("sheetContent"),
     closeSheet: $("closeSheet"),
     toast: $("toast"),
+    toastMsg: $("toastMsg"),
+    toastBtn: $("toastBtn"),
+    overlayCarga: $("overlayCarga"),
+    overlayCargaMsg: $("overlayCargaMsg"),
     fabCrearPlaylist: $("fabCrearPlaylist"),
+    modalCrearEntidad: $("modalCrearEntidad"),
     modalUsers: $("modalUsers"),
     newUserName: $("newUserName"),
     btnCreateUser: $("btnCreateUser"),
@@ -67,6 +72,7 @@
     profileDrawer: $("profileDrawer"),
     drawerScroll: $("drawerScroll"),
     navEdit: $("btnEditFav"),
+    btnEditPlaylist: $("btnEditPlaylist"),
     drawerAvatar: $("drawerAvatar"),
     drawerName: $("drawerName"),
     drawerViewProfile: $("drawerViewProfile"),
@@ -87,6 +93,7 @@
   let albumAbierta = null;
   let favoritosUsuario = [];
   let favoritosPlaylistUsuario = [];
+  let albumes = [];       // registros { tipo:"album", nombre, tags:[], portadaUrl, fechaCreacion }
   let recientesIds = [];
   let playlistActiva = null;
   let audioUrlActual = null;
@@ -105,6 +112,8 @@ let tipoSeleccion = null;        // 'song' | 'playlist' | null — solo un tipo 
   let returnView = "home";
   let shuffle = false;
   let sort = false;
+  let sortKey = "nombre";      // nombre | added | popular | favoritos
+  let sortInverted = false;
   let nowReturn = "home";
   let nowReturnScroll = 0;
   let restoreScroll = null;
@@ -203,7 +212,7 @@ let tipoSeleccion = null;        // 'song' | 'playlist' | null — solo un tipo 
         ${coverHTML(s)}
         <span class="song-info">
           <span class="song-name">${esc(s.nombre)}</span>
-          <span class="meta">${esc(s.artista)} · Local</span>
+          <span class="meta">${esc(s.artista)}${s.album ? ' · ' + esc(s.album) : ''}</span>
           ${tags}
         </span>
       </button>
@@ -438,6 +447,9 @@ let tipoSeleccion = null;        // 'song' | 'playlist' | null — solo un tipo 
       case "linkedin":
         abrirEnlaceExterno(EXTERNAL_LINKS.linkedin);
         break;
+      case "updates":
+        checkForUpdates();
+        break;
     }
   }
 
@@ -532,6 +544,37 @@ let tipoSeleccion = null;        // 'song' | 'playlist' | null — solo un tipo 
       };
       req.onerror = () => { window.reproduccionesUsuario = []; resolve([]); };
     });
+  }
+
+  // ---------- Checker de actualizaciones (GitHub) ----------
+  async function checkForUpdates() {
+    try {
+      const resp = await fetch("https://api.github.com/repos/Mauricio5494/Auralis/releases/latest", {
+        headers: { Accept: "application/vnd.github+json" },
+      });
+      if (!resp.ok) return;
+      const data = await resp.json();
+      const remota = (data.tag_name || data.name || "").replace(/^v/, "");
+      const actual = (window.AuralisVersionName || "dev").replace(/^v/, "");
+      if (remota && remota !== actual) {
+        const url = data.html_url || "https://github.com/Mauricio5494/Auralis/releases/latest";
+        toast(
+          "Nueva versión " + remota + " disponible",
+          "Descargar",
+          () => {
+            if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Browser) {
+              window.Capacitor.Plugins.Browser.open({ url });
+            } else {
+              window.open(url, "_blank");
+            }
+          }
+        );
+      } else {
+        console.log("[Auralis] No hay actualizaciones disponibles");
+      }
+    } catch (err) {
+      console.warn("[Auralis] No se pudo verificar actualizaciones:", err.message);
+    }
   }
 
   async function initDB() {
@@ -697,6 +740,47 @@ let tipoSeleccion = null;        // 'song' | 'playlist' | null — solo un tipo 
       req.onerror = reject;
     });
     const completo = { ...existente, ...cambios, id };
+
+    // Si se cambia el álbum o la portada, la canción hereda o propaga la portada del álbum destino
+    // (solo aplica a canciones, no a playlists; un álbum null no tiene destino de propagación)
+    if (existente.tipo !== "playlist") {
+      const albumDestino = cambios.album !== undefined ? cambios.album : existente.album;
+      const albumCambia = cambios.album !== undefined && cambios.album !== existente.album;
+
+      // Portada del registro tipo "album" destino (si existe)
+      const albumReg = albumes.find(a => a.nombre === albumDestino);
+      const portadaAlbum = albumReg ? albumReg.portadaUrl : null;
+      const tienePortadaPropia = cambios.portadaUrl !== undefined && cambios.portadaUrl !== null;
+
+      if (albumCambia && cambios.album) {
+        // La canción se mueve a un álbum con nombre
+        if (tienePortadaPropia) {
+          // La canción trae portada propia: propagarla a todo el álbum destino
+          await propagarPortadaAlbum(cambios.album, cambios.portadaUrl);
+        } else if (portadaAlbum) {
+          // La canción no trae portada: heredar la portada del álbum destino
+          completo.portadaUrl = portadaAlbum;
+        } else {
+          // La canción no trae portada y el álbum no tiene: buscar si alguna canción del álbum la tiene
+          const todas = await new Promise((resolve, reject) => {
+            const req = store.getAll();
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = reject;
+          });
+          const destinoConPortada = todas.find(c => c.tipo !== "album" && c.album === cambios.album && c.portadaUrl);
+          if (destinoConPortada) {
+            completo.portadaUrl = destinoConPortada.portadaUrl;
+          }
+        }
+      } else if (!albumCambia && cambios.portadaUrl !== undefined && cambios.portadaUrl !== existente.portadaUrl && albumDestino) {
+        // Si se cambia la portada de una canción, propagar a todo su álbum
+        await propagarPortadaAlbum(albumDestino, cambios.portadaUrl);
+      } else if (!existente.id && albumDestino && portadaAlbum && !completo.portadaUrl) {
+        // Canción nueva asignada a un álbum que ya tiene portada: heredarla
+        completo.portadaUrl = portadaAlbum;
+      }
+    }
+
     await new Promise((resolve, reject) => {
       const req = store.put(completo);
       req.onsuccess = resolve;
@@ -712,6 +796,36 @@ let tipoSeleccion = null;        // 'song' | 'playlist' | null — solo un tipo 
     return canciones;
   }
 
+  function albumesExistentes() {
+    return albumes.map(a => a.nombre).sort();
+  }
+
+  async function propagarPortadaAlbum(nombreAlbum, portadaUrl) {
+    const tx = db.transaction("canciones", "readwrite");
+    const store = tx.objectStore("canciones");
+    const todas = await new Promise((resolve, reject) => {
+      const req = store.getAll();
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = reject;
+    });
+    for (const c of todas) {
+      if (c.tipo === "album" && c.nombre === nombreAlbum) {
+        // Actualizar la portada del registro del álbum
+        if (c.portadaUrl !== portadaUrl) store.put({ ...c, portadaUrl });
+      } else if (c.tipo !== "album" && c.album === nombreAlbum && c.portadaUrl !== portadaUrl) {
+        store.put({ ...c, portadaUrl });
+        // Actualizar en memoria para que el render refleje la portada inmediatamente
+        const idx = canciones.findIndex(s => s.id === c.id);
+        if (idx >= 0) canciones[idx].portadaUrl = portadaUrl;
+      }
+    }
+    await new Promise((resolve, reject) => {
+      tx.oncomplete = resolve;
+      tx.onerror = reject;
+      tx.onabort = reject;
+    });
+  }
+
   const collectionNames = {
     all: "Todas las canciones",
     favorites: "Tus favoritos",
@@ -724,8 +838,127 @@ let tipoSeleccion = null;        // 'song' | 'playlist' | null — solo un tipo 
     const p = playlists.find(x => x.id === playlistAbierta);
     if (!p) return [];
     let arr = (p.canciones || []).map(getSong).filter(Boolean);
-    if (sort) arr = [...arr].sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
+    if (sort) {
+      arr = [...arr].sort((a, b) => {
+        let cmp = 0;
+        if (sortKey === "nombre") cmp = (a.nombre || "").localeCompare(b.nombre || "", "es");
+        else if (sortKey === "added") cmp = (a.fechaAgregado || 0) - (b.fechaAgregado || 0);
+        else if (sortKey === "popular") cmp = (b.reproducciones || 0) - (a.reproducciones || 0);
+        else if (sortKey === "favoritos") {
+          const fa = favoritosUsuario.some(f => f.usuarioId === currentUser?.id && f.cancionId === a.id) ? 1 : 0;
+          const fb = favoritosUsuario.some(f => f.usuarioId === currentUser?.id && f.cancionId === b.id) ? 1 : 0;
+          cmp = fb - fa;
+        }
+        return sortInverted ? -cmp : cmp;
+      });
+    } else if (shuffle) {
+      arr = shuffledIds(arr);
+    }
     return arr;
+  }
+
+  function abrirMenuAlbum(nombreAlbum) {
+    const album = nombreAlbum || albumAbierta;
+    const html = `
+      <div style="display:flex;flex-direction:column;gap:14px;">
+        <button class="sheet-item" data-album-cover aria-label="Cambiar portada del álbum">
+          ${playerIcon('cover')} Cambiar portada
+        </button>
+        <button class="sheet-item" data-album-edit aria-label="Editar detalles del álbum">
+          ${playerIcon('edit')} Editar detalles
+        </button>
+      </div>
+    `;
+    openSheet("Álbum: " + esc(album), html);
+    el.sheetContent.querySelector('[data-album-cover]').addEventListener("click", () => {
+      closeSheet();
+      cambiarPortadaAlbum(album);
+    }, { once: true });
+    el.sheetContent.querySelector('[data-album-edit]').addEventListener("click", () => {
+      closeSheet();
+      abrirModalEditarAlbum(album);
+    }, { once: true });
+  }
+
+  let editandoAlbumId = null; // id de IndexedDB del álbum en edición (si aplica)
+
+  function abrirModalEditarAlbum(nombreAlbum) {
+    const reg = albumes.find(a => a.nombre === nombreAlbum);
+    if (!reg) { toast("No se encontró el álbum"); return; }
+    editandoAlbumId = reg.id || null;
+    const sel = $("crearTipo");
+    const nom = $("crearNombre");
+    const tags = $("crearTags");
+    if (!sel || !nom) return;
+    sel.value = "album";
+    sel.disabled = true;
+    nom.value = reg.nombre || "";
+    tags.value = (reg.tags && Array.isArray(reg.tags) ? reg.tags.join(", ") : "");
+    $("modalCrearEntidadTitulo").textContent = "Editar álbum";
+    el.modalCrearEntidad.classList.add("open");
+    nom.focus();
+  }
+
+  const SORT_LABELS = { nombre: "Nombre", added: "Fecha de adición", popular: "Más escuchadas", favoritos: "Favoritos" };
+
+  function abrirModalOrdenarPlaylist() {
+    const playMode = shuffle ? "aleatorio" : "secuencial";
+    const checked = k => sortKey === k ? "checked" : "";
+    const inv = sortInverted ? "checked" : "";
+    const html = `
+      <div style="display:flex;flex-direction:column;gap:14px;">
+        <div style="font-weight:600;">Ordenar canciones por</div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <label style="display:flex;align-items:center;gap:10px;cursor:pointer;">
+            <input type="radio" name="sortKey" value="nombre" ${checked("nombre")}> Nombre
+          </label>
+          <label style="display:flex;align-items:center;gap:10px;cursor:pointer;">
+            <input type="radio" name="sortKey" value="added" ${checked("added")}> Fecha de adición
+          </label>
+          <label style="display:flex;align-items:center;gap:10px;cursor:pointer;">
+            <input type="radio" name="sortKey" value="popular" ${checked("popular")}> Más escuchadas
+          </label>
+          <label style="display:flex;align-items:center;gap:10px;cursor:pointer;">
+            <input type="radio" name="sortKey" value="favoritos" ${checked("favoritos")}> Favoritos
+          </label>
+        </div>
+        <div style="font-weight:600;margin-top:14px;">Modo de reproducción</div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <label style="display:flex;align-items:center;gap:10px;cursor:pointer;">
+            <input type="radio" name="playMode" value="secuencial" ${playMode === "secuencial" ? "checked" : ""}> Secuencial
+          </label>
+          <label style="display:flex;align-items:center;gap:10px;cursor:pointer;">
+            <input type="radio" name="playMode" value="aleatorio" ${playMode === "aleatorio" ? "checked" : ""}> Aleatorio
+          </label>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <input type="checkbox" id="sortInverted" ${inv}>
+          <label for="sortInverted" style="cursor:pointer;">Orden invertido</label>
+        </div>
+        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:6px;">
+          <button id="ordCancelar" style="padding:8px 16px;border:1px solid var(--border);border-radius:6px;background:#1a1a1a;color:var(--fg);">Cancelar</button>
+          <button id="ordAplicar" style="padding:8px 16px;border:none;border-radius:6px;background:var(--accent);color:#fff;font-weight:600;">Aplicar</button>
+        </div>
+      </div>
+    `;
+    openSheet("Ordenar canciones", html);
+    el.sheetContent.querySelectorAll('input[name="sortKey"]').forEach(r => {
+      r.addEventListener("change", () => { sortKey = r.value; sort = true; shuffle = false; });
+    });
+    const chk = el.sheetContent.querySelector("#sortInverted");
+    chk.addEventListener("change", () => { sortInverted = chk.checked; sort = true; shuffle = false; });
+    el.sheetContent.querySelectorAll('input[name="playMode"]').forEach(r => {
+      r.addEventListener("change", () => { shuffle = r.value === "aleatorio"; sort = false; });
+    });
+    el.sheetContent.querySelector("#ordAplicar").addEventListener("click", () => {
+      const si = $("searchInput");
+      filterList(playlistSongs(), si?.value || "");
+      closeSheet();
+      if (shuffle) toast("Modo: Aleatorio (A)");
+      else if (sort) toast("Orden aplicado: " + SORT_LABELS[sortKey] + (sortInverted ? " (invertido)" : ""));
+      else toast("Modo: Secuencial (S)");
+    });
+    el.sheetContent.querySelector("#ordCancelar").addEventListener("click", closeSheet);
   }
 
   // ---------- Quick items ----------
@@ -755,7 +988,8 @@ let tipoSeleccion = null;        // 'song' | 'playlist' | null — solo un tipo 
       // Las canciones son globales (compartidas entre todos los usuarios)
       const currentUserId = currentUser?.id;
       playlists = todo.filter(i => i.tipo === "playlist" && i.usuarioId === currentUserId);
-      let listaCanciones = todo.filter(i => i.tipo !== "playlist");
+      albumes = todo.filter(i => i.tipo === "album");
+      let listaCanciones = todo.filter(i => i.tipo !== "playlist" && i.tipo !== "album");
       bibliotecaCompleta = new Map(listaCanciones.map(({ archivo, ...cancionSinArchivo }) => [cancionSinArchivo.id, cancionSinArchivo]));
 
       // Detectar nuevas
@@ -770,6 +1004,21 @@ let tipoSeleccion = null;        // 'song' | 'playlist' | null — solo un tipo 
 
       // No almacenar Blobs en memoria: solo metadatos. Los Blobs están en IndexedDB.
       canciones = listaCanciones.map(({ archivo, ...rest }) => rest);
+
+      // Asegurar que todo álbum nombrado por una canción tenga su registro tipo "album"
+      // (migración implícita y no destructiva de álbumes preexistentes)
+      const nombresCanciones = new Set(canciones.map(c => c.album).filter(Boolean));
+      const nombresRegistrados = new Set(albumes.map(a => a.nombre));
+      const porRegistrar = [...nombresCanciones].filter(n => !nombresRegistrados.has(n));
+      if (porRegistrar.length) {
+        const tx = db.transaction("canciones","readwrite");
+        const store = tx.objectStore("canciones");
+        await Promise.all(porRegistrar.map(nombre => new Promise((resolve)=>{
+          const req = store.add({ nombre, tipo:"album", canciones:[], tags:[], portadaUrl:null, fechaCreacion:Date.now() });
+          req.onsuccess = resolve; req.onerror = ()=>resolve();
+        })));
+        for (const nombre of porRegistrar) albumes.push({ nombre, tipo:"album", tags:[], portadaUrl:null, fechaCreacion:Date.now() });
+      }
 
       // Cargar favoritos (usando índice por usuario para eficiencia)
       if (currentUser) {
@@ -840,7 +1089,7 @@ let tipoSeleccion = null;        // 'song' | 'playlist' | null — solo un tipo 
     dock.setAttribute("aria-hidden", String(view === "now"));
 
     // FAB
-    el.fabCrearPlaylist.classList.toggle("visible", view === "home" && tab === "playlists" && !playlistAbierta);
+    el.fabCrearPlaylist.classList.toggle("visible", view === "home" && (tab === "playlists" || tab === "albums") && !playlistAbierta && !albumAbierta);
 
     // Navegación
     const navActive = view === "playlist" ? returnView : view;
@@ -896,13 +1145,8 @@ let tipoSeleccion = null;        // 'song' | 'playlist' | null — solo un tipo 
           <h1 class="view-title" style="align-self:center">${esc(p.nombre)}</h1>
           <p class="meta" style="align-self:center">${count(songs.length)}</p>
           <div class="actions">
-            <button data-sort aria-label="Ordenar canciones" ${songs.length ? "" : "disabled"} title="Orden: ${sort ? "alfabético" : "original"}">
+            <button data-sort aria-label="Ordenar canciones" ${songs.length ? "" : "disabled"} title="Ordenar canciones y modo de reproducción">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h8"/></svg>
-              <span class="pd-sort-label">${sort ? "A-Z" : "Original"}</span>
-            </button>
-            <button data-shuffle aria-label="Aleatorio" aria-pressed="${shuffle}" class="${shuffle ? "active-shuffle" : ""}" ${songs.length ? "" : "disabled"}>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h3c5 0 7 12 12 12h3m-4-4 4 4-4 4M3 18h3c5 0 7-12 12-12h3m-4-4 4-4-4 4"/></svg>
-              <span class="pd-shuffle-label">${shuffle ? "Aleatorio" : "Secuencial"}</span>
             </button>
             <button class="play-big" data-playlist-play ${songs.length ? "" : "disabled"} aria-label="Reproducir playlist">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path class="fill-icon" d="M8 4v16l13-8z" style="fill:currentColor;stroke:none"/></svg>
@@ -918,7 +1162,7 @@ let tipoSeleccion = null;        // 'song' | 'playlist' | null — solo un tipo 
       const si = $("searchInput");
       if (si) si.addEventListener("input", (e) => filterList(playlistSongs(), e.target.value));
     } else if (view === "album") {
-      const albumSongs = canciones.filter(s => (s.album || "Local") === albumAbierta);
+      const albumSongs = canciones.filter(s => s.album === albumAbierta);
       el.screen.setAttribute("aria-label", albumAbierta);
       el.screen.innerHTML = `
         <div class="playlist-hero">
@@ -926,7 +1170,7 @@ let tipoSeleccion = null;        // 'song' | 'playlist' | null — solo un tipo 
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5-7 7 7 7"/></svg>
           </button>
           <div style="flex:1; display:flex; flex-direction:column; align-items:center; gap:8px;">
-            ${coverHTML({ nombre: albumAbierta, portadaUrl: albumSongs[0]?.portadaUrl || null }, "", true)}
+            ${coverHTML({ nombre: albumAbierta, portadaUrl: albumSongs.find(s => s.portadaUrl)?.portadaUrl || null }, "", true)}
             <h1 class="view-title" style="align-self:center">${esc(albumAbierta)}</h1>
             <p class="meta" style="align-self:center">${count(albumSongs.length)}</p>
           </div>
@@ -934,6 +1178,7 @@ let tipoSeleccion = null;        // 'song' | 'playlist' | null — solo un tipo 
             <button class="play-big" data-album-play ${albumSongs.length ? "" : "disabled"} aria-label="Reproducir álbum">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path class="fill-icon" d="M8 4v16l13-8z" style="fill:currentColor;stroke:none"/></svg>
             </button>
+            <button class="playlist-more-btn" data-album-more aria-label="Opciones del álbum">···</button>
           </div>
         </div>
         <div id="results">${songListHTML(albumSongs)}</div>
@@ -1098,6 +1343,41 @@ let tipoSeleccion = null;        // 'song' | 'playlist' | null — solo un tipo 
     `;
   }
 
+  function renderAlbumesMasEscuchados() {
+    const reproPorAlbum = new Map();
+    for (const c of canciones) {
+      if (c.album) reproPorAlbum.set(c.album, (reproPorAlbum.get(c.album) || 0) + (c.reproducciones || 0));
+    }
+    const top = [...reproPorAlbum.entries()]
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 4)
+      .map(([nombre, reproducencias]) => {
+        const reg = albumes.find(a => a.nombre === nombre);
+        const portada = reg ? reg.portadaUrl : null;
+        const isGif = portada && portada.includes("image/gif");
+        const gifClass = isGif ? " cover-gif" : "";
+        const color = colorParaNombre(nombre);
+        const letra = nombre.charAt(0).toUpperCase();
+        const cover = portada
+          ? `<span class="cover${gifClass}" style="--art:#333" aria-hidden="true"><img src="${esc(portada)}" alt=""></span>`
+          : `<span class="cover" style="--art:${color}" aria-hidden="true">${esc(letra)}</span>`;
+        return `<button class="tile" data-album="${esc(nombre)}" aria-label="Abrir álbum ${esc(nombre)}, ${reproducencias} reproducciones">
+          ${cover}
+          <span class="name">${esc(nombre)}</span>
+          <span class="meta">${reproducencias} ${reproducencias === 1 ? 'reproducción' : 'reproducciones'}</span>
+        </button>`;
+      });
+    if (!top.length) return '';
+    return `
+      <section class="section" style="margin-top:4px">
+        ${sectionHead("Álbumes más escuchados")}
+        <div class="playlist-grid--three">
+          ${top.join("")}
+        </div>
+      </section>
+    `;
+  }
+
   function renderHomeAll() {
     const q = quickItems();
     // ---------- 1. Recientes (canciones reproducidas recientemente) ----------
@@ -1132,6 +1412,10 @@ let tipoSeleccion = null;        // 'song' | 'playlist' | null — solo un tipo 
         <div class="playlist-grid--three">
           ${favPlaylists.map(p => playlistTile(p, "tile")).join("") || '<p class="empty" style="grid-column:1/-1">No hay playlists fijadas.</p>'}
         </div>
+      </section>
+
+      <section class="section">
+        ${renderAlbumesMasEscuchados()}
       </section>
 
       <section class="section">
@@ -1214,22 +1498,22 @@ let tipoSeleccion = null;        // 'song' | 'playlist' | null — solo un tipo 
   }
 
   function renderHomeAlbums() {
-    const albumMap = new Map();
-    for (const c of canciones) {
-      const album = c.album || "Local";
-      if (!albumMap.has(album)) {
-        albumMap.set(album, { canciones: [], primera: c });
-      }
-      albumMap.get(album).canciones.push(c);
-    }
-    const albumes = [...albumMap.entries()]
-      .map(([nombre, data]) => ({ nombre, cantidad: data.canciones.length, primera: data.primera }))
-      .sort((a, b) => b.cantidad - a.cantidad);
+    const lista = albumes.map(a => {
+      const cs = canciones.filter(c => c.album === a.nombre);
+      const primeraConPortada = cs.find(c => c.portadaUrl) || null;
+      const primera = primeraConPortada || cs[0] || null;
+      return {
+        nombre: a.nombre,
+        cantidad: cs.length,
+        portada: a.portadaUrl || (primeraConPortada ? primeraConPortada.portadaUrl : null),
+        primera
+      };
+    }).sort((a, b) => b.cantidad - a.cantidad);
     return `
       <section class="section" style="margin-top:4px">
         ${sectionHead("Albums")}
         <div class="playlist-grid--three">
-          ${albumes.map(a => albumTile(a.nombre, a.cantidad, a.primera)).join("") || '<p class="empty" style="grid-column:1/-1">No hay álbumes.</p>'}
+          ${lista.map(a => albumTile(a.nombre, a.cantidad, { portadaUrl: a.portada, nombre: a.nombre })).join("") || '<p class="empty" style="grid-column:1/-1">No hay álbumes.</p>'}
         </div>
       </section>
     `;
@@ -1436,10 +1720,18 @@ let tipoSeleccion = null;        // 'song' | 'playlist' | null — solo un tipo 
     const s = getSong(id); if (!s) return;
     const valid = [...new Set((ids?.length ? ids : canciones.map(x=>x.id)).filter(x=>getSong(x)))];
     if (!valid.includes(id)) valid.unshift(id);
-    queueOriginal = [...valid];
-    playbackShuffle = view === 'playlist' ? shuffle : playbackShuffle;
-    playlistActiva = playbackShuffle ? [id, ...shuffledIds(valid.filter(x=>x!==id))] : valid;
     const p = playlists.find(x=>x.id===playlistAbierta);
+    // En la vista de playlist el orden ya está definido por playlistSongs() (sort/shuffle).
+    // Se asegura que la canción que se reproduce quede primero en la cola, respetando
+    // el orden mezclado del resto de canciones.
+    if (view === 'playlist') {
+      const idx = valid.indexOf(id);
+      if (idx > 0) { valid.splice(idx, 1); valid.unshift(id); }
+      playlistActiva = valid;
+    } else {
+      playlistActiva = playbackShuffle ? [id, ...shuffledIds(valid.filter(x=>x!==id))] : valid;
+    }
+    queueOriginal = [...playlistActiva];
     playbackOrigin = view === 'playlist' && p ? {type:'Playlist',name:p.nombre}
       : view === 'collection' ? {type:'Colección',name:collectionNames[lastCollection] || 'Todas las canciones'}
       : {type:'Biblioteca',name:view==='home' && tab==='all' ? 'Todos' : 'Todas las canciones'};
@@ -1452,13 +1744,14 @@ let tipoSeleccion = null;        // 'song' | 'playlist' | null — solo un tipo 
     if (!currentTrack) return;
     const lista = queueTracks(); if (!lista.length) return;
     const i = lista.findIndex(t => t.id === currentTrack.id);
-    if (automatic && repeatMode === 'one') {
+    if (repeatMode === 'one') {
+      // Repetir la misma canción tanto al pulsar siguiente/anterior como al terminar automáticamente
       el.audioPlayer.currentTime = 0;
       el.audioPlayer.play().then(()=>{isPlaying=true; updateMini(); iniciarReloj();}).catch(()=>toast('No se pudo reproducir'));
       return;
     }
     const target = i < 0 ? (delta > 0 ? 0 : lista.length-1) : i+delta;
-    if (automatic && repeatMode === 'off' && target >= lista.length) { isPlaying=false; cancelarReloj(); updateMini(); return; }
+    if (repeatMode === 'off' && target >= lista.length) { isPlaying=false; cancelarReloj(); updateMini(); return; }
     const next = lista[(target+lista.length)%lista.length];
     if (next) reproducirLocal(next);
   }
@@ -1485,7 +1778,7 @@ let tipoSeleccion = null;        // 'song' | 'playlist' | null — solo un tipo 
         updateMini();
         iniciarReloj();
         if (window.AuralisMediaSession) {
-          window.AuralisMediaSession.updateMetadata(currentTrack.nombre, currentTrack.artista, currentTrack.album || "Local", currentTrack.portadaUrl || "", true);
+          window.AuralisMediaSession.updateMetadata(currentTrack.nombre, currentTrack.artista, currentTrack.album || "", currentTrack.portadaUrl || "", true);
         }
       }).catch(() => toast("No se pudo reproducir"));
     } else {
@@ -1493,7 +1786,7 @@ let tipoSeleccion = null;        // 'song' | 'playlist' | null — solo un tipo 
       isPlaying = false;
       updateMini();
       if (window.AuralisMediaSession && currentTrack) {
-        window.AuralisMediaSession.updateMetadata(currentTrack.nombre, currentTrack.artista, currentTrack.album || "Local", currentTrack.portadaUrl || "", false);
+        window.AuralisMediaSession.updateMetadata(currentTrack.nombre, currentTrack.artista, currentTrack.album || "", currentTrack.portadaUrl || "", false);
       }
     }
     updateNowControls();
@@ -1548,7 +1841,7 @@ let tipoSeleccion = null;        // 'song' | 'playlist' | null — solo un tipo 
         updateMini();
         iniciarReloj();
         if (window.AuralisMediaSession) {
-          window.AuralisMediaSession.updateMetadata(cancion.nombre, cancion.artista, cancion.album || "Local", cancion.portadaUrl || "", true);
+          window.AuralisMediaSession.updateMetadata(cancion.nombre, cancion.artista, cancion.album || "", cancion.portadaUrl || "", true);
         }
       }
     };
@@ -1561,7 +1854,7 @@ let tipoSeleccion = null;        // 'song' | 'playlist' | null — solo un tipo 
       isPlaying = true;
       updateMini();
       if (window.AuralisMediaSession) {
-        window.AuralisMediaSession.updateMetadata(cancion.nombre, cancion.artista, cancion.album || "Local", cancion.portadaUrl || "", true);
+        window.AuralisMediaSession.updateMetadata(cancion.nombre, cancion.artista, cancion.album || "", cancion.portadaUrl || "", true);
       }
       await registrarReproduccion(cancion.id);
       if (token !== playbackToken) return;
@@ -1867,7 +2160,7 @@ let tipoSeleccion = null;        // 'song' | 'playlist' | null — solo un tipo 
     return {
       nombre: meta.title ? meta.title : file.name.replace(/\.[^/.]+$/, ""),
       artista: meta.artist ? meta.artist : "Desconocido",
-      album: meta.album ? meta.album : "Local",
+      album: meta.album || null,
       duracion: dur,
       portadaUrl: meta.picture ? pictureToDataUrl(meta.picture) : null
     };
@@ -1914,6 +2207,55 @@ let tipoSeleccion = null;        // 'song' | 'playlist' | null — solo un tipo 
     });
     await render();
     toast(`Playlist "${nombre.trim()}" creada`);
+  }
+
+  async function crearPlaylistConTags(nombre, tags = []) {
+    if (!dbLista || !currentUser || !nombre.trim()) { toast("Escribe un nombre"); return; }
+    if (nombre.trim() === "Favoritos") { toast("No se puede crear una playlist llamada 'Favoritos'."); return; }
+    const tx = db.transaction("canciones", "readwrite");
+    const store = tx.objectStore("canciones");
+    await new Promise((resolve) => {
+      const req = store.add({ nombre: nombre.trim(), tipo: "playlist", canciones: [], fechaCreacion: Date.now(), usuarioId: currentUser.id, tags });
+      req.onsuccess = resolve;
+    });
+    await render();
+    toast(`Playlist "${nombre.trim()}" creada`);
+  }
+
+  async function crearAlbum(nombre, tags = []) {
+    if (!dbLista || !currentUser || !nombre.trim()) { toast("Escribe un nombre"); return; }
+    const tx = db.transaction("canciones", "readwrite");
+    const store = tx.objectStore("canciones");
+    await new Promise((resolve) => {
+      const req = store.add({ nombre: nombre.trim(), tipo: "album", canciones: [], tags, portadaUrl: null, fechaCreacion: Date.now() });
+      req.onsuccess = resolve;
+    });
+    await render();
+    toast(`Álbum "${nombre.trim()}" creado`);
+  }
+
+  async function editarAlbum(id, nombre, tags = []) {
+    if (!dbLista || !currentUser || !nombre.trim()) { toast("Escribe un nombre"); return; }
+    const nombreAnterior = albumAbierta; // nombre del álbum actualmente abierto (si aplica)
+    const tx = db.transaction("canciones", "readwrite");
+    const store = tx.objectStore("canciones");
+    const existente = await new Promise((resolve, reject) => {
+      const req = store.get(id);
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = reject;
+    });
+    if (!existente || existente.tipo !== "album") { toast("No se encontró el álbum"); return; }
+    existente.nombre = nombre.trim();
+    existente.tags = tags;
+    await new Promise((resolve, reject) => {
+      const req = store.put(existente);
+      req.onsuccess = resolve;
+      req.onerror = reject;
+    });
+    // Si el álbum editado está abierto, apuntar al nuevo nombre para que la vista se refresque
+    if (albumAbierta === nombreAnterior) albumAbierta = nombre.trim();
+    await render();
+    toast(`Álbum "${nombre.trim()}" actualizado`);
   }
 
   async function agregarCancionPlaylist(playlistId, cancionId) {
@@ -2227,8 +2569,10 @@ let tipoSeleccion = null;        // 'song' | 'playlist' | null — solo un tipo 
   const menuTarget = t => {
     const song = t.closest('[data-song-row]');
     const playlist = t.closest('[data-playlist]');
+    const album = t.closest('[data-album]');
     return song ? { type: 'song', id: +song.dataset.songRow, node: song }
          : playlist ? { type: 'playlist', id: +playlist.dataset.playlist, node: playlist }
+         : album ? { type: 'album', nombre: album.dataset.album, node: album }
          : null;
   };
 
@@ -2239,7 +2583,8 @@ let tipoSeleccion = null;        // 'song' | 'playlist' | null — solo un tipo 
   function openTarget(t) {
     if (modoSeleccion) return; // En modo selección, no abrir menús
     if (t.type === 'song') openSongMenu(t.id);
-    else openPlaylistMenu(t.id);
+    else if (t.type === 'playlist') openPlaylistMenu(t.id);
+    else if (t.type === 'album') { albumAbierta = t.nombre; abrirMenuAlbum(t.nombre); }
   }
 
   // ---------- Selección múltiple ----------
@@ -2251,6 +2596,11 @@ let tipoSeleccion = null;        // 'song' | 'playlist' | null — solo un tipo 
     $("app").classList.add("seleccionando");
     render();
     actualizarBtnFavSeleccion();
+    // Mantener el foco y el texto del buscador al entrar en modo selección desde la vista de búsqueda
+    if (view === "buscar") {
+      const si = $("searchInput");
+      if (si) { si.value = terminoBusqueda; si.focus(); }
+    }
   }
 
   function toggleSeleccionCancion(id) {
@@ -2303,6 +2653,8 @@ let tipoSeleccion = null;        // 'song' | 'playlist' | null — solo un tipo 
         favoritosUsuario.some(f => f.usuarioId === currentUser?.id && f.cancionId === id)
       );
       el.navEdit.classList.toggle("activa", !!algunaFavorita);
+      // Botón "Agregar a playlist" solo aplica a selección de canciones
+      if (el.btnEditPlaylist) el.btnEditPlaylist.style.display = '';
     } else if (tipoSeleccion === 'playlist') {
       el.navEdit.style.display = '';
       const algunaFijada = [...seleccionados].some(id =>
@@ -2311,8 +2663,10 @@ let tipoSeleccion = null;        // 'song' | 'playlist' | null — solo un tipo 
       btn.innerHTML = (algunaFijada ? pinSvgNavFilled : pinSvgNavOutline) + '<span>Fijar</span>';
       btn.setAttribute("aria-label", "Fijar/desfijar playlists seleccionadas");
       el.navEdit.classList.toggle("activa", !!algunaFijada);
+      if (el.btnEditPlaylist) el.btnEditPlaylist.style.display = 'none';
     } else {
       el.navEdit.style.display = 'none';
+      if (el.btnEditPlaylist) el.btnEditPlaylist.style.display = 'none';
     }
   }
 
@@ -2323,15 +2677,20 @@ let tipoSeleccion = null;        // 'song' | 'playlist' | null — solo un tipo 
   async function accionMasivaFavoritos() {
     const ids = [...seleccionados].filter(id => !isNaN(id));
     if (!ids.length) return;
-    const algunaFavorita = ids.some(id => favoritosUsuario.some(f => f.usuarioId === currentUser?.id && f.cancionId === id));
-    for (const id of ids) {
-      const s = getSong(id);
-      if (s) await toggleFavorito(id);
+    mostrarCargando("Procesando favoritos…");
+    try {
+      const algunaFavorita = ids.some(id => favoritosUsuario.some(f => f.usuarioId === currentUser?.id && f.cancionId === id));
+      for (const id of ids) {
+        const s = getSong(id);
+        if (s) await toggleFavorito(id);
+      }
+      render();
+      actualizarBtnFavSeleccion();
+      const accion = algunaFavorita ? "quitados" : "agregados";
+      toast(ids.length + " canción(es) " + accion + " a favoritos");
+    } finally {
+      ocultarCargando();
     }
-    render();
-    actualizarBtnFavSeleccion();
-    const accion = algunaFavorita ? "quitados" : "agregados";
-    toast(ids.length + " canción(es) " + accion + " a favoritos");
   }
 
   // Toggle inteligente de fijación para la selección de playlists:
@@ -2340,16 +2699,21 @@ let tipoSeleccion = null;        // 'song' | 'playlist' | null — solo un tipo 
   async function accionMasivaPin() {
     const ids = [...seleccionados].filter(id => !isNaN(id));
     if (!ids.length) return;
-    const algunaFijada = ids.some(id =>
-      favoritosPlaylistUsuario.some(f => f.usuarioId === currentUser?.id && f.playlistId === id)
-    );
-    for (const id of ids) {
-      await togglePlaylistPin(id);
+    mostrarCargando("Procesando playlists…");
+    try {
+      const algunaFijada = ids.some(id =>
+        favoritosPlaylistUsuario.some(f => f.usuarioId === currentUser?.id && f.playlistId === id)
+      );
+      for (const id of ids) {
+        await togglePlaylistPin(id);
+      }
+      render();
+      actualizarBtnFavSeleccion();
+      const accion = algunaFijada ? "desfijadas" : "fijadas";
+      toast(ids.length + " playlist(es) " + accion);
+    } finally {
+      ocultarCargando();
     }
-    render();
-    actualizarBtnFavSeleccion();
-    const accion = algunaFijada ? "desfijadas" : "fijadas";
-    toast(ids.length + " playlist(es) " + accion);
   }
 
   async function abrirEdicionMasiva() {
@@ -2382,6 +2746,7 @@ let tipoSeleccion = null;        // 'song' | 'playlist' | null — solo un tipo 
 
       $("editMasivoGuardar").addEventListener("click", async () => {
         try {
+          mostrarCargando("Procesando playlists…");
           for (const p of playlistsSel) {
             const input = $("editPlNombre-" + p.id);
             if (input) {
@@ -2393,7 +2758,9 @@ let tipoSeleccion = null;        // 'song' | 'playlist' | null — solo un tipo 
           render();
           actualizarBtnFavSeleccion();
           toast("Editadas " + playlistsSel.length + " playlist(es)");
-        } catch { toast("Error al editar"); }
+        } catch { toast("Error al editar"); } finally {
+          ocultarCargando();
+        }
       }, { once: true });
       $("editMasivoCancelar").addEventListener("click", () => closeSheet(), { once: true });
       return;
@@ -2409,11 +2776,16 @@ let tipoSeleccion = null;        // 'song' | 'playlist' | null — solo un tipo 
     const artistaActual = primero.artista || "";
     const tagsActual = (primero.tags || []).join(", ");
 
+    const albumes = albumesExistentes();
+    const albumesHtml = albumes.map(a => `<span class="album-chip" data-album="${esc(a)}">${esc(a)}</span>`).join("");
+
     const html = `
       <div style="display:flex;flex-direction:column;gap:14px;">
         <div>
           <label style="display:block;font-size:12px;color:var(--fg-muted);margin-bottom:6px;">Álbum</label>
           <input id="editMasivoAlbum" type="text" value="${esc(albumActual)}" style="width:100%;padding:10px;border:1px solid var(--border);border-radius:6px;background:#1a1a1a;color:var(--fg);">
+          <div id="editMasivoAlbumChips" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;">${albumesHtml}</div>
+          <p style="font-size:12px;color:var(--fg-dim);margin-top:4px;">Toca un álbum existente o escribe uno nuevo.</p>
         </div>
         <div>
           <label style="display:block;font-size:12px;color:var(--fg-muted);margin-bottom:6px;">Artista</label>
@@ -2432,16 +2804,28 @@ let tipoSeleccion = null;        // 'song' | 'playlist' | null — solo un tipo 
 
     openSheet("Editar selección (" + cancionesSel.length + ")", html);
 
+    // Chips de álbum: al tocar uno, se escribe su nombre en el input (texto libre sigue funcionando)
+    const contenedorChips = $("editMasivoAlbumChips");
+    if (contenedorChips) {
+      contenedorChips.querySelectorAll('.album-chip').forEach(chip => {
+        chip.addEventListener("click", () => {
+          const inp = $("editMasivoAlbum");
+          if (inp) inp.value = chip.dataset.album;
+        });
+      });
+    }
+
     $("editMasivoGuardar").addEventListener("click", async () => {
       const album = $("editMasivoAlbum").value.trim();
       const artista = $("editMasivoArtista").value.trim();
       const tags = $("editMasivoTags").value.split(",").map(t => t.trim()).filter(Boolean);
+      mostrarCargando("Procesando canciones…");
       try {
         for (const id of ids) {
           const s = getSong(id);
           if (s) {
             await guardarCancion(id, {
-              album: album || s.album,
+              album: album === "" ? null : (album || s.album),
               artista: artista || s.artista,
               tags: tags,
             });
@@ -2451,7 +2835,9 @@ let tipoSeleccion = null;        // 'song' | 'playlist' | null — solo un tipo 
         render();
         actualizarBtnFavSeleccion();
         toast("Editadas " + cancionesSel.length + " canción(es)");
-      } catch { toast("Error al editar"); }
+      } catch { toast("Error al editar"); } finally {
+        ocultarCargando();
+      }
     }, { once: true });
     $("editMasivoCancelar").addEventListener("click", () => closeSheet(), { once: true });
   }
@@ -2460,33 +2846,37 @@ let tipoSeleccion = null;        // 'song' | 'playlist' | null — solo un tipo 
     const ids = [...seleccionados].filter(id => !isNaN(id));
     if (!ids.length) return;
     if (!confirm(`¿Eliminar ${ids.length} elemento(s)?`)) return;
+    mostrarCargando("Eliminando…");
+    try {
+      if (tipoSeleccion === 'playlist') {
+        for (const id of ids) {
+          await new Promise((resolve, reject) => {
+            const tx = db.transaction("canciones", "readwrite");
+            const req = tx.objectStore("canciones").delete(id);
+            req.onsuccess = resolve;
+            req.onerror = reject;
+          });
+        }
+        render();
+        actualizarBtnFavSeleccion();
+        toast("Playlist(es) eliminada(s)");
+        return;
+      }
 
-    if (tipoSeleccion === 'playlist') {
       for (const id of ids) {
-        await new Promise((resolve, reject) => {
-          const tx = db.transaction("canciones", "readwrite");
-          const req = tx.objectStore("canciones").delete(id);
-          req.onsuccess = resolve;
-          req.onerror = reject;
-        });
+        await eliminarCancionLocal(id);
       }
       render();
       actualizarBtnFavSeleccion();
-      toast("Playlist(es) eliminada(s)");
-      return;
+      toast("Canción(es) eliminada(s)");
+    } finally {
+      ocultarCargando();
     }
-
-    for (const id of ids) {
-      await eliminarCancionLocal(id);
-    }
-    render();
-    actualizarBtnFavSeleccion();
-    toast("Canción(es) eliminada(s)");
   }
 
   // pointerdown en screen para iniciar long press
   on(el.screen, 'pointerdown', e => {
-    if (!e.isPrimary || e.button !== 0 || editable(e.target) || e.target.closest('[data-more]')) return;
+    if (!e.isPrimary || e.button !== 0 || editable(e.target) || e.target.closest('[data-more]') || e.target.closest('[data-album-more]') || e.target.closest('[data-album]')) return;
     const t = menuTarget(e.target);
     if (!t) return;
     cancelPress();
@@ -2551,8 +2941,19 @@ let tipoSeleccion = null;        // 'song' | 'playlist' | null — solo un tipo 
     const available=canciones.filter(s=>!(p.canciones||[]).includes(s.id));
     openSheet('Agregar canciones', available.map(s=>sheetItem('add',s.nombre,`data-pick-target="${pid}" data-pick-song="${s.id}"`)).join('') || '<p class="empty">No hay canciones disponibles para agregar.</p>');
   }
+
+  function abrirSelectorPlaylistParaSeleccion() {
+    const ids = [...seleccionados].filter(id => !isNaN(id));
+    if (!ids.length) return;
+    const items = playlists.map(p => {
+      const ya = (p.canciones || []).some(id => ids.includes(id));
+      return sheetItem("addpl", p.nombre + (ya ? " (parcialmente agregada)" : ""), `data-pickpl-target="${p.id}"`);
+    }).join("");
+    openSheet("Agregar selección a playlist", items || '<p class="empty">No hay playlists. Crea una desde la biblioteca.</p>');
+  }
   function cambiarPortada(id) {
     const item=playlists.find(x=>x.id===id)||getSong(id); if(!item) return;
+    cancelarSeleccion();
     const input=document.createElement('input'); input.type='file'; input.accept='image/*'; input.style.display='none';
     document.body.appendChild(input);
     input.addEventListener('change',async()=>{
@@ -2564,6 +2965,38 @@ let tipoSeleccion = null;        // 'song' | 'playlist' | null — solo un tipo 
         if(currentTrack?.id===id) currentTrack = { ...currentTrack, portadaUrl: url };
         await render(); toast('Portada actualizada');
       } catch { toast('No se pudo cambiar la portada'); }
+    },{once:true}); input.click();
+  }
+
+  async function cambiarPortadaAlbum(nombreAlbum) {
+    cancelarSeleccion();
+    const albumSongs = canciones.filter(s => s.tipo !== "album" && s.album === nombreAlbum);
+    if (albumSongs.length === 0) {
+      toast("No se puede agregar portada a un album sin canciones dentro");
+      return;
+    }
+    const input=document.createElement('input'); input.type='file'; input.accept='image/*'; input.style.display='none';
+    document.body.appendChild(input);
+    input.addEventListener('change',async()=>{
+      document.body.removeChild(input);
+      const file=input.files?.[0]; if(!file) return;
+      try {
+        const url=await new Promise((resolve,reject)=>{const reader=new FileReader(); reader.onload=()=>resolve(reader.result); reader.onerror=reject; reader.readAsDataURL(file);});
+        mostrarCargando("Guardando portada…");
+        try {
+          await propagarPortadaAlbum(nombreAlbum, url);
+          if (currentTrack?.album === nombreAlbum) {
+            currentTrack = { ...currentTrack, portadaUrl: url };
+          }
+          const scroller = el.scroll;
+          const scrollY = scroller.scrollTop;
+          await render();
+          scroller.scrollTop = scrollY;
+          toast(`Portada del álbum actualizada`);
+        } finally {
+          ocultarCargando();
+        }
+      } catch { toast('No se pudo cambiar la portada del álbum'); }
     },{once:true}); input.click();
   }
   async function eliminarCancionLocal(id) {
@@ -2597,9 +3030,11 @@ let tipoSeleccion = null;        // 'song' | 'playlist' | null — solo un tipo 
 
   function cerrarModalEditar() {
     elModalEditar.classList.remove("open");
-    elModalEditarAlbum.innerHTML = "";
-    elModalEditarAlbumNuevo.value = "";
-    elModalEditarAlbumNuevo.style.display = "none";
+    elModalEditarAlbum.value = "";
+    const chips = $("modalEditarAlbumChips");
+    if (chips) chips.innerHTML = "";
+    elModalEditarAlbumNuevo && (elModalEditarAlbumNuevo.style.display = "none");
+    elModalEditarAlbumNuevo && (elModalEditarAlbumNuevo.value = "");
     modalEditarCancion = null;
     if (modalEditarResolve) { modalEditarResolve(null); modalEditarResolve = null; }
   }
@@ -2607,30 +3042,17 @@ let tipoSeleccion = null;        // 'song' | 'playlist' | null — solo un tipo 
   elModalEditarCancelar.addEventListener("click", cerrarModalEditar);
   elModalEditar.addEventListener("click", (e) => { if (e.target === elModalEditar) cerrarModalEditar(); });
 
-  // Cuando se selecciona "Nuevo álbum…" en el dropdown, mostrar el input para escribir uno
-  elModalEditarAlbum.addEventListener("change", () => {
-    if (elModalEditarAlbum.value === "__nuevo__") {
-      elModalEditarAlbumNuevo.style.display = "block";
-      elModalEditarAlbumNuevo.focus();
-    } else {
-      elModalEditarAlbumNuevo.style.display = "none";
-      elModalEditarAlbumNuevo.value = "";
-    }
-  });
-
   elModalEditarGuardar.addEventListener("click", () => {
     if (!modalEditarResolve || !modalEditarCancion) return;
     const nombre = elModalEditarNombre.value.trim();
     const artista = elModalEditarArtista.value.trim();
-    const albumSelect = elModalEditarAlbum.value.trim();
-    const albumNuevo = elModalEditarAlbumNuevo.value.trim();
-    const album = albumSelect === "__nuevo__" ? (albumNuevo || "Local") : (albumSelect || "Local");
+    const album = elModalEditarAlbum.value.trim() || null;
     const tagsRaw = elModalEditarTags.value.trim();
     const tags = tagsRaw ? tagsRaw.split(",").map(t => t.trim()).filter(Boolean) : [];
     const datos = {
       nombre: nombre || modalEditarCancion.nombre,
       artista: artista || "Desconocido",
-      album: album || "Local",
+      album: album,
       tags
     };
     elModalEditar.classList.remove("open");
@@ -2646,20 +3068,18 @@ let tipoSeleccion = null;        // 'song' | 'playlist' | null — solo un tipo 
     elModalEditarNombre.value = cancion.nombre || "";
     elModalEditarArtista.value = cancion.artista || "";
 
-    // Poblar dropdown de álbumes disponibles
-    const albumes = [...new Set(canciones.map(s => s.album || "Local"))].sort();
-    elModalEditarAlbum.innerHTML = `<option value="">Seleccionar álbum</option>` +
-      albumes.map(a => `<option value="${esc(a)}">${esc(a)}</option>`).join("") +
-      `<option value="__nuevo__">Nuevo álbum…</option>`;
-    elModalEditarAlbum.value = cancion.album || "";
-    if (!albumes.includes(cancion.album)) {
-      elModalEditarAlbum.value = "__nuevo__";
-      elModalEditarAlbumNuevo.value = cancion.album || "";
-      elModalEditarAlbumNuevo.style.display = "block";
-    } else {
-      elModalEditarAlbumNuevo.style.display = "none";
-      elModalEditarAlbumNuevo.value = "";
+    // Poblar chips de álbumes disponibles
+    const albumes = albumesExistentes();
+    const chipsContenedor = $("modalEditarAlbumChips");
+    if (chipsContenedor) {
+      chipsContenedor.innerHTML = albumes.map(a => `<span class="album-chip" data-album="${esc(a)}">${esc(a)}</span>`).join("");
+      chipsContenedor.querySelectorAll('.album-chip').forEach(chip => {
+        chip.addEventListener("click", () => {
+          elModalEditarAlbum.value = chip.dataset.album;
+        });
+      });
     }
+    elModalEditarAlbum.value = cancion.album || "";
 
     elModalEditarTags.value = (cancion.tags || []).join(", ");
     elModalEditar.classList.add("open");
@@ -2717,11 +3137,28 @@ let tipoSeleccion = null;        // 'song' | 'playlist' | null — solo un tipo 
     }
   }
 
-  function toast(msg) {
-    el.toast.textContent = msg;
+  function toast(msg, btnLabel, onBtnClick) {
+    el.toastMsg.textContent = msg;
+    el.toastBtn.hidden = !btnLabel;
+    if (btnLabel) {
+      el.toastBtn.textContent = btnLabel;
+      el.toastBtn.onclick = () => {
+        if (onBtnClick) onBtnClick();
+        el.toast.hidden = true;
+      };
+    }
     el.toast.hidden = false;
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { el.toast.hidden = true; }, 2500);
+    toastTimer = setTimeout(() => { el.toast.hidden = true; }, 4000);
+  }
+
+  // ---------- Overlay de carga bloqueante ----------
+  function mostrarCargando(msg = "Procesando…") {
+    if (el.overlayCargaMsg) el.overlayCargaMsg.textContent = msg;
+    el.overlayCarga.hidden = false;
+  }
+  function ocultarCargando() {
+    if (el.overlayCarga) el.overlayCarga.hidden = true;
   }
 
   // ---------- Eventos ----------
@@ -2837,8 +3274,7 @@ let tipoSeleccion = null;        // 'song' | 'playlist' | null — solo un tipo 
     e.stopPropagation();
     cerrarPlaylistDetalle();
     view = "buscar";
-    limpiarSeleccion();
-    terminoBusqueda = "";
+    terminoBusqueda = terminoBusqueda || "";
     render();
   });
 
@@ -2868,6 +3304,8 @@ let tipoSeleccion = null;        // 'song' | 'playlist' | null — solo un tipo 
     playlistAbierta = null;
     shuffle = false;
     sort = false;
+    sortKey = "nombre";
+    sortInverted = false;
   }
 
   // Tabs
@@ -2902,6 +3340,11 @@ let tipoSeleccion = null;        // 'song' | 'playlist' | null — solo un tipo 
     if (more) {
       const id = +more.dataset.playlistMore;
       if (!isNaN(id)) { return openPlaylistMenu(id); }
+    }
+    const albumMore = e.target.closest("[data-album-more]");
+    if (albumMore) {
+      closeSheet();
+      return abrirMenuAlbum();
     }
     const b = e.target.closest("button");
     if (!b || b.disabled) return;
@@ -3010,35 +3453,46 @@ let tipoSeleccion = null;        // 'song' | 'playlist' | null — solo un tipo 
       return;
     }
     if ("add" in d) return abrirSelectorCancionesParaPlaylist(playlistAbierta);
+    if ("editPlaylist" in d) {
+      if (tipoSeleccion !== 'song') return;
+      abrirSelectorPlaylistParaSeleccion();
+      return;
+    }
+    if (d.pickplTarget) {
+      const pid = +d.pickplTarget;
+      const ids = [...seleccionados].filter(id => !isNaN(id));
+      if (!ids.length) { closeSheet(); return; }
+      closeSheet();
+      mostrarCargando("Agregando a playlist…");
+      let agregadas = 0;
+      try {
+        for (const id of ids) { try { await agregarCancionPlaylist(pid, id); agregadas++; } catch {} }
+        await render();
+        toast(agregadas + " canción(es) agregada(s) a la playlist");
+      } finally {
+        ocultarCargando();
+      }
+      return;
+    }
     if (d.nowFav) { await toggleFavorito(+d.nowFav); updateNowControls(); return; }
     if ("nowShuffle" in d) return togglePlaybackShuffle();
     if ("nowRepeat" in d) { repeatMode=({off:'all',all:'one',one:'off'})[repeatMode]; precargarSiguiente(); updateNowControls(); return; }
     if ("nowQueue" in d) return openQueue();
     if (d.queueTrack) { const s=getSong(+d.queueTrack); closeSheet(); if (s) reproducirLocal(s); return; }
     if (d.songEdit) { const s=getSong(+d.songEdit); closeSheet(); if(s) await editarDetallesCancion(s); return; }
-    if (d.songCover) { closeSheet(); return cambiarPortada(+d.songCover); }
-    if (d.songDelete) { closeSheet(); return eliminarCancionLocal(+d.songDelete); }
+    if (d.songCover) { closeSheet(); cancelarSeleccion(); return cambiarPortada(+d.songCover); }
     if ("sort" in d) {
-      sort = !sort;
-      const si = $("searchInput");
-      filterList(playlistSongs(), si?.value || "");
-      toast(sort ? "Orden alfabético" : "Orden original");
+      abrirModalOrdenarPlaylist();
       return;
     }
-    if ("shuffle" in d) {
-      shuffle = !shuffle;
-      b.setAttribute("aria-pressed", String(shuffle));
-      b.classList.toggle("active-shuffle", shuffle);
-      return;
-    }
+    if (d.songDelete) { closeSheet(); return eliminarCancionLocal(+d.songDelete); }
     if ("playlistPlay" in d) {
       const ids = playlistSongs().map(s => s.id);
-      const first = shuffle ? ids[Math.floor(Math.random()*ids.length)] : ids[0];
-      if (ids.length) start(first, ids);
+      if (ids.length) start(ids[0], ids);
       return;
     }
     if ("albumPlay" in d) {
-      const ids = canciones.filter(s => (s.album || "Local") === albumAbierta).map(s => s.id);
+      const ids = canciones.filter(s => s.album === albumAbierta).map(s => s.id);
       const first = shuffle ? ids[Math.floor(Math.random()*ids.length)] : ids[0];
       if (ids.length) start(first, ids);
       return;
@@ -3164,10 +3618,43 @@ let tipoSeleccion = null;        // 'song' | 'playlist' | null — solo un tipo 
     if (e.target === el.modalDescargar) el.modalDescargar.classList.remove("open");
   });
 
-  // FAB
+  // FAB: crear playlist o álbum según el tab activo
   on(el.fabCrearPlaylist, "click", async () => {
-    const nombre = prompt("Nombre de la nueva playlist:");
-    if (nombre?.trim()) await crearPlaylist(nombre.trim());
+    const tipo = tab === "albums" ? "album" : "playlist";
+    const sel = $("crearTipo");
+    const nom = $("crearNombre");
+    const tags = $("crearTags");
+    if (!sel || !nom) return;
+    editandoAlbumId = null;
+    sel.disabled = false;
+    sel.value = tipo;
+    nom.value = "";
+    tags.value = "";
+    $("modalCrearEntidadTitulo").textContent = tipo === "album" ? "Crear álbum" : "Crear playlist";
+    nom.placeholder = tipo === "album" ? "Ej. Favoritos de los 90" : "Ej. Mis favoritos";
+    el.modalCrearEntidad.classList.add("open");
+    nom.focus();
+  });
+  on($("btnCrearEntidadCancelar"), "click", () => el.modalCrearEntidad.classList.remove("open"));
+  on(el.modalCrearEntidad, "click", (e) => { if (e.target === el.modalCrearEntidad) el.modalCrearEntidad.classList.remove("open"); });
+  on($("btnCrearEntidad"), "click", async () => {
+    const sel = $("crearTipo");
+    const nom = $("crearNombre");
+    const tags = $("crearTags");
+    const tipo = sel.value;
+    const nombre = nom.value.trim();
+    const tagsLista = tags.value.split(",").map(t => t.trim()).filter(Boolean);
+    if (!nombre) { toast("Escribe un nombre"); return; }
+    el.modalCrearEntidad.classList.remove("open");
+    if (editandoAlbumId && tipo === "album") {
+      await editarAlbum(editandoAlbumId, nombre, tagsLista);
+      editandoAlbumId = null;
+      const sel2 = $("crearTipo");
+      if (sel2) sel2.disabled = false;
+    } else if (tipo === "playlist") await crearPlaylistConTags(nombre, tagsLista);
+    else await crearAlbum(nombre, tagsLista);
+    nom.value = "";
+    tags.value = "";
   });
 
   // ---------- Configurar carpeta (File System Access API) ----------
@@ -3351,7 +3838,7 @@ let tipoSeleccion = null;        // 'song' | 'playlist' | null — solo un tipo 
                   const req = tx.objectStore("canciones").add({
                     nombre: name.replace(/\.[^/.]+$/, ""),
                     artista: "Desconocido",
-                    album: "Local",
+                    album: null,
                     duracion: dur,
                     archivo: file,
                     fechaAgregado: Date.now(),
@@ -3724,7 +4211,7 @@ let tipoSeleccion = null;        // 'song' | 'playlist' | null — solo un tipo 
             const req = tx.objectStore("canciones").add({
               nombre: file.name.replace(/\.[^/.]+$/, ""),
               artista: "Desconocido",
-              album: "Local",
+              album: null,
               duracion: dur,
               archivo: blob,
               fechaAgregado: Date.now(),
@@ -3795,7 +4282,7 @@ let tipoSeleccion = null;        // 'song' | 'playlist' | null — solo un tipo 
               const req = tx.objectStore("canciones").add({
                 nombre: file.name.replace(/\.[^/.]+$/, ""),
                 artista: "Desconocido",
-                album: "Local",
+                album: null,
                 duracion: dur,
                 archivo: file,
                 fechaAgregado: Date.now(),
@@ -3937,7 +4424,8 @@ let tipoSeleccion = null;        // 'song' | 'playlist' | null — solo un tipo 
     window.AuralisCacheCleared = false;
   }
 
-  // ---------- Iniciar ----------
-  initDB();
+// ---------- Iniciar ----------
+initDB();
+checkForUpdates();
 
 })();

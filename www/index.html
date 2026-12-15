@@ -465,9 +465,12 @@ body.drawer-open .scroll {
   object-fit: cover;
   display: block;
 }
+.playlist-hero .cover > img {
+  object-fit: contain;
+}
 .cover-gif {
   border-radius: 0;
-  overflow: visible;
+  overflow: hidden;
 }
 .cover-gif > img {
   object-fit: contain;
@@ -814,6 +817,7 @@ body.drawer-open .scroll {
   width: 48px; height: 48px;
   border-radius: 50%;
   background: rgba(0,0,0,.25);
+  overflow: hidden;
 }
 .actions .play-big {
   width: 54px; height: 54px;
@@ -823,10 +827,6 @@ body.drawer-open .scroll {
   box-shadow: 0 4px 12px rgba(225,40,159,.35);
 }
 .actions button:disabled { opacity: .4; cursor: default; }
-.active-shuffle { color: var(--accent); }
-.pd-shuffle-label { font-size: 12px; margin-top: 4px; }
-.pd-sort-label { font-size: 12px; margin-top: 4px; }
-
 /* ===================== ADD SONGS ROW ===================== */
 .add {
   display: flex;
@@ -1145,6 +1145,55 @@ body.drawer-open .scroll {
   box-shadow: 0 4px 12px #0008;
 }
 .toast[hidden] { display: none; }
+.toast-btn {
+  margin-top: 8px;
+  padding: 6px 12px;
+  font-size: 12px;
+  background: var(--accent);
+  color: #fff;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.toast-btn:hover { background: var(--accent-hover); }
+
+/* ===================== OVERLAY DE CARGA ===================== */
+.overlay-carga {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(0,0,0,0.7);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(4px);
+}
+.overlay-carga[hidden] { display: none !important; }
+.overlay-carga-contenido {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  background: #1a1a1a;
+  padding: 24px 32px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.6);
+}
+.overlay-carga-spinner {
+  width: 32px; height: 32px;
+  border: 3px solid rgba(255,255,255,0.2);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: girar 0.8s linear infinite;
+}
+.overlay-carga-msg {
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+}
+@keyframes girar {
+  to { transform: rotate(360deg); }
+}
 
 /* ===================== NOW PLAYING PANEL (sustituido por view "now") ===================== */
 /* Se mantiene por compatibilidad con MediaSession, pero ahora se muestra como vista "now" */
@@ -1317,7 +1366,7 @@ body.drawer-open .scroll {
   background: var(--surface);
 }
 
-/* ===================== FAB (crear playlist) ===================== */
+/* ===================== FAB (crear playlist / crear álbum) ===================== */
 .fab {
   position: absolute;
   right: var(--edge);
@@ -1596,6 +1645,22 @@ body.drawer-open .scroll {
 	  margin-top: 6px;
 	}
 
+.album-chip {
+	display: inline-block;
+	padding: 4px 10px;
+	font-size: 12px;
+	border-radius: 12px;
+	border: 1px solid var(--border);
+	background: #1a1a1a;
+	color: var(--fg);
+	cursor: pointer;
+	user-select: none;
+}
+.album-chip:hover {
+	border-color: var(--accent);
+	background: rgba(225, 40, 159, 0.15);
+}
+
 	#modalEditarCancion .actions {
 	  display: flex;
 	  gap: 0.75rem;
@@ -1669,6 +1734,10 @@ body.drawer-open .scroll {
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"/></svg>
         <span>Editar</span>
       </button>
+      <button class="nav-edit-item" id="btnEditPlaylist" data-edit-playlist aria-label="Agregar selección a una playlist" style="display:none;">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h7m7-2v8m-4-4h8" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"/></svg>
+        <span>Playlist</span>
+      </button>
       <button class="nav-edit-item" data-edit-eliminar aria-label="Eliminar canciones seleccionadas" style="color:#ef4444;">
         <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="3 6 5 6 21 6" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"/></svg>
         <span>Eliminar</span>
@@ -1694,9 +1763,20 @@ body.drawer-open .scroll {
   </div>
 
   <!-- TOAST -->
-  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden>
+    <span id="toastMsg"></span>
+    <button id="toastBtn" class="toast-btn">Descargar</button>
+  </div>
 
-  <!-- FAB -->
+  <!-- OVERLAY DE CARGA (bloqueante durante operaciones masivas) -->
+  <div id="overlayCarga" class="overlay-carga" hidden>
+    <div class="overlay-carga-contenido">
+      <div class="overlay-carga-spinner"></div>
+      <span id="overlayCargaMsg" class="overlay-carga-msg">Procesando…</span>
+    </div>
+  </div>
+
+  <!-- FAB: crear playlist o álbum según el tab activo -->
   <button class="fab" id="fabCrearPlaylist" aria-label="Crear playlist nueva" title="Crear playlist">+</button>
 
   <!-- MODALES (usuarios, crear, carpeta) -->
@@ -1721,6 +1801,32 @@ body.drawer-open .scroll {
       </div>
       <button class="btn" id="btnCrearPlaylist">Crear playlist</button>
       <button class="btn-outline" id="btnSubirCancionModal">Subir canción nueva</button>
+    </div>
+  </div>
+
+  <!-- Modal estándar: crear playlist o álbum -->
+  <div class="modal" id="modalCrearEntidad" role="dialog" aria-modal="true" aria-label="Crear playlist o álbum">
+    <div class="panel">
+      <h3 id="modalCrearEntidadTitulo">Crear playlist</h3>
+      <div class="form-group">
+        <label for="crearTipo">Tipo</label>
+        <select id="crearTipo">
+          <option value="playlist">Playlist</option>
+          <option value="album">Álbum</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="crearNombre">Nombre</label>
+        <input type="text" id="crearNombre" placeholder="Ej. Mis favoritos" maxlength="30">
+      </div>
+      <div class="form-group">
+        <label for="crearTags">Tags (opcional, separados por comas)</label>
+        <input type="text" id="crearTags" placeholder="Ej. rock, años 90" maxlength="60">
+      </div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px;">
+        <button class="btn-outline" id="btnCrearEntidadCancelar">Cancelar</button>
+        <button class="btn" id="btnCrearEntidad">Crear</button>
+      </div>
     </div>
   </div>
 
@@ -1769,8 +1875,9 @@ body.drawer-open .scroll {
       </div>
       <div class="form-group">
         <label for="modalEditarAlbum">Álbum</label>
-        <select id="modalEditarAlbum"></select>
-        <input type="text" id="modalEditarAlbumNuevo" placeholder="Nombre del nuevo álbum" maxlength="100">
+        <input type="text" id="modalEditarAlbum" value="" maxlength="100">
+        <div id="modalEditarAlbumChips" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;"></div>
+        <p style="font-size:12px;color:var(--fg-dim);margin-top:4px;">Escribe un álbum o toca uno existente.</p>
       </div>
       <div class="form-group">
         <label for="modalEditarTags">Tags (separados por comas)</label>
@@ -1861,6 +1968,10 @@ body.drawer-open .scroll {
         <button class="menu-item" data-drawer-action="recent">
           <span class="menu-icon"><svg viewBox="0 0 24 24"><path d="M12 7v6l4 2"/><circle cx="12" cy="12" r="9"/></svg></span>
           Recientes
+        </button>
+        <button class="menu-item" data-drawer-action="updates">
+          <span class="menu-icon"><svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><polyline points="7 7 7 12 12 12"/></svg></span>
+          Buscar updates
         </button>
       </div>
 
