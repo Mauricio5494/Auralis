@@ -5,35 +5,56 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
 <title>Auralis</title>
+<script>
+  // Pantalla completa: aplicar clase para activar el handler de márgenes del sistema
+  // leídos dinámicamente desde Android (evita espacio blanco con notificaciones o teclado).
+  document.documentElement.classList.add('fullscreen-device');
+</script>
 <script src="https://www.paypal.com/sdk/js?client-id=BAAxVbFIXVh-pAnOJjTq9H7xfjV7kgN1JUlSEaCdsB3gI-xwVxwR21ae4g6YoxNaDtkyAN7slPuE&components=hosted-buttons&disable-funding=venmo&currency=USD"></script>
 <style>
 :root {
   color-scheme: dark;
-  --bg: #000;
-  --surface: #141414;
-  --surface-lift: #1e1e1e;
-  --surface-lift2: #1e1e1e;
-  --fg: #fff;
+  /* Colores personalizables por el usuario */
+  --color-bg: #000;
+  --color-surface: #141414;
+  --color-surface-lift: #1e1e1e;
+  --color-accent: #E1289F;
+  --color-accent-secundario: #2a2a2a;
+  --color-fg-secundario: #fff;
+  --color-fg: #fff;
+
+  /* Colores usados por la app (derivan de los personalizables) */
+  --bg: var(--color-bg);
+  --surface: var(--color-surface);
+  --surface-lift: var(--color-surface-lift);
+  --surface-lift2: var(--color-surface-lift);
+  --fg: var(--color-fg);
+  --fg-secundario: var(--color-fg-secundario);
   --fg-muted: #a6a6a6;
   --fg-dim: #5a5a5a;
-  --accent: #E1289F;
+  --accent: var(--color-accent);
   --accent-hover: #E14AAD;
+  --accent-secundario: var(--color-accent-secundario);
   --border: #2a2a2a;
   --liked: #ef4444;
   --edge: 16px;
   --nav-h: 64px;
   --mini-h: 58px;
   --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-top: env(safe-area-inset-top, 0px);
+  --samsung-status-bar-height: 0px;
   --shadow: 0 8px 24px rgba(0,0,0,0.45);
   --transition: 0.15s ease;
   --transition-slow: 0.2s ease;
 }
 
 * { box-sizing: border-box; }
-html { height: 100%; }
+html { height: 100%; background: #171717; }
 body {
   margin: 0;
   min-height: 100%;
+  height: 100%;
+  padding-top: var(--safe-top);
   background: #171717;
   color: var(--fg);
   font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -315,7 +336,7 @@ body.drawer-open .scroll {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: calc(12px + env(safe-area-inset-top, 0px)) var(--edge) 14px;
+  padding: 12px var(--edge) 14px;
   position: sticky;
   top: 0;
   z-index: 5;
@@ -351,25 +372,99 @@ body.drawer-open .scroll {
 }
 .tabs::-webkit-scrollbar { display: none; }
 
-.tab {
-  border-radius: 999px;
-  background: #242424;
-  color: #eee;
-  font-size: 11px;
-  font-weight: 600;
-  white-space: nowrap;
-  padding: 0 11px;
+/* Gradiente deslizante entre pestañas (efecto compartido entre los 4 tabs principales) */
+.gradient-group {
+  --selected: 0;
+  --fill: 0;
+  --gap: 6px;
+  --duration: 550ms;
+  --ease: cubic-bezier(.25, .8, .25, 1);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--gap);
+}
+
+.gradient-button {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  appearance: none;
+  min-width: 0;
   min-height: 34px;
-  flex: none;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--fg-muted);
+  font: 650 11px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  white-space: nowrap;
 }
-.tab[aria-selected="true"] {
-  background: var(--accent);
+
+.gradient-button::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  width: 100%; height: 100%;
+  z-index: -1;
+  background: linear-gradient(90deg, var(--accent), #080008);
+  transform-origin: left center;
+  transform: translateX(calc((var(--selected) - var(--index)) * (100% + var(--gap)))) scaleX(var(--fill));
+  pointer-events: none;
+  border-radius: inherit;
+}
+
+.gradient-button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--border);
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.gradient-group.has-selection {
+  --fill: 1;
+}
+
+.gradient-group.has-selection .gradient-button::before {
+  transition: transform var(--duration) var(--ease);
+}
+
+.gradient-button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -4px;
+}
+
+.gradient-button[aria-selected="true"] {
+  color: #fff;
+}
+
+.gradient-button[aria-selected="true"]::before {
+  background: linear-gradient(90deg, var(--accent), #080008);
+}
+
+.gradient-button:active {
+  color: #fff;
+
   color: #080008;
 }
-.tab:active { opacity: .75; }
+
+/* btnBuscar se queda fuera del efecto de gradiente compartido */
+.tab#btnBuscar,
+.tab[data-action="buscar"] {
+  background: var(--surface);
+  border-radius: 999px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gradient-group { --duration: 0ms; }
+}
 
 /* ===================== TAGS (chips) ===================== */
 .tags-chips {
@@ -401,7 +496,7 @@ body.drawer-open .scroll {
 }
 
 /* ===================== SCREEN / CONTENT AREA ===================== */
-.screen { padding-top: 2px; transition: opacity var(--transition), transform var(--transition); }
+.screen { padding-top: 0; transition: opacity var(--transition), transform var(--transition); }
 .screen[hidden] { display: none !important; }
 .screen.view-exiting { opacity: 0; transform: translateY(6px); pointer-events: none; }
 
@@ -417,7 +512,7 @@ body.drawer-open .scroll {
   display: flex;
   align-items: center;
   gap: 9px;
-  background: #202020;
+  background: linear-gradient(90deg, var(--color-accent-secundario), #141414);
   border-radius: 5px;
   overflow: hidden;
   text-align: left;
@@ -440,8 +535,11 @@ body.drawer-open .scroll {
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   overflow-wrap: anywhere;
+  color: var(--fg-secundario);
 }
-.quick:active { opacity: .75; }
+.quick:active {
+  opacity: 0.85;
+}
 
 /* ===================== COVER (portada genérica) ===================== */
 .cover {
@@ -554,6 +652,8 @@ body.drawer-open .scroll {
   gap: 4px;
   min-width: 0;
   min-height: 64px;
+  content-visibility: auto;
+  contain-intrinsic-size: 100% 64px;
 }
 .song-main {
   display: flex;
@@ -604,6 +704,15 @@ body.drawer-open .scroll {
 }
 .song-menu svg { width: 20px; height: 20px; }
 .song-main:active { opacity: .75; }
+
+/* Canción de playlist que no coincide con la búsqueda: visible pero "disabled" */
+.song-row.no-coincide {
+  opacity: 0.45;
+  filter: grayscale(1);
+  pointer-events: none;
+  user-select: none;
+}
+.song-row.no-coincide .song-main:active { opacity: 0.45; }
 
 /* Selección múltiple */
 .song-select {
@@ -790,8 +899,8 @@ body.drawer-open .scroll {
 
 /* ===================== PLAYLIST HERO (detalle full-bleed) ===================== */
 .playlist-hero {
-  padding: calc(10px + env(safe-area-inset-top, 0px)) var(--edge) 16px;
-  background: linear-gradient(180deg, #39216b, #000);
+  padding: 10px var(--edge) 16px;
+  background: linear-gradient(180deg, var(--color-surface), var(--color-bg));
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -1486,6 +1595,139 @@ body.drawer-open .scroll {
 }
 .context-menu-icon img { width: 100%; height: 100%; object-fit: contain; }
 
+/* ===================== SELECTOR DE COLORES (personalización) ===================== */
+.color-picker-section {
+  padding: 12px var(--edge) 16px;
+  background: var(--surface-lift);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  margin: 0 var(--edge) 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.color-picker-section .color-label {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--fg-muted);
+}
+
+.color-controls {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.color-picker-section input[type="color"] {
+  width: 44px; height: 44px;
+  border: none;
+  border-radius: 8px;
+  background: none;
+  cursor: pointer;
+  appearance: none;
+  flex: none;
+}
+
+.color-picker-section input[type="color"]::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+.color-picker-section input[type="color"]::-webkit-color-swatch {
+  border: none;
+  border-radius: 8px;
+}
+
+.color-picker-section input[type="text"] {
+  flex: 1;
+  min-width: 110px;
+  background: #161616;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--fg);
+  padding: 8px 10px;
+  font-size: 13px;
+  font-family: monospace;
+  text-transform: uppercase;
+}
+
+.color-picker-section input[type="text"]::placeholder {
+  color: var(--fg-dim);
+}
+
+.color-picker-section .btn {
+  width: auto;
+  padding: 8px 14px;
+  font-size: 13px;
+}
+
+.color-preview {
+  width: 20px; height: 20px;
+  border-radius: 6px;
+  border: 1px solid rgba(255,255,255,0.2);
+  flex: none;
+}
+
+.color-preview.activa {
+  box-shadow: 0 0 0 3px var(--accent);
+  transform: scale(1.15);
+}
+
+/* ===================== TEMAS PREFABRICADOS ===================== */
+.tema-oscuro {
+  --color-bg: #000;
+  --color-surface: #141414;
+  --color-surface-lift: #1e1e1e;
+  --color-accent: #E1289F;
+  --color-accent-secundario: #E1289F;
+  --color-fg-secundario: #fff;
+  --color-fg: #fff;
+}
+
+.tema-zulu {
+  --color-bg: #0b120b;
+  --color-surface: #141b14;
+  --color-surface-lift: #1c261c;
+  --color-accent: #10b981;
+  --color-accent-secundario: #10b981;
+  --color-fg-secundario: #fff;
+  --color-fg: #dcfce7;
+}
+
+.tema-carmesí {
+  --color-bg: #120808;
+  --color-surface: #1b1212;
+  --color-surface-lift: #241818;
+  --color-accent: #ef4444;
+  --color-accent-secundario: #ef4444;
+  --color-fg-secundario: #fff;
+  --color-fg: #fecaca;
+}
+
+.tema-azul {
+  --color-bg: #080a12;
+  --color-surface: #12161b;
+  --color-surface-lift: #1a2028;
+  --color-accent: #0ea5e9;
+  --color-accent-secundario: #0ea5e9;
+  --color-fg-secundario: #fff;
+  --color-fg: #bfdbfe;
+}
+
+/* Indicador visual del tema activo en el drawer */
+.tema-check {
+  font-weight: 800;
+  margin-left: auto;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.tema-check[style*="opacity: 1"], .tema-check:not([hidden]) {
+  opacity: 1;
+}
+
 /* ===================== MEDIA QUERIES ===================== */
 @media (max-width: 350px) {
   :root { --edge: 12px; }
@@ -1506,7 +1748,7 @@ body.drawer-open .scroll {
 }
 
 /* Auralis: protección del menú contextual (PNG, SVG e iconos de respaldo). */
-.sheet { max-height: calc(100% - env(safe-area-inset-top, 0px)); min-height: 0;
+.sheet { max-height: calc(100% - var(--safe-top)); min-height: 0;
   min-width: 0; display: flex; flex-direction: column; overflow: hidden; }
 .sheet-head { flex: 0 0 auto; }
 .sheet-head h2 { min-width: 0; overflow-wrap: anywhere; display: -webkit-box;
@@ -1528,7 +1770,7 @@ body.drawer-open .scroll {
 .app.is-now .screen { padding-top: 0; min-height: 100%; }
 .app.is-now .toast { bottom: calc(20px + var(--safe-bottom)); }
 .now-player { --now-tint: #50214f; min-height: 100%; display: flex; flex-direction: column;
-  gap: 18px; padding: calc(12px + env(safe-area-inset-top, 0px)) 24px calc(20px + var(--safe-bottom));
+  gap: 18px; padding: max(var(--safe-top), var(--samsung-status-bar-height, 0px)) 24px calc(20px + var(--safe-bottom));
   background: linear-gradient(180deg, var(--now-tint) 0%, #171217 65%, #101010 100%); }
 .now-player .now-top { display: grid; grid-template-columns: 44px minmax(0,1fr) 44px;
   gap: 8px; align-items: center; text-align: center; }
@@ -1678,10 +1920,12 @@ body.drawer-open .scroll {
     <header class="home-header" id="homeHeader">
       <button class="avatar" id="profile" aria-label="Menú y perfil de usuario"></button>
       <div class="tabs" role="tablist" aria-label="Vistas de Inicio">
-        <button class="tab" role="tab" data-tab="all" aria-selected="true" id="tabTodos">Todos</button>
-        <button class="tab" role="tab" data-tab="music" aria-selected="false" id="tabMusica">Música</button>
-        <button class="tab" role="tab" data-tab="playlists" aria-selected="false" id="tabPlaylists">Playlists</button>
-        <button class="tab" role="tab" data-tab="albums" aria-selected="false" id="tabAlbums">Albums</button>
+        <div class="gradient-group">
+          <button class="tab gradient-button" role="tab" data-tab="all" aria-selected="true" id="tabTodos" style="--index: 0">Todos</button>
+          <button class="tab gradient-button" role="tab" data-tab="music" aria-selected="false" id="tabMusica" style="--index: 1">Música</button>
+          <button class="tab gradient-button" role="tab" data-tab="playlists" aria-selected="false" id="tabPlaylists" style="--index: 2">Playlists</button>
+          <button class="tab gradient-button" role="tab" data-tab="albums" aria-selected="false" id="tabAlbums" style="--index: 3">Albums</button>
+        </div>
         <button class="tab" role="tab" data-action="buscar" id="btnBuscar" aria-label="Buscar"><img src="lupa.svg" alt="Buscar" style="width:24px;height:24px;display:block;"></button>
       </div>
     </header>
@@ -1890,6 +2134,87 @@ body.drawer-open .scroll {
     </div>
   </div>
 
+  <!-- MODAL: renombrar playlist -->
+  <div class="modal" id="modalRenombrarPlaylist" role="dialog" aria-modal="true" aria-label="Renombrar playlist">
+    <div class="panel">
+      <h3 id="modalRenombrarTitulo">Renombrar playlist</h3>
+      <div class="form-group">
+        <label for="modalRenombrarNombre">Nuevo nombre</label>
+        <input type="text" id="modalRenombrarNombre" maxlength="30" placeholder="Ej. Mis favoritos">
+      </div>
+      <div class="actions">
+        <button class="btn-outline" id="modalRenombrarCancelar">Cancelar</button>
+        <button class="btn" id="modalRenombrarGuardar">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: editar tags de playlist -->
+  <div class="modal" id="modalEditarTagsPlaylist" role="dialog" aria-modal="true" aria-label="Editar tags de playlist">
+    <div class="panel">
+      <h3 id="modalEditarTagsTitulo">Editar tags</h3>
+      <p style="font-size:0.9rem;color:var(--fg-muted);margin-bottom:1rem;">Separa los tags con comas.</p>
+      <div class="form-group">
+        <label for="modalEditarTagsInput">Tags</label>
+        <input type="text" id="modalEditarTagsInput" maxlength="200" placeholder="Ej. rock, años 90, favoritos">
+      </div>
+      <div class="actions">
+        <button class="btn-outline" id="modalEditarTagsCancelar">Cancelar</button>
+        <button class="btn" id="modalEditarTagsGuardar">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: tags al crear playlist -->
+  <div class="modal" id="modalTagsCrearPlaylist" role="dialog" aria-modal="true" aria-label="Tags de la nueva playlist">
+    <div class="panel">
+      <h3 id="modalTagsTitulo">Tags de la playlist</h3>
+      <p style="font-size:0.9rem;color:var(--fg-muted);margin-bottom:1rem;">Separa los tags con comas (opcional).</p>
+      <div class="form-group">
+        <label for="modalTagsInput">Tags</label>
+        <input type="text" id="modalTagsInput" maxlength="200" placeholder="Ej. rock, años 90">
+      </div>
+      <div class="actions">
+        <button class="btn-outline" id="modalTagsCancelar">Cancelar</button>
+        <button class="btn" id="modalTagsGuardar">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: eliminar canción -->
+  <div class="modal" id="modalEliminarCancion" role="dialog" aria-modal="true" aria-label="Eliminar canción">
+    <div class="panel">
+      <h3 id="modalEliminarTitulo">Eliminar canción</h3>
+      <p id="modalEliminarMensaje" style="font-size:0.95rem;color:var(--fg-muted);margin-bottom:1.5rem;line-height:1.5;"></p>
+      <div class="actions">
+        <button class="btn-outline" id="modalEliminarCancelar">Cancelar</button>
+        <button class="btn" id="modalEliminarAceptar">Eliminar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: tutorial batería Android 9+ -->
+  <div class="modal" id="modalTutorialBateria" role="dialog" aria-modal="true" aria-label="Optimización de batería">
+    <div class="panel">
+      <h3 id="modalTutorialBateriaTitulo">Evitar que Auralis se cierre inesperadamente</h3>
+      <p style="font-size:0.95rem;color:var(--fg-muted);margin-bottom:1.5rem;line-height:1.5;">
+        Para evitar que el sistema cierre Auralis de repente para ahorrar batería, configúralo sin restricciones:
+      </p>
+      <ol style="font-size:0.9rem;color:var(--fg-muted);line-height:1.7;margin-bottom:1.5rem;padding-left:1.2rem;">
+        <li>Ve a <strong>Configuración</strong> > <strong>Aplicaciones</strong></li>
+        <li>Busca y toca <strong>Auralis</strong></li>
+        <li>Toca el apartado <strong>Batería</strong></li>
+        <li>Selecciona <strong>Sin restricciones</strong></li>
+      </ol>
+      <p style="font-size:0.85rem;color:var(--fg-muted);line-height:1.5;margin-top:0.5rem;margin-bottom:1.5rem;">
+        Al tocar <strong>Entendido</strong> se abrirá la pantalla de batería del sistema para aplicar el ajuste.
+      </p>
+      <div class="actions">
+        <button class="btn-outline" id="btnTutorialBateriaCerrar">Entendido</button>
+      </div>
+    </div>
+  </div>
+
   <!-- CONTEXT MENU (long press) -->
   <div class="context-menu" id="contextMenu" role="menu" aria-label="Opciones"></div>
 
@@ -1975,6 +2300,29 @@ body.drawer-open .scroll {
         </button>
       </div>
 
+      <!-- Sección de temas -->
+      <section class="profile-card" id="temasSection">
+        <div class="group-title">Temas de la app</div>
+        <div class="menu-list">
+          <button class="menu-item" data-tema="oscuro">
+            Oscuro (predeterminado)
+            <span class="tema-check" id="checkTemaOscuro" style="color:var(--accent);">✓</span>
+          </button>
+          <button class="menu-item" data-tema="zulu">
+            Zulú (verde)
+            <span class="tema-check" id="checkTemaZulu" hidden>✓</span>
+          </button>
+          <button class="menu-item" data-tema="carmesí">
+            Carmesí (rojo)
+            <span class="tema-check" id="checkTemaCarmesí" hidden>✓</span>
+          </button>
+          <button class="menu-item" data-tema="azul">
+            Azul eléctrico
+            <span class="tema-check" id="checkTemaAzul" hidden>✓</span>
+          </button>
+        </div>
+      </section>
+
       <div class="menu-divider"></div>
       <div class="group-title">Portafolio y redes</div>
       <div class="menu-list">
@@ -2000,6 +2348,7 @@ body.drawer-open .scroll {
           Donar con PayPal
         </button>
       </div>
+
 
       <!-- Información de build (oculta en web, visible en Android) -->
       <div class="build-info" id="buildInfo" style="display:none;">

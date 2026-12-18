@@ -3,10 +3,12 @@ package com.sparky.auralis.saffs;
 import android.content.ContentResolver;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.ResolveInfo;
 import android.database.Cursor;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Environment;
+import android.os.PowerManager;
 import android.provider.DocumentsContract;
 import android.provider.OpenableColumns;
 import android.util.Log;
@@ -31,6 +33,7 @@ import java.util.List;
 import java.util.UUID;
 
 import android.content.UriPermission;
+import android.provider.Settings;
 
 @CapacitorPlugin(name = "SafFs")
 public class SafFsPlugin extends Plugin {
@@ -381,5 +384,82 @@ public class SafFsPlugin extends Plugin {
             Log.w(TAG, "No se pudo obtener nombre de archivo", e);
         }
         return fileName;
+    }
+
+    @PluginMethod
+    public void abrirConfiguracionBateria(PluginCall call) {
+        Log.d("AuralisBateria", "SafFsPlugin.abrirConfiguracionBateria() llamado desde JS");
+        try {
+            Intent[] intentos = new Intent[3];
+
+            // 1. Pantalla de optimizaciones de batería del sistema (API 23+) - PRIMERO
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                Intent i1 = new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS);
+                i1.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                intentos[0] = i1;
+            }
+
+            // 2. Pedir permiso específico para ignorar optimizaciones de batería para esta app (API 23+)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                Intent i2 = new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS);
+                i2.setData(Uri.fromParts("package", getContext().getPackageName(), null));
+                i2.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                intentos[1] = i2;
+            }
+
+            // 3. Fallback: detalles de la app en Configuración
+            Intent i3 = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+            i3.setData(Uri.fromParts("package", getContext().getPackageName(), null));
+            i3.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            intentos[2] = i3;
+
+            boolean lanzado = false;
+            for (int idx = 0; idx < intentos.length; idx++) {
+                Intent intent = intentos[idx];
+                if (intent == null) continue;
+                if (getContext().getPackageManager().resolveActivity(intent, 0) != null) {
+                    getContext().startActivity(intent);
+                    lanzado = true;
+                    break;
+                }
+            }
+
+            if (!lanzado) {
+                Log.e("AuralisBateria", "Ningún intent de configuración de batería tiene actividad disponible");
+                call.reject("No se pudo abrir la configuración de batería");
+            } else {
+                call.resolve();
+            }
+        } catch (Exception e) {
+            Log.e("AuralisBateria", "Error abriendo configuración de batería", e);
+            call.reject("Error abriendo configuración de batería: " + e.getMessage());
+        }
+    }
+
+    @PluginMethod
+    public void verificarBateriaSinRestricciones(PluginCall call) {
+        Log.d("AuralisBateria", "SafFsPlugin.verificarBateriaSinRestricciones() llamado desde JS");
+        try {
+            boolean esAndroid9Plus = Build.VERSION.SDK_INT >= Build.VERSION_CODES.P;
+
+            if (!esAndroid9Plus) {
+                JSObject result = new JSObject();
+                result.put("sinRestricciones", true);
+                result.put("esAndroid9Plus", false);
+                call.resolve(result);
+                return;
+            }
+
+            PowerManager pm = (PowerManager) getContext().getSystemService(Context.POWER_SERVICE);
+            boolean ignorando = pm.isIgnoringBatteryOptimizations(getContext().getPackageName());
+
+            JSObject result = new JSObject();
+            result.put("sinRestricciones", ignorando);
+            result.put("esAndroid9Plus", true);
+            call.resolve(result);
+        } catch (Exception e) {
+            Log.e("AuralisBateria", "Error verificando configuración de batería", e);
+            call.reject("Error verificando configuración de batería: " + e.getMessage());
+        }
     }
 }

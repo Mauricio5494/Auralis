@@ -19,6 +19,8 @@ buildscript {
 
 apply from: "variables.gradle"
 
+ext.cdvPluginPostBuildExtras = []
+
 allprojects {
     repositories {
         google()

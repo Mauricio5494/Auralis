@@ -1,0 +1,24 @@
+{
+  "permissions": {
+    "allow": [
+      "WebSearch",
+      "Bash(rtk grep *)",
+      "Bash(rtk ls *)",
+      "Bash(java -version)",
+      "Bash(rtk git *)",
+      "Bash(./gradlew assembleDebug --offline)",
+      "Bash(adb devices *)",
+      "Bash(adb install *)",
+      "Bash(adb logcat *)",
+      "Bash(adb shell *)",
+      "Bash(npx cap *)",
+      "Bash(adb uninstall *)",
+      "Bash(adb -s R5GL70AYQ3M shell getprop ro.build.version.release)",
+      "Bash(adb -s R5GL70AYQ3M shell getprop ro.build.version.sdk)",
+      "Bash(adb *)",
+      "Bash(node --check www/app-v2.js)",
+      "Bash(rtk read *)",
+      "Bash(python3 *)"
+    ]
+  }
+}
