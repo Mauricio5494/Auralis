@@ -3,8 +3,8 @@
 Reproductor de música para tu móvil. Escucha tus canciones, arma playlists, guarda tus favoritos y lleva el historial de lo que suena, todo guardado en el teléfono sin depender de internet.
 
 [![Android SDK](https://img.shields.io/badge/Android%20SDK-36-blue?logo=android)](https://developer.android.com)
-[![Versión](https://img.shields.io/badge/versión-v0.4b-E1289F)](https://github.com/Mauricio5494/Auralis)
-[![Build](https://img.shields.io/badge/build-40-black)](https://github.com/Mauricio5494/Auralis)
+[![Versión](https://img.shields.io/badge/versión-v0.4b_1-E1289F)](https://github.com/Mauricio5494/Auralis)
+[![Build](https://img.shields.io/badge/build-41-black)](https://github.com/Mauricio5494/Auralis)
 [![Ads = No](https://img.shields.io/badge/Ads-No-E1289F)](https://github.com/Mauricio5494/Auralis)
 
 ## Qué puedes hacer
