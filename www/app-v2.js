@@ -35,7 +35,8 @@
     iconOperaciones: $("iconOperaciones"),
     iconBiblioteca: $("iconBiblioteca"),
     iconCrear: $("iconCrear"),
-    dropdownOperaciones: $("dropdownOperaciones"),
+    modalOperaciones: $("modalOperaciones"),
+    modalCrearNav: $("modalCrearNav"),
     dialog: $("dialog"),
     sheetTitle: $("sheetTitle"),
     sheetContent: $("sheetContent"),
@@ -93,6 +94,8 @@
     // Modal tutorial batería Android 9+
     modalTutorialBateria: $("modalTutorialBateria"),
     btnTutorialBateriaCerrar: $("btnTutorialBateriaCerrar"),
+    modalPermisosAlmacenamiento: $("modalPermisosAlmacenamiento"),
+    btnPermisosAlmacenamientoCerrar: $("btnPermisosAlmacenamientoCerrar"),
     // Profile Drawer
     drawerScrim: $("drawerScrim"),
     profileDrawer: $("profileDrawer"),
@@ -461,6 +464,20 @@ function aplicarSafeTopDesdeAndroid(insetTopForzado) {
     switch (action) {
       case "carpeta":
         configurarCarpeta();
+        break;
+      case "escanearTelefono":
+        if (escaneoEnProgreso) {
+          toast("Ya hay un escaneo en curso");
+          break;
+        }
+        escanearAudiosTelefono();
+        break;
+      case "eliminarAutomatico":
+        if (escaneoEnProgreso) {
+          toast("Ya hay un escaneo en curso");
+          break;
+        }
+        eliminarEscaneoAutomatico();
         break;
       case "reescanear":
         if (directorioConfigurado) {
@@ -1084,20 +1101,29 @@ function aplicarSafeTopDesdeAndroid(insetTopForzado) {
     const p = playlists.find(x => x.id === playlistAbierta);
     if (!p) return [];
     let arr = (p.canciones || []).map(getSong).filter(Boolean);
-    if (sort) {
+
+    // Orden persistente por playlist: usa ordenConfig de la playlist específica,
+    // con fallback a variables globales para playlists creadas antes de esta feature.
+    const cfg = p.ordenConfig || { sortKey: null, sortInverted: false, shuffle: false };
+    const effectiveSort = cfg.sortKey !== null || cfg.shuffle;
+    const effectiveSortKey = cfg.sortKey ?? sortKey;
+    const effectiveSortInverted = cfg.sortInverted ?? sortInverted;
+    const effectiveShuffle = cfg.shuffle ?? shuffle;
+
+    if (effectiveSort) {
       arr = [...arr].sort((a, b) => {
         let cmp = 0;
-        if (sortKey === "nombre") cmp = (a.nombre || "").localeCompare(b.nombre || "", "es");
-        else if (sortKey === "added") cmp = (a.fechaAgregado || 0) - (b.fechaAgregado || 0);
-        else if (sortKey === "popular") cmp = (b.reproducciones || 0) - (a.reproducciones || 0);
-        else if (sortKey === "favoritos") {
+        if (effectiveSortKey === "nombre") cmp = (a.nombre || "").localeCompare(b.nombre || "", "es");
+        else if (effectiveSortKey === "added") cmp = (a.fechaAgregado || 0) - (b.fechaAgregado || 0);
+        else if (effectiveSortKey === "popular") cmp = (b.reproducciones || 0) - (a.reproducciones || 0);
+        else if (effectiveSortKey === "favoritos") {
           const fa = favoritosUsuario.some(f => f.usuarioId === currentUser?.id && f.cancionId === a.id) ? 1 : 0;
           const fb = favoritosUsuario.some(f => f.usuarioId === currentUser?.id && f.cancionId === b.id) ? 1 : 0;
           cmp = fb - fa;
         }
-        return sortInverted ? -cmp : cmp;
+        return effectiveSortInverted ? -cmp : cmp;
       });
-    } else if (shuffle) {
+    } else if (effectiveShuffle) {
       arr = shuffledIds(arr);
     }
     return arr;
@@ -1206,9 +1232,10 @@ function aplicarSafeTopDesdeAndroid(insetTopForzado) {
   const SORT_LABELS = { nombre: "Nombre", added: "Fecha de adición", popular: "Más escuchadas", favoritos: "Favoritos" };
 
   function abrirModalOrdenarPlaylist() {
-    const playMode = shuffle ? "aleatorio" : "secuencial";
-    const checked = k => sortKey === k ? "checked" : "";
-    const inv = sortInverted ? "checked" : "";
+    const p = playlists.find(x => x.id === playlistAbierta);
+    const cfg = p?.ordenConfig || { sortKey: null, sortInverted: false, shuffle: false };
+    const checked = k => cfg.sortKey === k ? "checked" : "";
+    const inv = cfg.sortInverted ? "checked" : "";
     const html = `
       <div style="display:flex;flex-direction:column;gap:14px;">
         <div style="font-weight:600;">Ordenar canciones por</div>
@@ -1225,14 +1252,8 @@ function aplicarSafeTopDesdeAndroid(insetTopForzado) {
           <label style="display:flex;align-items:center;gap:10px;cursor:pointer;">
             <input type="radio" name="sortKey" value="favoritos" ${checked("favoritos")}> Favoritos
           </label>
-        </div>
-        <div style="font-weight:600;margin-top:14px;">Modo de reproducción</div>
-        <div style="display:flex;flex-direction:column;gap:8px;">
           <label style="display:flex;align-items:center;gap:10px;cursor:pointer;">
-            <input type="radio" name="playMode" value="secuencial" ${playMode === "secuencial" ? "checked" : ""}> Secuencial
-          </label>
-          <label style="display:flex;align-items:center;gap:10px;cursor:pointer;">
-            <input type="radio" name="playMode" value="aleatorio" ${playMode === "aleatorio" ? "checked" : ""}> Aleatorio
+            <input type="radio" name="sortKey" value="secuencial" ${cfg.sortKey === null ? "checked" : ""}> Secuencial (orden de la lista)
           </label>
         </div>
         <div style="display:flex;align-items:center;gap:10px;">
@@ -1247,25 +1268,32 @@ function aplicarSafeTopDesdeAndroid(insetTopForzado) {
     `;
     openSheet("Ordenar canciones", html);
     el.sheetContent.querySelectorAll('input[name="sortKey"]').forEach(r => {
-      r.addEventListener("change", () => { sortKey = r.value; sort = true; shuffle = false; });
+      r.addEventListener("change", () => {
+        cfg.sortKey = r.value === "secuencial" ? null : r.value;
+      });
     });
     const chk = el.sheetContent.querySelector("#sortInverted");
-    chk.addEventListener("change", () => { sortInverted = chk.checked; sort = true; shuffle = false; });
-    el.sheetContent.querySelectorAll('input[name="playMode"]').forEach(r => {
-      r.addEventListener("change", () => { shuffle = r.value === "aleatorio"; sort = false; });
-    });
-    el.sheetContent.querySelector("#ordAplicar").addEventListener("click", () => {
+    chk.addEventListener("change", () => { cfg.sortInverted = chk.checked; });
+    el.sheetContent.querySelector("#ordAplicar").addEventListener("click", async () => {
       try {
+        // Persistir la configuración de orden para esta playlist específica
+        if (p) {
+          await guardarOrdenConfig(p.id, { sortKey: cfg.sortKey, sortInverted: cfg.sortInverted, shuffle: cfg.shuffle });
+        }
+        // También actualizar variables globales para consistencia inmediata del render
+        sortKey = cfg.sortKey ?? sortKey;
+        sortInverted = cfg.sortInverted ?? sortInverted;
+        shuffle = cfg.shuffle ?? shuffle;
+        sort = cfg.sortKey !== null || cfg.shuffle;
         const si = $("searchInput");
         reordenarPlaylistBusqueda(si?.value || "");
       } catch (e) {
-        console.error("Error aplicando orden de playlist:", e);
-        toast("Error al aplicar el orden");
+        console.error("Error guardando orden de playlist:", e);
+        toast("Error al guardar el orden");
       }
       closeSheet();
-      if (shuffle) toast("Modo: Aleatorio (A)");
-      else if (sort) toast("Orden aplicado: " + SORT_LABELS[sortKey] + (sortInverted ? " (invertido)" : ""));
-      else toast("Modo: Secuencial (S)");
+      if (cfg.sortKey) toast("Orden aplicado: " + SORT_LABELS[cfg.sortKey] + (cfg.sortInverted ? " (invertido)" : ""));
+      else toast("Orden aplicado: Secuencial");
     });
     el.sheetContent.querySelector("#ordCancelar").addEventListener("click", closeSheet);
   }
@@ -1299,6 +1327,18 @@ function aplicarSafeTopDesdeAndroid(insetTopForzado) {
       const currentUserId = currentUser?.id;
       playlists = todo.filter(i => i.tipo === "playlist" && i.usuarioId === currentUserId);
       albumes = todo.filter(i => i.tipo === "album");
+
+      // Migración no destructiva: asegurar que toda playlist tenga ordenConfig (orden persistente por playlist)
+      const playlistsSinOrden = playlists.filter(p => !p.ordenConfig);
+      if (playlistsSinOrden.length && currentUserId) {
+        const txMig = db.transaction("canciones", "readwrite");
+        const storeMig = txMig.objectStore("canciones");
+        for (const p of playlistsSinOrden) {
+          p.ordenConfig = { sortKey: null, sortInverted: false, shuffle: false };
+          const req = storeMig.put(p);
+          await new Promise((resolve) => { req.onsuccess = resolve; req.onerror = () => resolve(); });
+        }
+      }
       let listaCanciones = todo.filter(i => i.tipo !== "playlist" && i.tipo !== "album");
       bibliotecaCompleta = new Map(listaCanciones.map(({ archivo, ...cancionSinArchivo }) => [cancionSinArchivo.id, cancionSinArchivo]));
 
@@ -2095,6 +2135,7 @@ function aplicarSafeTopDesdeAndroid(insetTopForzado) {
     queueOriginal = [...playlistActiva];
     playbackOrigin = view === 'playlist' && p ? {type:'Playlist',name:p.nombre}
       : view === 'collection' ? {type:'Colección',name:collectionNames[lastCollection] || 'Todas las canciones'}
+      : view === 'album' ? {type:'Álbum',name:albumAbierta}
       : {type:'Biblioteca',name:view==='home' && tab==='all' ? 'Todos' : 'Todas las canciones'};
     reproducirLocal(s);
     recientesIds = recientesIds.filter(x => x !== id);
@@ -2520,6 +2561,7 @@ function aplicarSafeTopDesdeAndroid(insetTopForzado) {
             fechaAgregado: Date.now(),
             tags: [],
             ...(datos.portadaUrl ? { portadaUrl: datos.portadaUrl } : {}),
+            _origen: "manual"
           });
           req.onsuccess = resolve;
           req.onerror = reject;
@@ -2557,6 +2599,7 @@ function aplicarSafeTopDesdeAndroid(insetTopForzado) {
             fechaAgregado: Date.now(),
             tags: [],
             ...(datos.portadaUrl ? { portadaUrl: datos.portadaUrl } : {}),
+            _origen: "manual"
           });
           req.onsuccess = resolve;
           req.onerror = reject;
@@ -2650,7 +2693,7 @@ function aplicarSafeTopDesdeAndroid(insetTopForzado) {
     const txw = db.transaction("canciones", "readwrite");
     const storew = txw.objectStore("canciones");
     await new Promise((resolve) => {
-      const req = storew.add({ nombre: "Favoritos", tipo: "playlist", canciones: [], fechaCreacion: Date.now(), usuarioId: currentUser.id, favoritos: true });
+      const req = storew.add({ nombre: "Favoritos", tipo: "playlist", canciones: [], fechaCreacion: Date.now(), usuarioId: currentUser.id, favoritos: true, ordenConfig: { sortKey: null, sortInverted: false, shuffle: false } });
       req.onsuccess = resolve;
     });
   }
@@ -2682,7 +2725,7 @@ function aplicarSafeTopDesdeAndroid(insetTopForzado) {
     const tx = db.transaction("canciones", "readwrite");
     const store = tx.objectStore("canciones");
     await new Promise((resolve) => {
-      const req = store.add({ nombre: nombre.trim(), tipo: "playlist", canciones: [], fechaCreacion: Date.now(), usuarioId: currentUser.id, tags: [] });
+      const req = store.add({ nombre: nombre.trim(), tipo: "playlist", canciones: [], fechaCreacion: Date.now(), usuarioId: currentUser.id, tags: [], ordenConfig: { sortKey: null, sortInverted: false, shuffle: false } });
       req.onsuccess = resolve;
     });
     await render();
@@ -2700,11 +2743,30 @@ function aplicarSafeTopDesdeAndroid(insetTopForzado) {
     const tx = db.transaction("canciones", "readwrite");
     const store = tx.objectStore("canciones");
     await new Promise((resolve) => {
-      const req = store.add({ nombre: nombre.trim(), tipo: "playlist", canciones: [], fechaCreacion: Date.now(), usuarioId: currentUser.id, tags });
+      const req = store.add({ nombre: nombre.trim(), tipo: "playlist", canciones: [], fechaCreacion: Date.now(), usuarioId: currentUser.id, tags, ordenConfig: { sortKey: null, sortInverted: false, shuffle: false } });
       req.onsuccess = resolve;
     });
     await render();
     toast(`Playlist "${nombre.trim()}" creada`);
+  }
+
+  /** Guarda la configuración de orden de una playlist específica en IndexedDB (persistente por playlist). */
+  async function guardarOrdenConfig(playlistId, config) {
+    if (!dbLista || !playlistId) return;
+    const tx = db.transaction("canciones", "readwrite");
+    const store = tx.objectStore("canciones");
+    const registro = await new Promise((resolve, reject) => {
+      const req = store.get(playlistId);
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+    if (!registro || registro.tipo !== "playlist") return;
+    registro.ordenConfig = config;
+    await new Promise((resolve, reject) => {
+      const req = store.put(registro);
+      req.onsuccess = resolve;
+      req.onerror = () => reject(req.error);
+    });
   }
 
   async function albumNombreExistente(nombre) {
@@ -3731,6 +3793,32 @@ function aplicarSafeTopDesdeAndroid(insetTopForzado) {
     handleDrawerAction(action);
   });
 
+  // Drawer: dropdown "Escanear en teléfono"
+  const btnDropdown = document.getElementById("btnDropdownEscaneo");
+  const submenuEscaneo = document.getElementById("submenuEscaneoTelefono");
+  if (btnDropdown && submenuEscaneo) {
+    let dropdownAbierto = false;
+    btnDropdown.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      dropdownAbierto = !dropdownAbierto;
+      submenuEscaneo.classList.toggle("open", dropdownAbierto);
+      const arrow = btnDropdown.querySelector(".dropdown-arrow");
+      if (arrow) arrow.classList.toggle("open", dropdownAbierto);
+    });
+    // Cerrar dropdown al hacer clic en cualquier otra parte del drawer
+    el.profileDrawer.addEventListener("click", (e) => {
+      if (!dropdownAbierto) return;
+      const dentroDelDropdown = btnDropdown.contains(e.target) || submenuEscaneo.contains(e.target);
+      if (!dentroDelDropdown) {
+        dropdownAbierto = false;
+        submenuEscaneo.classList.remove("open");
+        const arrow = btnDropdown.querySelector(".dropdown-arrow");
+        if (arrow) arrow.classList.remove("open");
+      }
+    });
+  }
+
   // Drawer: seleccionar tema de la app
   el.profileDrawer.addEventListener("click", (e) => {
     const btn = e.target.closest('[data-tema]');
@@ -3792,12 +3880,11 @@ function aplicarSafeTopDesdeAndroid(insetTopForzado) {
       cerrarPlaylistDetalle();
       if (b === el.navInicio) { limpiarSeleccion(); view = "home"; tab = "all"; render(); }
       else if (b === el.navOperaciones) {
-        el.dropdownOperaciones.classList.toggle("open");
+        el.modalOperaciones.classList.add("open");
       }
       else if (b === el.navBiblioteca) { limpiarSeleccion(); view = "library"; render(); }
       else if (b === el.navCrear) {
-        el.modalCrear.classList.add("open");
-        el.nuevaPlaylist.focus();
+        el.modalCrearNav.classList.add("open");
       }
     });
   });
@@ -3811,12 +3898,12 @@ function aplicarSafeTopDesdeAndroid(insetTopForzado) {
     render();
   });
 
-  // Dropdown Operaciones: acciones Importar / Descargar
-  el.dropdownOperaciones.addEventListener("click", (e) => {
+  // Modal sheet: Operaciones — acciones Importar / Descargar
+  el.modalOperaciones.addEventListener("click", (e) => {
     const btn = e.target.closest("[data-op]");
     if (!btn) return;
     const op = btn.dataset.op;
-    el.dropdownOperaciones.classList.remove("open");
+    el.modalOperaciones.classList.remove("open");
     if (op === "descargar") {
       el.modalDescargar.classList.add("open");
       el.chkDescargar.checked = false;
@@ -3826,11 +3913,40 @@ function aplicarSafeTopDesdeAndroid(insetTopForzado) {
     }
   });
 
-  // Cerrar dropdown al hacer clic fuera
-  document.addEventListener("click", (e) => {
-    if (!el.navOperaciones.contains(e.target) && !el.dropdownOperaciones.contains(e.target)) {
-      el.dropdownOperaciones.classList.remove("open");
+  // Modal sheet: Crear — acciones
+  el.modalCrearNav.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-op]");
+    if (!btn) return;
+    const op = btn.dataset.op;
+    el.modalCrearNav.classList.remove("open");
+    if (op === "escanearTelefono") {
+      escanearAudiosTelefono();
+    } else if (op === "importar") {
+      el.inputArchivos.click();
+    } else if (op === "crearPlaylist" || op === "crearAlbum") {
+      const tipo = op === "crearAlbum" ? "album" : "playlist";
+      const sel = $("crearTipo");
+      const nom = $("crearNombre");
+      const tags = $("crearTags");
+      if (!sel || !nom) return;
+      editandoAlbumId = null;
+      sel.disabled = false;
+      sel.value = tipo;
+      nom.value = "";
+      tags.value = "";
+      $("modalCrearEntidadTitulo").textContent = tipo === "album" ? "Crear álbum" : "Crear playlist";
+      nom.placeholder = tipo === "album" ? "Ej. Favoritos de los 90" : "Ej. Mis favoritos";
+      el.modalCrearEntidad.classList.add("open");
+      nom.focus();
     }
+  });
+
+  // Cerrar modals sheet al hacer clic fuera del panel (en el fondo)
+  el.modalOperaciones.addEventListener("click", (e) => {
+    if (e.target === el.modalOperaciones) el.modalOperaciones.classList.remove("open");
+  });
+  el.modalCrearNav.addEventListener("click", (e) => {
+    if (e.target === el.modalCrearNav) el.modalCrearNav.classList.remove("open");
   });
 
   function cerrarPlaylistDetalle() {
@@ -3960,6 +4076,7 @@ function aplicarSafeTopDesdeAndroid(insetTopForzado) {
       }
       const ids = view === "playlist" ? playlistSongs().map(s => s.id)
         : view === "collection" ? collection(lastCollection).map(s => s.id)
+        : view === "album" ? canciones.filter(s => s.album === albumAbierta).map(s => s.id)
         : canciones.map(s => s.id);
       return start(+d.play, ids);
     }
@@ -4914,6 +5031,299 @@ function aplicarSafeTopDesdeAndroid(insetTopForzado) {
       console.log("[Auralis][SAF] Escaneo finalizado");
       return resumen;
 
+    } finally {
+      escaneoEnProgreso = false;
+      actualizarBarraEscaneo(false);
+    }
+  }
+
+  // Escanear automáticamente audios del teléfono (almacenamiento compartido),
+  // excluyendo carpetas de apps de terceros (WhatsApp, Facebook, Instagram, etc.)
+  async function escanearAudiosTelefono() {
+    if (!dbLista) {
+      toast("Base de datos no lista");
+      return;
+    }
+
+    // Verificar permiso de almacenamiento antes de escanear
+    try {
+      if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.SafFs) {
+        const permiso = await window.Capacitor.Plugins.SafFs.verificarPermisoAlmacenamiento();
+        if (permiso && permiso.tienePermiso === false) {
+          el.modalPermisosAlmacenamiento.classList.add("open");
+          function abrirConfiguracionYCerrarPermisos() {
+            try {
+              if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.SafFs) {
+                window.Capacitor.Plugins.SafFs.abrirConfiguracionAlmacenamiento();
+              }
+            } catch (err) {
+              console.error("[AuralisPermisos] Error llamando abrirConfiguracionAlmacenamiento:", err);
+            }
+            el.modalPermisosAlmacenamiento.classList.remove("open");
+            localStorage.setItem("auralis_permisos_almacenamiento_visto", "1");
+          }
+          on(el.btnPermisosAlmacenamientoCerrar, "click", abrirConfiguracionYCerrarPermisos, { once: true });
+          on(el.modalPermisosAlmacenamiento, "click", (e) => {
+            if (e.target === el.modalPermisosAlmacenamiento) abrirConfiguracionYCerrarPermisos();
+          }, { once: true });
+          return;
+        }
+      }
+    } catch (err) {
+      console.error("[AuralisPermisos] Error verificando permiso de almacenamiento:", err);
+    }
+
+    // Guardia anti-concurrencia
+    if (escaneoEnProgreso) {
+      console.warn("[Auralis][Telefono] Escaneo ya en progreso");
+      return;
+    }
+    escaneoEnProgreso = true;
+    actualizarBarraEscaneo(true, 0, "Escaneando audios del teléfono…");
+
+    try {
+      console.log("[Auralis][Telefono] Inicio de escaneo automático");
+
+      const plugin = window.Capacitor?.Plugins?.SafFs;
+      if (!plugin) {
+        console.error("[Auralis][Telefono] Plugin SafFs no disponible");
+        toast("El plugin de almacenamiento nativo no está disponible");
+        return;
+      }
+
+      // Solicitar escaneo automático al plugin nativo (usa MediaStore, excluye apps de terceros)
+      let result;
+      try {
+        result = await plugin.escanearAudiosAutomatico();
+        console.log("[Auralis][Telefono] Plugin respondió, archivos:", result?.total || 0);
+      } catch (e) {
+        console.error("[Auralis][Telefono] Error llamando al plugin:", e);
+        const msg = String(e?.message || e).toLowerCase();
+        if (msg.includes("permiso") || msg.includes("permission")) {
+          toast("Permiso de lectura de audio no concedido. Otórgalo en Configuración > Aplicaciones > Auralis > Permisos.");
+        } else {
+          toast("No se pudo escanear el teléfono: " + (e?.message || e));
+        }
+        return;
+      }
+
+      const archivos = result?.archivos || [];
+      if (archivos.length === 0) {
+        toast("No se encontraron audios en el teléfono");
+        return;
+      }
+
+      // Filtrar solo extensiones de audio (doble verificación)
+      const audioExtensions = /\.(mp3|flac|wav|ogg|m4a|aac)$/i;
+      const audioFiles = archivos.filter(f => f.name?.match(audioExtensions));
+      const incompatibles = archivos.length - audioFiles.length;
+      console.log("[Auralis][Telefono] Archivos de audio:", audioFiles.length, "Incompatibles:", incompatibles);
+
+      if (audioFiles.length === 0) {
+        toast("No se encontraron archivos de audio compatibles");
+        return;
+      }
+
+      // Cargar canciones existentes UNA SOLA VEZ para detectar duplicados
+      const existingSongs = await new Promise((resolve, reject) => {
+        const tx = db.transaction("canciones", "readonly");
+        const req = tx.objectStore("canciones").getAll();
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+      const existingKeys = new Set(existingSongs.map(c => `${c.nombre}|${c.tamano}`));
+      console.log("[Auralis][Telefono] Canciones existentes en BD:", existingKeys.size);
+
+      let nuevos = 0;
+      let duplicados = 0;
+      let errores = 0;
+      const erroresDetalle = [];
+
+      const totalAudio = audioFiles.length;
+      let procesados = 0;
+
+      for (const file of audioFiles) {
+        if (!file.uri) {
+          console.warn("[Auralis][Telefono] Archivo sin URI, saltando:", file.name);
+          errores++;
+          erroresDetalle.push({ archivo: file.name, error: "sin_uri" });
+          procesados++;
+          const pct = Math.round((procesados / totalAudio) * 100);
+          actualizarBarraEscaneo(true, pct, `Escaneando ${procesados} de ${totalAudio}…`);
+          continue;
+        }
+
+        // Verificar duplicado usando Set (O(1) en lugar de O(n) por archivo)
+        const key = `${file.name.replace(/\.[^/.]+$/, "")}|${file.size}`;
+        if (existingKeys.has(key)) {
+          duplicados++;
+          continue;
+        }
+
+        let tempFileUri = null;
+        try {
+          const fileUri = file.uri;
+          console.log("[Auralis][Telefono] Leyendo archivo:", file.name, "(" + file.size + " bytes)");
+
+          // Leer archivo via plugin custom → devuelve file:// URI temporal
+          const readResult = await plugin.readFile({ uri: fileUri });
+          tempFileUri = readResult?.fileUri;
+          const fileSize = readResult?.size;
+          if (!tempFileUri) throw new Error("Sin URI de archivo temporal");
+
+          // MIME type según extensión
+          const ext = file.name.toLowerCase().split('.').pop();
+          const mimeMap = { mp3: 'audio/mpeg', flac: 'audio/flac', wav: 'audio/wav', ogg: 'audio/ogg', m4a: 'audio/mp4', aac: 'audio/aac' };
+          const mimeType = mimeMap[ext] || 'audio/mpeg';
+
+          // Convertir file:// URI usando Capacitor.convertFileSrc() antes de fetch
+          const fetchUri = window.Capacitor?.convertFileSrc
+            ? window.Capacitor.convertFileSrc(tempFileUri)
+            : tempFileUri;
+
+          const response = await fetch(fetchUri);
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          const blob = await response.blob();
+
+          // Validar tamaño del blob contra tamaño original
+          if (fileSize && blob.size !== fileSize) {
+            console.warn("[Auralis][Telefono] Tamaño mismatch:", file.name, "original:", fileSize, "blob:", blob.size);
+          }
+
+          const dur = await obtenerDuracion(blob);
+
+          // Guardar en IndexedDB
+          await new Promise((res, rej) => {
+            const tx = db.transaction("canciones", "readwrite");
+            const req = tx.objectStore("canciones").add({
+              nombre: file.name.replace(/\.[^/.]+$/, ""),
+              artista: "Desconocido",
+              album: null,
+              duracion: dur,
+              archivo: blob,
+              fechaAgregado: Date.now(),
+              tamano: file.size,
+              _safUri: fileUri,
+              _safDirUri: null,
+              _origen: "automatico"
+            });
+            req.onsuccess = () => {
+              console.log("[Auralis][Telefono] Registrado en IndexedDB:", file.name);
+              existingKeys.add(key); // Actualizar Set para siguientes iteraciones
+              res(req.result);
+            };
+            req.onerror = () => rej(req.error);
+          });
+          nuevos++;
+          procesados++;
+          const pct = Math.round((procesados / totalAudio) * 100);
+          actualizarBarraEscaneo(true, pct, `Escaneando ${procesados} de ${totalAudio}…`);
+        } catch (e) {
+          errores++;
+          erroresDetalle.push({ archivo: file.name, error: String(e?.message || e) });
+          console.warn("[Auralis][Telefono] Error agregando:", file.name, e);
+          procesados++;
+          const pct = Math.round((procesados / totalAudio) * 100);
+          actualizarBarraEscaneo(true, pct, `Escaneando ${procesados} de ${totalAudio}…`);
+        } finally {
+          // Liberar archivo temporal SIEMPRE (éxito o error)
+          if (tempFileUri && plugin.releaseTempFile) {
+            try {
+              await plugin.releaseTempFile({ uri: tempFileUri });
+              console.log("[Auralis][Telefono] Temp file liberado:", tempFileUri);
+            } catch (cleanupErr) {
+              console.warn("[Auralis][Telefono] Error limpiando temp file:", cleanupErr);
+            }
+          }
+        }
+      }
+
+      const resumen = { nuevos, duplicados, incompatibles, errores, totalEncontrados: archivos.length, erroresDetalle };
+      console.log("[Auralis][Telefono] Canciones importadas:", nuevos);
+      console.log("[Auralis][Telefono] Canciones duplicadas:", duplicados);
+      console.log("[Auralis][Telefono] Errores de lectura:", errores);
+
+      await render();
+
+      const partes = [];
+      if (nuevos > 0) partes.push(`${nuevos} nueva(s)`);
+      if (duplicados > 0) partes.push(`${duplicados} ya existía(n)`);
+      if (incompatibles > 0) partes.push(`${incompatibles} incompatible(s)`);
+      if (errores > 0) partes.push(`${errores} con error`);
+
+      const mensaje = partes.length > 0
+        ? `Teléfono: ${partes.join(", ")}.`
+        : "Sin cambios.";
+      toast(mensaje);
+
+      if (nuevos > 0) {
+        view = "library";
+        await render();
+      }
+
+    } finally {
+      escaneoEnProgreso = false;
+      actualizarBarraEscaneo(false);
+    }
+  }
+
+  // Elimina solo los audios importados por escaneo automático (botón "Escanear audios del teléfono").
+  // No borra nada del almacenamiento del teléfono, solo de la app (IndexedDB).
+  // Tras eliminar, reescanea la carpeta configurada si existe una.
+  async function eliminarEscaneoAutomatico() {
+    if (!dbLista) {
+      toast("Base de datos no lista");
+      return;
+    }
+
+    if (escaneoEnProgreso) {
+      toast("Ya hay un escaneo en curso");
+      return;
+    }
+
+    const confirma = confirm("¿Eliminar todos los audios importados por escaneo automático?\n\nSe eliminarán solo de la app, no del almacenamiento del teléfono.");
+    if (!confirma) return;
+
+    escaneoEnProgreso = true;
+    actualizarBarraEscaneo(true, 0, "Eliminando escaneo automático…");
+
+    try {
+      const tx = db.transaction("canciones", "readwrite");
+      const store = tx.objectStore("canciones");
+
+      let eliminadas = 0;
+      await new Promise((resolve, reject) => {
+        const cursorReq = store.openCursor();
+        cursorReq.onsuccess = (e) => {
+          const cursor = e.target.result;
+          if (cursor) {
+            if (cursor.value._origen === "automatico") {
+              cursor.delete();
+              eliminadas++;
+            }
+            cursor.continue();
+          } else {
+            resolve();
+          }
+        };
+        cursorReq.onerror = () => reject(cursorReq.error);
+      });
+
+      // Esperar a que la transacción se complete
+      await new Promise((resolve) => { tx.oncomplete = resolve; });
+
+      toast(`${eliminadas} audio(s) eliminado(s) de la app.`);
+
+      // Reescanea la carpeta configurada si existe
+      if (directorioConfigurado && directorioConfigurado._safUri) {
+        await escanearDirectorioConfigurado();
+        await render();
+      } else {
+        await render();
+      }
+    } catch (e) {
+      console.error("[Auralis] Error eliminando escaneo automático:", e);
+      toast("Error al eliminar el escaneo automático");
     } finally {
       escaneoEnProgreso = false;
       actualizarBarraEscaneo(false);
