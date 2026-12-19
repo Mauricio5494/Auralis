@@ -29,12 +29,34 @@ Cuando suena una canción aparece una notificación con la portada, el título, 
 
 ## Cómo usarlo
 
-1. Abre la app y crea tu usuario.
-2. Elige la carpeta donde tienes tu música en el móvil.
-3. Explora tus canciones en la pantalla principal o busca una en concreto.
-4. Pulsa sobre una canción para ponerla a sonar.
-5. Crea playlists y agrega tus canciones favoritas.
+1. Abre la app, te pedirá sacarle las restricciones de ahorro de batería, al presionar en "Entendido" te llevará a configuraciones.
+2. Al volver a la app te pedirá crear un usuario, de esa manera se gestionan Favoritos, Playlists y Albumes mas no las canciones listadas.
+  
+  ### Agregando Canciones
+  Tienes 3 maneras de agregar canciones:
+  
+1. **Importar de a montones**
+     - En el botón de "Operaciones" puedes importar varias canciones mediante slección, solo es efectivo si no quieres usar las otras 2 opciones.
+      
+2. **Explorar todo el teléfono por canciones**
+     - Esta función requerirá de habilitar en "Permisos" que la app pueda encontrar archivos de Audio, va hacer un barrido de todo el teléfono por audios, esto incluye hasta el grabador pero igualmente si no te convence lo que encontró puedes eliminar los audios de la app, esto no elimina el archivo de audio en sí, simplemente mete dicho archivo en una lista negra para que no se liste de esa manera "protegiendo" los archivos del usuario, igualemnte te avisa la app de esto por si no lees este README.md
 
-Auralis es un reproductor sencillo para escuchar tu música sin complicaciones Y SIN ANUNCIOS!!!
+3. **Crear una carpeta para escaneo**
+     - Esta opción es una de mis favoritas, evita tener que buscar por todo el teléfono y luego eliminar audios que no quieres, la función es simple:
+       1. Elijes una carpeta para que la app escanee únicamente dicha carpeta.
+       2. Cuando descargues música nueva vas a tener que mover dichas canciones a esa carpeta que has elegido.
+       3. Hay un botón de "Reescanear carpeta" para que importe los archivos que faltan listar en la app.
 
-PD: ODIO los anuncios.
+### Cambiado portadas.
+Esta función es más que nada orientado a los Álbumes, si eres ese tipo de persona que le gusta tener todo organizado por realidad de la canción, con su propio álbum, artista, nombre, etc... entonces creo que te puede llegar a gustar esto. Como sabrás todas las canciones por lógica comparten una carátula, esta carátula viene a ser la del álbum a la que pertenecen entonces con eso en mente, si metes muchas canciones dentro de un álbum y le cambias la carátula/portada al álbum, todas las canciones dentro toman la carátula/portada de dicho álbum evitando tener que ponerle la misma imagen a todas las canciones por igual.
+
+Otra función es ponerle GIF's como portada a las Playlists, esto es más que nada por pura diversión aparte también le da una aire de personalidad adquirida a la app, si te gustan las canciones del género Metal, vas a buscar el logo de tu banda favorita como gif simplemente porque está animado y se ve mejor, es simplemente divertido así que, ¿por qué no agregarlo?, pensé.
+
+
+---
+
+## AVISO:
+
+Auralis es un reproductor de música para disfrutar de tu música sin complicaciones ni contratiempos, altamente personalizable y lo mas importante de todo: **SIN ANUNCIOS!!!**
+
+PD: **ODIO** los anuncios.
