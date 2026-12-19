@@ -20,7 +20,7 @@
   const BUILD_ID = "AURALIS-SAF-FIX-R3";
 
   // Versión de la app (se sincroniza con versionName de android/app/build.gradle)
-  const APP_VERSION = "v0.4b-1";
+  const APP_VERSION = "v0.4b-3";
 
   // ---------- Detección de dispositivo ----------
   function esDispositivoHuawei() {
@@ -463,7 +463,7 @@ function aplicarSafeTopDesdeAndroid(insetTopForzado) {
 
     // Usar APP_VERSION como fuente de verdad (sincronizada con build.gradle)
     if (versionNameEl) versionNameEl.textContent = APP_VERSION;
-    if (versionCodeEl) versionCodeEl.textContent = "41";
+    if (versionCodeEl) versionCodeEl.textContent = "43";
     if (bundleIdEl) bundleIdEl.textContent = "com.sparky.auralis";
   }
 
@@ -790,7 +790,7 @@ function aplicarSafeTopDesdeAndroid(insetTopForzado) {
       }
       const data = await resp.json();
       const remota = (data.tag_name || data.name || "").replace(/^v/, "");
-      const rawActual = window.AuralisVersionName || APP_VERSION;
+      const rawActual = (window.AuralisBuildInfo && window.AuralisBuildInfo.versionName) || APP_VERSION;
       const actual = (rawActual === "dev" ? APP_VERSION : rawActual).replace(/^v/, "");
       if (!remota) {
         toast("No se pudo verificar actualizaciones");
