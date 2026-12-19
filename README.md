@@ -40,8 +40,9 @@ Cuando suena una canción aparece una notificación con la portada, el título, 
       
 2. **Explorar todo el teléfono por canciones**
      - Esta función requerirá de habilitar en "Permisos" que la app pueda encontrar archivos de Audio, va hacer un barrido de todo el teléfono por audios, esto incluye hasta el grabador pero igualmente si no te convence lo que encontró puedes eliminar los audios de la app, esto no elimina el archivo de audio en sí, simplemente mete dicho archivo en una lista negra para que no se liste de esa manera "protegiendo" los archivos del usuario, igualemnte te avisa la app de esto por si no lees este README.md
+     - Hay un botón aparte para "eliminar" todas las canciones que esta función encontró, está gestionada para no tocar nada que haya importado la opción 3 así que puedes usarla sin miedo.
 
-3. **Crear una carpeta para escaneo**
+3. **Configurar Carpeta dedicada para escaneo**
      - Esta opción es una de mis favoritas, evita tener que buscar por todo el teléfono y luego eliminar audios que no quieres, la función es simple:
        1. Elijes una carpeta para que la app escanee únicamente dicha carpeta.
        2. Cuando descargues música nueva vas a tener que mover dichas canciones a esa carpeta que has elegido.
