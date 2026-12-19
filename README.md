@@ -22,16 +22,10 @@ Crea todas las playlists que quieras con las canciones que elijas. Cada playlist
 Busca canciones por nombre, artista o etiqueta. Ve las canciones más escuchadas, las que agregaste hace poco, las que sonaron recientemente y tus álbumes, todo ordenado para encontrar rápido lo que quieres escuchar. En una playlist, escribe en el buscador y las canciones que coinciden suben primero; las que no coinciden quedan visibles pero desactivadas (grisadas y sin interacción). Al borrar el texto, la lista vuelve al orden normal.
 
 **Personalización a gusto**
-Elige entre varios temas de colores (Oscuro, Zulu, Carmesí y Azul) para cambiar al instante el fondo, los botones, las letras y los menús de toda la app. Las playlists pueden usar una imagen GIF como portada; las portadas de canciones y álbumes son solo imágenes estáticas para que el rendimiento no se resienta. Cada playlist tiene su propia portada, así puedes distinguirlas fácilmente a simple vista.
+Elige entre varios temas de colores (Oscuro, Zulu, Carmesí y Azul) para cambiar al instante el fondo, los botones, las letras y los menús de toda la app. Las playlists pueden usar una imagen GIF como portada; al poner una portada en un album, todas las canciones dentro del album toman la portada del mismo haciendo más fácil gestionar albumes y también dándole un sentido a los mismos.
 
 **Notificación de reproducción**
 Cuando suena una canción aparece una notificación con la portada, el título, el artista y los botones de play/pausa, siguiente y anterior. También tiene un botón de corazón para marcar la canción actual como favorita o quitarla, y el estado se sincroniza con la app y la playlist Favoritos. El temporizador y la barra de progreso de la notificación muestran el tiempo transcurrido de la canción.
-
-**Varios usuarios**
-Cada persona puede crear su propio usuario con nombre y avatar, para organizar sus propias listas y favoritos. Esta función es solo de demostración: no hay cuentas reales ni sincronización entre dispositivos.
-
-**Actualizaciones sin perder datos**
-Auralis se actualiza sin que tengas que desinstalar: instala la nueva versión directamente por encima de la anterior y no pierdes tus canciones, playlists ni los datos guardados.
 
 ## Cómo usarlo
 
