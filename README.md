@@ -36,7 +36,7 @@ Cuando suena una canción aparece una notificación con la portada, el título, 
   Tienes 3 maneras de agregar canciones:
   
 1. **Importar de a montones**
-     - En el botón de "Operaciones" puedes importar varias canciones mediante slección, solo es efectivo si no quieres usar las otras 2 opciones.
+     - En el botón de "Operaciones" puedes importar varias canciones mediante slección, solo es efectivo si no quieres usar las otras 2 opciones o si solo usaste la opción 3 parcialmente.
       
 2. **Explorar todo el teléfono por canciones**
      - Esta función requerirá de habilitar en "Permisos" que la app pueda encontrar archivos de Audio, va hacer un barrido de todo el teléfono por audios, esto incluye hasta el grabador pero igualmente si no te convence lo que encontró puedes eliminar los audios de la app, esto no elimina el archivo de audio en sí, simplemente mete dicho archivo en una lista negra para que no se liste de esa manera "protegiendo" los archivos del usuario, igualemnte te avisa la app de esto por si no lees este README.md
