@@ -11,6 +11,7 @@ public class MediaButtonReceiver extends BroadcastReceiver {
     public static final String ACTION_NEXT = "com.sparky.auralis.NEXT";
     public static final String ACTION_PREVIOUS = "com.sparky.auralis.PREVIOUS";
     public static final String ACTION_TOGGLE_FAVORITE = "com.sparky.auralis.TOGGLE_FAVORITE";
+    public static final String ACTION_TOGGLE_SHUFFLE = "com.sparky.auralis.TOGGLE_SHUFFLE";
 
     @Override
     public void onReceive(Context context, Intent intent) {
@@ -47,6 +48,9 @@ public class MediaButtonReceiver extends BroadcastReceiver {
                         MainActivity.escapeJsString(trackId) + ");}");
                 }
             }
+        } else if (ACTION_TOGGLE_SHUFFLE.equals(action)) {
+            Log.d("AuralisMedia", "MediaButtonReceiver: TOGGLE_SHUFFLE");
+            MainActivity.sendJsCommand("if(window.auralisMediaToggleShuffle){window.auralisMediaToggleShuffle();}");
         }
     }
 

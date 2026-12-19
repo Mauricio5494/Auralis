@@ -24,6 +24,7 @@ import android.util.Log;
 
 import androidx.annotation.Nullable;
 import androidx.core.app.NotificationCompat;
+import androidx.core.graphics.drawable.IconCompat;
 import androidx.media.app.NotificationCompat.MediaStyle;
 import android.support.v4.media.session.MediaSessionCompat;
 import android.support.v4.media.MediaMetadataCompat;
@@ -60,8 +61,12 @@ public class AudioPlaybackService extends Service {
     private volatile String currentTrackId = "";
     private volatile boolean currentIsFavorite = false;
 
-    // Acción personalizada del corazón en la notificación (MediaSession)
+    // Estado de reproducción aleatoria (shuffle) de la cola
+    private volatile boolean playbackShuffle = false;
+
+    // Acciones personalizadas en la notificación y MediaSession
     private static final String CUSTOM_ACTION_TOGGLE_FAVORITE = "com.sparky.auralis.TOGGLE_FAVORITE";
+    private static final String CUSTOM_ACTION_TOGGLE_SHUFFLE = "com.sparky.auralis.TOGGLE_SHUFFLE";
 
     // Receptor para pausar al desconectar auriculares Bluetooth (AUDIO_BECOMING_NOISY)
     private final BroadcastReceiver audioNoisyReceiver = new BroadcastReceiver() {
@@ -293,6 +298,7 @@ public class AudioPlaybackService extends Service {
         this.currentArtUrl = artUrl != null ? artUrl : "";
         this.currentTrackId = trackId != null ? trackId : "";
         this.currentIsFavorite = isFavorite;
+        this.isPlaying = playing;
 
         if (playing) {
             startPositionTracking();
@@ -310,6 +316,16 @@ public class AudioPlaybackService extends Service {
     public void setFavoriteState(boolean isFavorite) {
         this.currentIsFavorite = isFavorite;
         Log.d("AuralisMedia", "AudioPlaybackService.setFavoriteState(bool): isFavorite=" + isFavorite + " trackId=" + currentTrackId);
+        runOnMain(() -> {
+            updatePlaybackState();
+            showNotification();
+        });
+    }
+
+    /** Establece el estado de reproducción aleatoria (shuffle) y reconstruye la notificación. */
+    public void setShuffleState(boolean shuffle) {
+        this.playbackShuffle = shuffle;
+        Log.d(TAG, "AudioPlaybackService.setShuffleState: shuffle=" + shuffle);
         runOnMain(() -> {
             updatePlaybackState();
             showNotification();
@@ -526,6 +542,10 @@ public class AudioPlaybackService extends Service {
                 super.onCustomAction(action, extras);
                 if (CUSTOM_ACTION_TOGGLE_FAVORITE.equals(action)) {
                     toggleFavorite();
+                } else if (CUSTOM_ACTION_TOGGLE_SHUFFLE.equals(action)) {
+                    Log.d("AuralisMedia", "AudioPlaybackService.onCustomAction: TOGGLE_SHUFFLE recibido");
+                    setShuffleState(!playbackShuffle);
+                    MainActivity.sendJsCommand("if(window.auralisMediaToggleShuffle){window.auralisMediaToggleShuffle();}");
                 }
             }
         });
@@ -557,11 +577,16 @@ public class AudioPlaybackService extends Service {
                 PlaybackStateCompat.ACTION_SKIP_TO_PREVIOUS |
                 PlaybackStateCompat.ACTION_SEEK_TO
         );
-        Log.d("AuralisMedia", "AudioPlaybackService.updatePlaybackState: customAction favorite icon=" + (currentIsFavorite ? "FILLED" : "BORDER") + " label=" + (currentIsFavorite ? "Quitar de Favoritos" : "Agregar a Favoritos") + " state=" + (isPlaying ? "PLAYING" : "PAUSED"));
+        Log.d("AuralisMedia", "AudioPlaybackService.updatePlaybackState: customAction favorite icon=" + (currentIsFavorite ? "FILLED" : "BORDER") + " label=" + (currentIsFavorite ? "Quitar de Favoritos" : "Agregar a Favoritos") + " shuffle=" + playbackShuffle + " state=" + (isPlaying ? "PLAYING" : "PAUSED"));
         builder.addCustomAction(new PlaybackStateCompat.CustomAction.Builder(
                 CUSTOM_ACTION_TOGGLE_FAVORITE,
                 currentIsFavorite ? "Quitar de Favoritos" : "Agregar a Favoritos",
                 currentIsFavorite ? R.drawable.ic_favorite_filled : R.drawable.ic_favorite_border
+        ).build());
+        builder.addCustomAction(new PlaybackStateCompat.CustomAction.Builder(
+                CUSTOM_ACTION_TOGGLE_SHUFFLE,
+                playbackShuffle ? "Aleatorio activado" : "Aleatorio desactivado",
+                playbackShuffle ? R.drawable.ic_shuffle_on : R.drawable.ic_shuffle
         ).build());
         mediaSession.setPlaybackState(builder.build());
 
@@ -604,6 +629,11 @@ public class AudioPlaybackService extends Service {
         PendingIntent favoritePending = PendingIntent.getBroadcast(
                 this, 103, favoriteIntent, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
 
+        Intent shuffleIntent = new Intent(this, MediaButtonReceiver.class);
+        shuffleIntent.setAction(MediaButtonReceiver.ACTION_TOGGLE_SHUFFLE);
+        PendingIntent shufflePending = PendingIntent.getBroadcast(
+                this, 104, shuffleIntent, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+
         NotificationCompat.Action playPauseAction = new NotificationCompat.Action.Builder(
                 android.R.drawable.ic_media_pause,
                 isPlaying ? "Pausar" : "Reproducir",
@@ -615,13 +645,19 @@ public class AudioPlaybackService extends Service {
                 currentIsFavorite ? "Quitar de Favoritos" : "Agregar a Favoritos",
                 favoritePending).build();
 
+        int shuffleIcon = playbackShuffle ? R.drawable.ic_shuffle_on : R.drawable.ic_shuffle;
+        NotificationCompat.Action shuffleAction = new NotificationCompat.Action.Builder(
+                IconCompat.createWithResource(this, shuffleIcon),
+                playbackShuffle ? "Aleatorio activado" : "Aleatorio desactivado",
+                shufflePending).build();
+
         NotificationCompat.Builder builder = new NotificationCompat.Builder(this, CHANNEL_ID)
                 .setSmallIcon(android.R.drawable.ic_media_play)
                 .setContentTitle(currentTitle.isEmpty() ? "Auralis" : currentTitle)
                 .setContentText(currentArtist.isEmpty() ? "" : currentArtist)
                 .setContentInfo(currentAlbum.isEmpty() ? "" : currentAlbum)
                 .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-                .setOngoing(isPlaying)
+                .setOngoing(true)
                 .setWhen(System.currentTimeMillis())
                 .setShowWhen(true);
         if (albumArtBitmap != null && !albumArtBitmap.isRecycled()) {
@@ -633,11 +669,12 @@ public class AudioPlaybackService extends Service {
         }
         builder.setStyle(new MediaStyle()
                 .setMediaSession(mediaSession.getSessionToken())
-                .setShowActionsInCompactView(0, 1, 2))
+                .setShowActionsInCompactView(0, 1, 2, 3))
                 .addAction(new NotificationCompat.Action.Builder(
                         android.R.drawable.ic_media_previous, "Anterior", prevPending).build())
                 .addAction(playPauseAction)
                 .addAction(favoriteAction)
+                .addAction(shuffleAction)
                 .addAction(new NotificationCompat.Action.Builder(
                         android.R.drawable.ic_media_next, "Siguiente", nextPending).build());
 
@@ -649,16 +686,22 @@ public class AudioPlaybackService extends Service {
                     currentIsFavorite ? R.drawable.ic_favorite_filled : R.drawable.ic_favorite_border,
                     currentIsFavorite ? "Quitar de Favoritos" : "Agregar a Favoritos",
                     favoritePending).build();
+            int shuffleIconFallback = playbackShuffle ? R.drawable.ic_shuffle_on : R.drawable.ic_shuffle;
+            NotificationCompat.Action shuffleFallback = new NotificationCompat.Action.Builder(
+                    IconCompat.createWithResource(this, shuffleIconFallback),
+                    playbackShuffle ? "Aleatorio activado" : "Aleatorio desactivado",
+                    shufflePending).build();
             return new NotificationCompat.Builder(this, CHANNEL_ID)
                     .setSmallIcon(android.R.drawable.ic_media_play)
                     .setContentTitle(currentTitle.isEmpty() ? "Auralis" : currentTitle)
                     .setContentText(currentArtist.isEmpty() ? "" : currentArtist)
-                    .setOngoing(isPlaying)
+                    .setOngoing(true)
                     .setWhen(System.currentTimeMillis())
                     .addAction(new NotificationCompat.Action.Builder(
                             android.R.drawable.ic_media_previous, "Anterior", prevPending).build())
                     .addAction(playPauseAction)
                     .addAction(favFallback)
+                    .addAction(shuffleFallback)
                     .addAction(new NotificationCompat.Action.Builder(
                             android.R.drawable.ic_media_next, "Siguiente", nextPending).build())
                     .build();

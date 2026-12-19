@@ -1,11 +1,35 @@
 (() => {
   "use strict";
 
+  // ---------- Sistema de logging para diagnóstico de crash en dispositivos Huawei ----------
+  function logDebug(tag, msg) {
+    try {
+      console.log(`[AURALIS-DEBUG][${tag}] ${msg}`);
+    } catch { /* evitar que el propio logging crashee */ }
+  }
+
+  // ---------- Captura global de errores JS ----------
+  window.addEventListener("error", (e) => {
+    logDebug("FATAL_JS", "Error no capturado: " + (e.message || "desconocido") + " en " + (e.filename || "desconocido") + ":" + (e.lineno || "?"));
+  });
+  window.addEventListener("unhandledrejection", (e) => {
+    logDebug("FATAL_PROMISE", "Promesa rechazada: " + (e.reason ? String(e.reason) : "desconocido"));
+  });
+
   // Identificador de compilación para diagnóstico
   const BUILD_ID = "AURALIS-SAF-FIX-R3";
 
   // Versión de la app (se sincroniza con versionName de android/app/build.gradle)
   const APP_VERSION = "v0.4b-1";
+
+  // ---------- Detección de dispositivo ----------
+  function esDispositivoHuawei() {
+    const ua = navigator.userAgent || "";
+    return /Huawei|HONOR|honeymate/i.test(ua);
+  }
+
+  const esHuawei = esDispositivoHuawei();
+  logDebug("INIT", "Build ID: " + BUILD_ID + " | App: " + APP_VERSION + " | Huawei: " + esHuawei + " | UA: " + (navigator.userAgent || "").substring(0, 120));
 
   // ---------- Elementos DOM ----------
   const $ = (id) => document.getElementById(id);
@@ -139,6 +163,16 @@ let tipoSeleccion = null;        // 'song' | 'playlist' | null — solo un tipo 
 // Se puede invocar desde Java con un valor directo (más fiable) o leerlo de la interfaz nativa.
 function aplicarSafeTopDesdeAndroid(insetTopForzado) {
   try {
+    logDebug("SAFE_TOP", "Llamada con inset forzado: " + (insetTopForzado !== undefined ? insetTopForzado : "undefined") + " | Huawei: " + esHuawei);
+
+    // En dispositivos Huawei (EMUI 12) se omite la lectura de insets del sistema
+    // para evitar crashes al iniciar por problemas de safe-area-inset en su WebView.
+    if (esHuawei) {
+      document.documentElement.style.setProperty('--safe-top', '0px');
+      logDebug("SAFE_TOP", "Huawei detectado: safe-top forzado a 0px");
+      return;
+    }
+
     let insetTop = 0;
 
     if (insetTopForzado !== undefined && !isNaN(insetTopForzado)) {
@@ -147,11 +181,13 @@ function aplicarSafeTopDesdeAndroid(insetTopForzado) {
     } else if (window.AuralisAudioService && typeof window.AuralisAudioService.getSystemInsetTop === 'function') {
       // Fallback: leer via JavaScriptInterface
       insetTop = window.AuralisAudioService.getSystemInsetTop() || 0;
+      logDebug("SAFE_TOP", "Inset leído desde Java: " + insetTop);
     }
 
     document.documentElement.style.setProperty('--safe-top', insetTop + 'px');
+    logDebug("SAFE_TOP", "safe-top aplicado: " + insetTop + "px");
   } catch (e) {
-    console.warn('No se pudo leer/aplicar el inset superior del sistema:', e);
+    logDebug("SAFE_TOP_ERROR", "Excepción: " + (e.message || String(e)));
   }
 }
 
@@ -647,42 +683,66 @@ function aplicarSafeTopDesdeAndroid(insetTopForzado) {
 
   // ---------- IndexedDB ----------
   function openDB() {
+    logDebug("INDEXEDDB", "Iniciando apertura de AuralisDB v10");
     return new Promise((resolve, reject) => {
-      const req = indexedDB.open("AuralisDB", 10);
-      req.onupgradeneeded = (e) => {
-        const d = e.target.result;
-        if (!d.objectStoreNames.contains("usuarios")) {
-          const s = d.createObjectStore("usuarios", { keyPath: "id", autoIncrement: true });
-          s.createIndex("nombre", "nombre", { unique: false });
-        }
-        if (!d.objectStoreNames.contains("canciones")) {
-          const s = d.createObjectStore("canciones", { keyPath: "id", autoIncrement: true });
-          s.createIndex("tipo", "tipo", { unique: false });
-        }
-        if (!d.objectStoreNames.contains("reproducciones")) {
-          const s = d.createObjectStore("reproducciones", { keyPath: "id", autoIncrement: true });
-          s.createIndex("usuarioId", "usuarioId", { unique: false });
-        } else {
-          const tx = e.target.transaction;
-          const s = tx.objectStore("reproducciones");
-          if (!s.indexNames.contains("usuarioId")) s.createIndex("usuarioId", "usuarioId", { unique: false });
-        }
-        if (!d.objectStoreNames.contains("favoritos")) {
-          const s = d.createObjectStore("favoritos", { keyPath: "id", autoIncrement: true });
-          s.createIndex("usuarioId", "usuarioId", { unique: false });
-        } else {
-          const txUpg = e.target.transaction;
-          const s = txUpg.objectStore("favoritos");
-          if (!s.indexNames.contains("usuarioId")) s.createIndex("usuarioId", "usuarioId", { unique: false });
-        }
-        if (!d.objectStoreNames.contains("favoritosPlaylists")) {
-          const s = d.createObjectStore("favoritosPlaylists", { keyPath: "id", autoIncrement: true });
-          s.createIndex("usuarioId", "usuarioId", { unique: false });
-          s.createIndex("playlistId", "playlistId", { unique: false });
-        }
-      };
-      req.onsuccess = () => resolve(req.result);
-      req.onerror = () => reject(req.error);
+      try {
+        const req = indexedDB.open("AuralisDB", 10);
+
+        // Timeout para no quedar colgado para siempre en WebViews defectuosos (ej. Huawei EMUI 12)
+        const timeout = setTimeout(() => {
+          logDebug("INDEXEDDB", "Timeout de 5s alcanzado, rechazando apertura");
+          req.onerror = null;
+          req.onsuccess = null;
+          reject(new Error("IndexedDB timeout"));
+        }, 5000);
+
+        req.onupgradeneeded = (e) => {
+          logDebug("INDEXEDDB", "Evento onupgradeneeded disparado");
+          const d = e.target.result;
+          if (!d.objectStoreNames.contains("usuarios")) {
+            const s = d.createObjectStore("usuarios", { keyPath: "id", autoIncrement: true });
+            s.createIndex("nombre", "nombre", { unique: false });
+          }
+          if (!d.objectStoreNames.contains("canciones")) {
+            const s = d.createObjectStore("canciones", { keyPath: "id", autoIncrement: true });
+            s.createIndex("tipo", "tipo", { unique: false });
+          }
+          if (!d.objectStoreNames.contains("reproducciones")) {
+            const s = d.createObjectStore("reproducciones", { keyPath: "id", autoIncrement: true });
+            s.createIndex("usuarioId", "usuarioId", { unique: false });
+          } else {
+            const tx = e.target.transaction;
+            const s = tx.objectStore("reproducciones");
+            if (!s.indexNames.contains("usuarioId")) s.createIndex("usuarioId", "usuarioId", { unique: false });
+          }
+          if (!d.objectStoreNames.contains("favoritos")) {
+            const s = d.createObjectStore("favoritos", { keyPath: "id", autoIncrement: true });
+            s.createIndex("usuarioId", "usuarioId", { unique: false });
+          } else {
+            const txUpg = e.target.transaction;
+            const s = txUpg.objectStore("favoritos");
+            if (!s.indexNames.contains("usuarioId")) s.createIndex("usuarioId", "usuarioId", { unique: false });
+          }
+          if (!d.objectStoreNames.contains("favoritosPlaylists")) {
+            const s = d.createObjectStore("favoritosPlaylists", { keyPath: "id", autoIncrement: true });
+            s.createIndex("usuarioId", "usuarioId", { unique: false });
+            s.createIndex("playlistId", "playlistId", { unique: false });
+          }
+        };
+        req.onsuccess = () => {
+          clearTimeout(timeout);
+          logDebug("INDEXEDDB", "AuralisDB abierta exitosamente");
+          resolve(req.result);
+        };
+        req.onerror = () => {
+          clearTimeout(timeout);
+          logDebug("INDEXEDDB", "Error al abrir AuralisDB: " + (req.error ? req.error.message || String(req.error) : "desconocido"));
+          reject(req.error);
+        };
+      } catch (e) {
+        logDebug("INDEXEDDB", "Excepción síncrona al abrir AuralisDB: " + (e.message || String(e)));
+        reject(e);
+      }
     });
   }
 
@@ -771,57 +831,75 @@ function aplicarSafeTopDesdeAndroid(insetTopForzado) {
   }
 
   async function initDB() {
+    logDebug("INITDB", "Iniciando initDB");
     try {
+      logDebug("INITDB", "Llamando a openDB");
       db = await openDB();
+      logDebug("INITDB", "openDB completado, dbLista = true");
       dbLista = true;
       await cargarUsuario();
-      appIniciada = true;
-      console.log("[Auralis] Build ID:", BUILD_ID);
-      console.log("[Auralis] App iniciada correctamente");
-      aplicarSafeTopDesdeAndroid();
-      asignarIconosNav();
-      // Verificar configuración de batería en Android 9+ en cada inicio
-      let mostrarModalBateria = false;
-      if (esAndroid9Plus()) {
+      logDebug("INITDB", "cargarUsuario completado");
+    } catch (err) {
+      logDebug("INITDB_ERROR", "IndexedDB no disponible: " + (err.message || String(err)));
+      db = null;
+      dbLista = false;
+      toast("Base de datos no disponible, modo limitado");
+    }
+    appIniciada = true;
+    logDebug("INITDB", "appIniciada = true");
+    logDebug("INIT", "Build ID: " + BUILD_ID);
+    logDebug("INIT", "App iniciada correctamente");
+    logDebug("INIT", "Llamando a aplicarSafeTopDesdeAndroid");
+    aplicarSafeTopDesdeAndroid();
+    logDebug("INIT", "Llamando a asignarIconosNav");
+    asignarIconosNav();
+    logDebug("INIT", "asignarIconosNav completado");
+    // Verificar configuración de batería en Android 9+ en cada inicio
+    let mostrarModalBateria = false;
+    if (esAndroid9Plus()) {
+      try {
+        logDebug("BATERIA", "Es Android 9+, verificando restricciones");
+        if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.SafFs) {
+          logDebug("BATERIA", "Llamando a SafFs.verificarBateriaSinRestricciones");
+          const resultado = await window.Capacitor.Plugins.SafFs.verificarBateriaSinRestricciones();
+          logDebug("BATERIA", "Resultado: " + JSON.stringify(resultado || {}));
+          if (resultado && resultado.sinRestricciones === false) {
+            mostrarModalBateria = true;
+          }
+        } else {
+          logDebug("BATERIA", "SafFs no disponible");
+        }
+      } catch (err) {
+        logDebug("BATERIA_ERROR", "Error verificando batería: " + (err.message || String(err)));
+      }
+    }
+
+    if (mostrarModalBateria) {
+      logDebug("MODAL", "Mostrando modal de batería");
+      el.modalTutorialBateria.classList.add("open");
+      function abrirConfiguracionYCerrarTutorial() {
         try {
           if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.SafFs) {
-            const resultado = await window.Capacitor.Plugins.SafFs.verificarBateriaSinRestricciones();
-            if (resultado && resultado.sinRestricciones === false) {
-              mostrarModalBateria = true;
-            }
+            window.Capacitor.Plugins.SafFs.abrirConfiguracionBateria();
           }
         } catch (err) {
-          console.error("[AuralisBateria] Error verificando batería:", err);
+          logDebug("BATERIA_ERROR", "Error llamando abrirConfiguracionBateria: " + (err.message || String(err)));
+        }
+        el.modalTutorialBateria.classList.remove("open");
+        localStorage.setItem("auralis_bateria_tutorial_visto", "1");
+        if (!currentUser) {
+          el.modalUsers.classList.add("open");
         }
       }
-
-      if (mostrarModalBateria) {
-        el.modalTutorialBateria.classList.add("open");
-        function abrirConfiguracionYCerrarTutorial() {
-          try {
-            if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.SafFs) {
-              window.Capacitor.Plugins.SafFs.abrirConfiguracionBateria();
-            }
-          } catch (err) {
-            console.error("[AuralisBateria] Error llamando abrirConfiguracionBateria:", err);
-          }
-          el.modalTutorialBateria.classList.remove("open");
-          localStorage.setItem("auralis_bateria_tutorial_visto", "1");
-          if (!currentUser) {
-            el.modalUsers.classList.add("open");
-          }
-        }
-        on(el.btnTutorialBateriaCerrar, "click", abrirConfiguracionYCerrarTutorial);
-        on(el.modalTutorialBateria, "click", (e) => {
-          if (e.target === el.modalTutorialBateria) abrirConfiguracionYCerrarTutorial();
-        });
-      } else if (!currentUser) {
-        el.modalUsers.classList.add("open");
-      }
-    } catch (err) {
-      console.error("Auralis: no se pudo abrir IndexedDB", err);
-      toast("No se pudo iniciar la base de datos local");
+      on(el.btnTutorialBateriaCerrar, "click", abrirConfiguracionYCerrarTutorial);
+      on(el.modalTutorialBateria, "click", (e) => {
+        if (e.target === el.modalTutorialBateria) abrirConfiguracionYCerrarTutorial();
+      });
+    } else if (!currentUser) {
+      logDebug("MODAL", "Mostrando modal de usuarios");
+      el.modalUsers.classList.add("open");
     }
+    logDebug("INIT", "initDB finalizado");
   }
 
   async function cargarUsuario() {
@@ -2171,6 +2249,10 @@ function aplicarSafeTopDesdeAndroid(insetTopForzado) {
     const ids = queueOriginal.length ? queueOriginal.filter(x=>getSong(x)) : queueTracks().map(x=>x.id);
     playlistActiva = playbackShuffle ? [currentTrack.id,...shuffledIds(ids.filter(x=>x!==currentTrack.id))] : [...ids];
     precargarSiguiente(); updateNowControls();
+    // Sincronizar el estado de shuffle con el servicio nativo para la notificación
+    if (window.AuralisAudioService) {
+      window.AuralisAudioService.setShuffleState(playbackShuffle);
+    }
   }
   function openQueue() {
     const lista = queueTracks();
@@ -2313,10 +2395,14 @@ function aplicarSafeTopDesdeAndroid(insetTopForzado) {
     };
 
     currentTrack = cancion;
-    // Iniciar el servicio de audio en primer plano para la canción nueva (reset de posición)
+    // Iniciar el servicio de audio en primer plano para la canción nueva (reset de posición).
+    // MainActivity registra AuralisAudioService y AuralisMediaSession de forma síncrona
+    // en onCreate(), por lo que están disponibles desde la primera carga del WebView.
     if (window.AuralisAudioService) {
       const esFavStart = esCancionFavorita(cancion);
       window.AuralisAudioService.startAudioService(cancion.nombre, cancion.artista, cancion.album || "", cancion.portadaUrl || "", cancion.id, true, esFavStart);
+    } else {
+      logDebug("REPRODUCIR", "AuralisAudioService no disponible, no se iniciará servicio de notificación");
     }
     // Sincronizar el estado de favorito con el servicio para el ícono del corazón en la notificación
     if (window.AuralisAudioService && currentUser) {
@@ -2410,8 +2496,15 @@ function aplicarSafeTopDesdeAndroid(insetTopForzado) {
     playlistActiva = null;
     queueOriginal = [];
     clearPreload();
-    if (window.AuralisMediaSession) window.AuralisMediaSession.updateMetadata("", "", "", "", "", false, false);
-    if (window.AuralisAudioService) window.AuralisAudioService.stopAudioService();
+    if (window.AuralisMediaSession) {
+      window.AuralisMediaSession.updateMetadata("", "", "", "", "", false, false);
+      logDebug("STOP", "AuralisMediaSession.updateMetadata vaciada");
+    }
+    if (window.AuralisAudioService) {
+      logDebug("STOP", "llamando a stopAudioService");
+      window.AuralisAudioService.stopAudioService();
+      logDebug("STOP", "stopAudioService ejecutado");
+    }
     updateMini();
   }
 
@@ -5445,7 +5538,7 @@ function aplicarSafeTopDesdeAndroid(insetTopForzado) {
   // pendiente sobrescriba una PAUSE posterior (condición de carrera).
   let mediaOperationToken = 0;
 
-  function mediaControl(accion, valor) {
+  async function mediaControl(accion, valor) {
     if (!appIniciada) return;
     const opToken = ++mediaOperationToken;
 
@@ -5454,27 +5547,45 @@ function aplicarSafeTopDesdeAndroid(insetTopForzado) {
         console.log("[AuralisMedia] mediaControl PLAY opToken=", opToken, "isPlaying=", isPlaying, "track=", currentTrack?.id);
         if (!currentTrack) return;
         if (isPlaying) return; // Idempotente: ya está reproduciendo
-        el.audioPlayer.play().then(() => {
-          console.log("[AuralisMedia] mediaControl PLAY promise resuelta opToken=", opToken, "mediaOperationToken=", mediaOperationToken);
-          if (opToken !== mediaOperationToken) return; // Operación obsoleta (llegó PAUSE después)
-          if (opToken !== mediaOperationToken) return; // Operación obsoleta (llegó PAUSE después)
-          isPlaying = true;
-          iniciarReloj();
-          updateMini();
-          if (window.AuralisMediaSession && currentTrack) {
-            const isFav = esCancionFavorita(currentTrack);
-            window.AuralisMediaSession.updateMetadata(
-              currentTrack.nombre, currentTrack.artista, currentTrack.album || "",
-              currentTrack.portadaUrl || "", currentTrack.id, true, isFav);
-          }
-          if (window.AuralisAudioService) {
-            const isFav = esCancionFavorita(currentTrack);
-            window.AuralisAudioService.startAudioService(
-              currentTrack.nombre, currentTrack.artista, currentTrack.album || "",
-              currentTrack.portadaUrl || "", currentTrack.id, false, isFav);
-            window.AuralisAudioService.setIsPlaying(true);
-          }
-        }).catch(() => toast("No se pudo reproducir"));
+        // Reproducir localmente de inmediato (no bloquear esperando el servicio nativo).
+        try {
+          el.audioPlayer.play().then(() => {
+            console.log("[AuralisMedia] mediaControl PLAY promise resuelta opToken=", opToken, "mediaOperationToken=", mediaOperationToken);
+            if (opToken !== mediaOperationToken) return; // Operación obsoleta (llegó PAUSE después)
+            if (opToken !== mediaOperationToken) return; // Operación obsoleta (llegó PAUSE después)
+            isPlaying = true;
+            iniciarReloj();
+            updateMini();
+            if (window.AuralisMediaSession && currentTrack) {
+              const isFav = esCancionFavorita(currentTrack);
+              window.AuralisMediaSession.updateMetadata(
+                currentTrack.nombre, currentTrack.artista, currentTrack.album || "",
+                currentTrack.portadaUrl || "", currentTrack.id, true, isFav);
+            }
+            // Configurar servicio nativo DESPUÉS de que play() arrancó, sin bloquear.
+            try {
+              const svc = window.AuralisAudioService;
+              if (svc) {
+                const isFav = esCancionFavorita(currentTrack);
+                logDebug("PLAY", "Llamando a startAudioService para track id=" + currentTrack.id);
+                svc.startAudioService(
+                  currentTrack.nombre, currentTrack.artista, currentTrack.album || "",
+                  currentTrack.portadaUrl || "", currentTrack.id, false, isFav);
+                logDebug("PLAY", "Llamando a setAudioServicePlaying(true)");
+                svc.setAudioServicePlaying(true);
+                logDebug("PLAY", "startAudioService + setAudioServicePlaying(true) ejecutados");
+              } else {
+                logDebug("PLAY", "AuralisAudioService no disponible, no se iniciará servicio de notificación");
+              }
+            } catch (err) {
+              console.error("[AuralisMedia] Excepción llamando al servicio de audio nativo:", err);
+              logDebug("PLAY", "Excepción en servicio nativo, reproducción local continua");
+            }
+          }).catch(() => toast("No se pudo reproducir"));
+        } catch (err) {
+          console.error("[AuralisMedia] Excepción síncrona en audioPlayer.play():", err);
+          toast("No se pudo reproducir");
+        }
         break;
       case "PAUSE":
         console.log("[AuralisMedia] mediaControl PAUSE opToken=", opToken, "isPlaying=", isPlaying, "track=", currentTrack?.id);
@@ -5492,7 +5603,9 @@ function aplicarSafeTopDesdeAndroid(insetTopForzado) {
             currentTrack.portadaUrl || "", currentTrack.id, false, isFav);
         }
         if (window.AuralisAudioService) {
+          logDebug("MEDIA", "PAUSE: llamando a setAudioServicePlaying(false)");
           window.AuralisAudioService.setAudioServicePlaying(false);
+          logDebug("MEDIA", "PAUSE: setAudioServicePlaying(false) ejecutado");
         }
         break;
       case "TOGGLE":
@@ -5533,6 +5646,7 @@ function aplicarSafeTopDesdeAndroid(insetTopForzado) {
   };
   window.auralisMediaNext = function() { if (appIniciada) mediaControl("NEXT"); };
   window.auralisMediaPrev = function() { if (appIniciada) mediaControl("PREVIOUS"); };
+  window.auralisMediaToggleShuffle = function() { if (appIniciada) togglePlaybackShuffle(); };
   window.auralisMediaSeek = function(posMs) {
     mediaControl("SEEK", posMs);
   };
@@ -5622,12 +5736,26 @@ document.addEventListener("visibilitychange", () => {
   }
 });
 
-  // Cleanup on page unload
+  // Cleanup on page unload: destruir la notificación multimedia y el servicio
+  // de audio de Android para que no quede la notificación en pantalla de bloqueo
+  // ni en la barra de notificaciones al cerrar la app.
   window.addEventListener("beforeunload", () => {
+    logDebug("UNLOAD", "beforeunload: iniciando cleanup de notificacion multimedia");
     offAll();
     cancelarReloj();
+    el.audioPlayer.pause();
+    logDebug("UNLOAD", "audioPlayer.pause() ejecutado");
+    if (window.AuralisMediaSession) {
+      window.AuralisMediaSession.updateMetadata("", "", "", "", "", false, false);
+      logDebug("UNLOAD", "AuralisMediaSession.updateMetadata vaciada");
+    }
+    if (window.AuralisAudioService) {
+      window.AuralisAudioService.stopAudioService();
+      logDebug("UNLOAD", "AuralisAudioService.stopAudioService() ejecutado");
+    }
     if (audioUrlActual) { URL.revokeObjectURL(audioUrlActual); audioUrlActual = null; }
     if (audioUrlPreload) { URL.revokeObjectURL(audioUrlPreload); audioUrlPreload = null; }
+    logDebug("UNLOAD", "cleanup de notificacion multimedia finalizado");
   });
 
   // Leer información de build desde MainActivity (Android) o generar fallback
@@ -5652,7 +5780,61 @@ function esAndroid9Plus() {
 }
 
 // ---------- Iniciar ----------
-initDB();
-checkForUpdates();
+logDebug("INIT", "Iniciando secuencia final de arranque");
+try {
+  logDebug("INIT", "Llamando a initDB()");
+  initDB();
+  logDebug("INIT", "initDB() retornó");
+  logDebug("INIT", "Llamando a checkForUpdates()");
+  checkForUpdates();
+  logDebug("INIT", "checkForUpdates() retornó");
+
+  // Espera a que la interfaz JS de Android esté disponible (máximo 3s).
+  function esperarAudioService() {
+    return new Promise((resolve) => {
+      const t0 = Date.now();
+      const intenta = () => {
+        if (window.AuralisAudioService) {
+          resolve(window.AuralisAudioService);
+          return;
+        }
+        if (Date.now() - t0 > 3000) {
+          resolve(null);
+          return;
+        }
+        setTimeout(intenta, 200);
+      };
+      intenta();
+    });
+  }
+
+  // Opcion C: al abrir la app, si ya hay una cancion activa, mostrar la
+  // notificacion multimedia inmediatamente en lugar de esperar a iniciar una cancion.
+  setTimeout(async () => {
+    const svc = await esperarAudioService();
+    if (currentTrack && svc) {
+      logDebug("INIT", "Restaurando notificacion al abrir app: track=" + currentTrack.id);
+      const isFav = esCancionFavorita(currentTrack);
+      svc.startAudioService(
+        currentTrack.nombre, currentTrack.artista, currentTrack.album || "",
+        currentTrack.portadaUrl || "", currentTrack.id, false, isFav);
+      if (isPlaying) {
+        svc.setAudioServicePlaying(true);
+        logDebug("INIT", "setAudioServicePlaying(true) al restaurar notificacion");
+      }
+      logDebug("INIT", "Notificacion restaurada al abrir app");
+    } else {
+      logDebug("INIT", "No hay cancion activa para notificacion al abrir: currentTrack=" + !!currentTrack + " AuralisAudioService=" + !!(svc || window.AuralisAudioService));
+    }
+  }, 800);
+} catch (err) {
+  logDebug("FATAL_INIT", "Error fatal durante la inicialización: " + (err.message || String(err)));
+  console.error("[Auralis] Error fatal durante la inicialización:", err);
+  try {
+    toast("Error al iniciar la aplicación");
+  } catch { /* toast puede no estar listo */ }
+}
+
+logDebug("INIT", "IIFE finalizado, app cargada en el WebView");
 
 })();

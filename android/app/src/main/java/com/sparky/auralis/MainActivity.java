@@ -135,29 +135,28 @@ public class MainActivity extends BridgeActivity {
                 | View.SYSTEM_UI_FLAG_FULLSCREEN);
         }
 
-        // Exponer interfaz a JavaScript para controlar el servicio de audio en primer plano
-        new Handler(Looper.getMainLooper()).post(() -> {
-            if (webView != null) {
-                webView.post(() -> {
-                    webView.addJavascriptInterface(new AudioServiceJsInterface(this), "AuralisAudioService");
-                    webView.addJavascriptInterface(new MediaSessionJsInterface(this), "AuralisMediaSession");
-                });
+        // Exponer interfaz a JavaScript para controlar el servicio de audio en primer plano.
+        // Registro síncrono: las interfaces deben estar disponibles antes de que el JavaScript
+        // del WebView empiece a ejecutarse, de lo contrario startAudioService() se omite y la
+        // notificación multimedia nunca aparece.
+        if (webView != null) {
+            webView.addJavascriptInterface(new AudioServiceJsInterface(this), "AuralisAudioService");
+            webView.addJavascriptInterface(new MediaSessionJsInterface(this), "AuralisMediaSession");
 
-                // Exponer información de versión a JavaScript
-                final String bundleId = obtenerBundleId();
-                final int versionCode = obtenerVersionCode();
-                final String versionName = obtenerVersionName();
+            // Exponer información de versión a JavaScript
+            final String bundleId = obtenerBundleId();
+            final int versionCode = obtenerVersionCode();
+            final String versionName = obtenerVersionName();
 
-                webView.evaluateJavascript(
-                    "window.AuralisBuildInfo = {" +
-                    "bundleId: '" + bundleId + "', " +
-                    "versionCode: " + versionCode + ", " +
-                    "versionName: '" + versionName + "', " +
-                    "cacheCleared: " + cacheInvalidated + "};",
-                    null
-                );
-            }
-        });
+            webView.evaluateJavascript(
+                "window.AuralisBuildInfo = {" +
+                "bundleId: '" + bundleId + "', " +
+                "versionCode: " + versionCode + ", " +
+                "versionName: '" + versionName + "', " +
+                "cacheCleared: " + cacheInvalidated + "};",
+                null
+            );
+        }
     }
 
     /**
@@ -551,6 +550,14 @@ public class MainActivity extends BridgeActivity {
         @JavascriptInterface
         public void setAudioServicePlaying(boolean playing) {
             activity.setAudioServicePlaying(playing);
+        }
+
+        @JavascriptInterface
+        public void setShuffleState(boolean shuffle) {
+            AudioPlaybackService svc = AudioPlaybackService.getInstance();
+            if (svc != null) {
+                svc.setShuffleState(shuffle);
+            }
         }
 
         @JavascriptInterface
