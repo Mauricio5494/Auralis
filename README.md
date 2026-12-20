@@ -3,8 +3,8 @@
 Reproductor de música para tu móvil. Escucha tus canciones, arma playlists, guarda tus favoritos y lleva el historial de lo que suena, todo guardado en el teléfono sin depender de internet.
 
 [![Android SDK](https://img.shields.io/badge/Android%20SDK-36-blue?logo=android)](https://developer.android.com)
-[![Versión](https://img.shields.io/badge/versión-v0.4b_4-E1289F)](https://github.com/Mauricio5494/Auralis)
-[![Build](https://img.shields.io/badge/build-44-black)](https://github.com/Mauricio5494/Auralis)
+[![Versión](https://img.shields.io/badge/versión-v0.5b-E1289F)](https://github.com/Mauricio5494/Auralis)
+[![Build](https://img.shields.io/badge/build-46-black)](https://github.com/Mauricio5494/Auralis)
 [![Ads = No](https://img.shields.io/badge/Ads-No-E1289F)](https://github.com/Mauricio5494/Auralis)
 
 ## Qué puedes hacer
@@ -53,6 +53,10 @@ Esta función es más que nada orientado a los Álbumes, si eres ese tipo de per
 
 Otra función es ponerle GIF's como portada a las Playlists, esto es más que nada por pura diversión aparte también le da una aire de personalidad adquirida a la app, si te gustan las canciones del género Metal, vas a buscar el logo de tu banda favorita como gif simplemente porque está animado y se ve mejor, es simplemente divertido así que, ¿por qué no agregarlo?, pensé.
 
+### Agregando notitas
+Algo más de diversión para esta app. Ahora puedes agregar notitas en las canciones, playlists y álbumes dandole tu toque personal, comentando lo que más te gusta o haciendo referencias a la obra en la que está basada, todo depende de tu imaginación.
+
+Para agregar una notita tienes que presionar en los 3 puntitos de una canción, elegir "Editar detalles" y abajo del todo habrá un campo de texto con un máximo de hasta 64 caracteres por notita, lo mismo aplica para Playlists y Álbumes.
 
 ---
 
