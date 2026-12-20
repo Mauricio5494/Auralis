@@ -1,6 +1,6 @@
 {
   "name": "auralis",
-  "version": "1.0.0",
+  "version": "0.5.0",
   "description": "",
   "main": "app.js",
   "scripts": {
@@ -17,6 +17,7 @@
     "@capacitor/cli": "9.1.1",
     "@capacitor/core": "9.1.1",
     "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/keyboard": "^9.0.0",
     "@capawesome/capacitor-file-picker": "^8.1.1"
   }
 }

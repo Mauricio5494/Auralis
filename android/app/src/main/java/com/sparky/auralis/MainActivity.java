@@ -212,24 +212,14 @@ public class MainActivity extends BridgeActivity {
     }
 
     /**
-     * Obtiene el bundle identifier desde el archivo bundle-id.json en assets.
+     * Obtiene el bundle identifier real de la aplicación desde el PackageManager.
+     * Así coincide con el applicationId de build.gradle (com.sparky.auralis).
      */
     private String obtenerBundleId() {
         try {
-            InputStream is = getAssets().open("public/bundle-id.json");
-            BufferedReader reader = new BufferedReader(new InputStreamReader(is));
-            StringBuilder json = new StringBuilder();
-            String line;
-            while ((line = reader.readLine()) != null) {
-                json.append(line);
-            }
-            reader.close();
-            is.close();
-
-            JSONObject obj = new JSONObject(json.toString());
-            return obj.optString("bundleId", "unknown");
+            return getPackageName();
         } catch (Exception e) {
-            Log.e(TAG, "Error leyendo bundle-id.json", e);
+            Log.e(TAG, "Error obteniendo package name", e);
             return "unknown";
         }
     }

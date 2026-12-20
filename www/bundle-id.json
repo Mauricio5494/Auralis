@@ -1,9 +1,9 @@
 {
-  "bundleId": "auralis-34bca8dfab944abc",
-  "generatedAt": "2026-12-16T07:25:20.040Z",
+  "bundleId": "auralis-a5a58bc3f1da3a87",
+  "generatedAt": "2026-12-20T06:41:39.055Z",
   "version": "1.0.0",
   "files": [
-    "app-v2.js:b2ac89677f26",
+    "app-v2.js:077da29d48d3",
     "auralis_delete.png:320caf6382d8",
     "auralis_edit_cover.png:e3be912c6ccc",
     "auralis_edit_name.png:231088f09ab1",
@@ -17,7 +17,7 @@
     "icono-home-reducido.png:a9067306001b",
     "icono-home.png:057ad633d92d",
     "icons.js:09b38b3d4a94",
-    "index.html:d46f8766b85e",
+    "index.html:117a3765888e",
     "linkedin.png:27ebacf816d4",
     "lupa.png:427533487c1d",
     "lupa.svg:26dea08ef2d7",
@@ -25,6 +25,6 @@
     "paypal.png:8dc97e9a7bc8",
     "pull-refresh-spinner.gif:a05ef08d2a67",
     "saf-fs.ts:8d39c70bbd06",
-    "sw.js:7e5e9d5d3bb3"
+    "sw.js:ab2bf930b986"
   ]
 }

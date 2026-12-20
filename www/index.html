@@ -103,7 +103,7 @@ svg {
   width: 100%;
   max-width: 480px;
   height: 100vh;
-  height: 100dvh;
+  height: 100%;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -113,6 +113,16 @@ svg {
   -webkit-user-select: none;
   user-select: none;
   -webkit-touch-callout: none;
+}
+
+/* Cuando el teclado está abierto y un modal tiene input enfocado,
+   se agrega esta clase al body para que el modal no quede tapado. */
+body.keyboard-open .modal.open {
+  align-items: flex-start;
+  padding-top: env(safe-area-inset-top, 0);
+  padding-bottom: env(safe-area-inset-bottom, 0);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
 }
 .app :is(input, textarea, [contenteditable="true"]) {
   -webkit-user-select: text;
@@ -618,6 +628,95 @@ body.drawer-open .scroll {
 }
 .cover-letra { margin: auto; }
 
+/* ===================== COVER FLIP (2 imágenes: carátula + artista) ===================== */
+.cover-flip {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--art, #5c28b5);
+  color: var(--ink, #fff);
+  font-weight: 750;
+  line-height: 1;
+  flex: none;
+  width: 100%;
+  transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+  cursor: pointer;
+}
+.cover-flip__face {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+  border-radius: 6px;
+  transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.cover-flip__face--front {
+  z-index: 2;
+  transform: rotateY(0deg);
+  background: var(--art, #5c28b5);
+}
+.cover-flip__face--back {
+  transform: rotateY(180deg);
+  background: var(--art, #5c28b5);
+}
+.cover-flip.flipped .cover-flip__face--front {
+  transform: rotateY(-180deg);
+}
+.cover-flip.flipped .cover-flip__face--back {
+  transform: rotateY(0deg);
+}
+.cover-flip__face img,
+img.lazy-cover {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  opacity: 1;
+  position: relative;
+  z-index: 1;
+}
+img.lazy-cover:not([src]) {
+  contain-intrinsic-size: 100px 100px;
+}
+.cover-placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-weight: 700;
+  font-size: 32px;
+  color: #fff;
+  z-index: 0;
+  pointer-events: none;
+}
+.cover-flip__face--front .cover-flip__label,
+.cover-flip__face--back .cover-flip__label {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 11px;
+  font-weight: 600;
+  color: rgba(255,255,255,0.9);
+  background: rgba(0,0,0,0.35);
+  padding: 2px 8px;
+  border-radius: 10px;
+  pointer-events: none;
+}
+.playlist-hero .cover-flip__face img {
+  object-fit: contain;
+}
+
 /* ===================== SECTIONS ===================== */
 .section { margin-top: 28px; min-width: 0; }
 .resultados-buscar { font-size: 15px; font-weight: 650; margin: 0 0 10px var(--edge); color: var(--fg-muted); }
@@ -707,10 +806,16 @@ body.drawer-open .scroll {
   gap: 12px;
   min-height: 56px;
 }
-.song-main .cover {
+.song-main .cover,
+.song-main .cover-flip {
   width: 48px; height: 48px;
   font-size: 22px;
   border-radius: 5px;
+  content-visibility: auto;
+  contain-intrinsic-size: 48px 48px;
+}
+.song-main .cover-flip__face img {
+  object-fit: cover;
 }
 .song-info { min-width: 0; flex: 1; }
 .song-name {
@@ -723,10 +828,63 @@ body.drawer-open .scroll {
   text-overflow: ellipsis;
 }
 .song-row.current .song-name { color: var(--accent); }
+.song-info.title-marquee-container {
+  overflow: hidden;
+  max-width: 100%;
+}
+.song-info.title-marquee-container .title-marquee,
+.mini .song-info.title-marquee-container .title-marquee {
+  display: inline-block;
+  max-width: 100%;
+  white-space: nowrap;
+  font-family: inherit;
+  font-weight: 600;
+  font-size: 15px;
+  line-height: 1.3;
+  animation: title-pingpong var(--marquee-dur, 20s) linear infinite;
+}
+.song-info.title-marquee-container .song-name,
+.mini .song-info.title-marquee-container .song-name {
+  display: inline-block;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  font-family: inherit;
+  font-weight: 600;
+  font-size: 15px;
+  line-height: 1.3;
+}
 .song-info .meta {
   margin-top: 3px;
   font-size: 12.5px;
   color: var(--fg-muted);
+}
+.song-nota {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--fg-dim);
+  font-style: italic;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.song-nota .nota-track {
+  display: inline-block;
+  animation: nota-marquee 9s linear infinite;
+}
+
+.song-nota .nota-track > span {
+  padding-right: 130px;
+}
+
+.now-player .song-nota .nota-track > span {
+  padding-right: 220px;
+}
+
+@keyframes nota-marquee {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
 }
 .meta {
   display: block;
@@ -915,11 +1073,17 @@ body.drawer-open .scroll {
   overflow: hidden;
   padding: 0 6px 6px 6px;
 }
-.tile .cover {
-  width: 80%;
+.tile .cover,
+.tile .cover-flip {
+  width: 100%;
   aspect-ratio: 1;
   font-size: 32px;
   margin-bottom: 6px;
+  content-visibility: auto;
+  contain-intrinsic-size: 150px 150px;
+}
+.tile .cover-flip__face img {
+  object-fit: cover;
 }
 .tile .name {
   white-space: nowrap;
@@ -939,6 +1103,15 @@ body.drawer-open .scroll {
   color: var(--fg-muted);
 }
 .tile .tags-chips { display: none; }
+.playlist-nota {
+  margin: 4px 0 0 0;
+  font-size: 11.5px;
+  color: var(--fg-dim);
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 
 /* ===================== PLAYLIST HERO (detalle full-bleed) ===================== */
 .playlist-hero {
@@ -950,10 +1123,13 @@ body.drawer-open .scroll {
   width: 100%;
   min-width: 0;
 }
-.playlist-hero .cover {
+.playlist-hero .cover,
+.playlist-hero .cover-flip {
   width: 128px; height: 128px;
   align-self: center;
   font-size: 48px;
+  content-visibility: auto;
+  contain-intrinsic-size: 128px 128px;
 }
 .playlist-hero .view-title { font-size: 26px; }
 .playlist-hero .meta { margin-top: 0; }
@@ -1842,6 +2018,24 @@ body.drawer-open .scroll {
 .now-player .now-track-info { flex: 1; min-width: 0; }
 .now-player .now-title { padding: 0; font-size: 23px; line-height: 1.22; font-weight: 750;
   overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.now-player .now-title.title-marquee-container {
+  display: block;
+  -webkit-line-clamp: unset;
+  overflow-wrap: normal;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.now-player .now-title .title-marquee {
+  display: inline-block;
+  animation: title-pingpong var(--marquee-dur, 20s) linear infinite;
+}
+@keyframes title-pingpong {
+  0%   { transform: translateX(0); }
+  25%  { transform: translateX(var(--marquee-dist, -100%)); }
+  45%  { transform: translateX(var(--marquee-dist, -100%)); }  /* pausa al final (izq → der) */
+  70%  { transform: translateX(0); }
+  90% { transform: translateX(0); }      /* pausa al volver (der → izq) */
+}
 .now-player .now-artist { color: #c1bbc2; font-size: 14px; line-height: 1.4;
   margin-top: 5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .now-player .now-fav[aria-pressed="true"], .now-player .now-controls button[aria-pressed="true"] { color: var(--accent); }
@@ -2154,6 +2348,10 @@ body.drawer-open .scroll {
         <label for="crearTags">Tags (opcional, separados por comas)</label>
         <input type="text" id="crearTags" placeholder="Ej. rock, años 90" maxlength="60">
       </div>
+      <div class="form-group">
+        <label for="crearNota">Notita (máx. 64 caracteres)</label>
+        <input type="text" id="crearNota" maxlength="64" placeholder="Ej. playlist para viajar">
+      </div>
       <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px;">
         <button class="btn-outline" id="btnCrearEntidadCancelar">Cancelar</button>
         <button class="btn" id="btnCrearEntidad">Crear</button>
@@ -2214,6 +2412,10 @@ body.drawer-open .scroll {
         <label for="modalEditarTags">Tags (separados por comas)</label>
         <input type="text" id="modalEditarTags" maxlength="200" placeholder="Ej. rock, años 90, favoritos">
       </div>
+      <div class="form-group">
+        <label for="modalEditarNota">Notita (máx. 64 caracteres)</label>
+        <input type="text" id="modalEditarNota" maxlength="64" placeholder="Ej. me gusta mucho esta versión">
+      </div>
       <div class="actions">
         <button class="btn-outline" id="modalEditarCancelar">Cancelar</button>
         <button class="btn" id="modalEditarGuardar">Guardar</button>
@@ -2228,6 +2430,10 @@ body.drawer-open .scroll {
       <div class="form-group">
         <label for="modalRenombrarNombre">Nuevo nombre</label>
         <input type="text" id="modalRenombrarNombre" maxlength="30" placeholder="Ej. Mis favoritos">
+      </div>
+      <div class="form-group">
+        <label for="modalRenombrarNota">Notita (máx. 64 caracteres)</label>
+        <input type="text" id="modalRenombrarNota" maxlength="64" placeholder="Ej. playlist para viajar">
       </div>
       <div class="actions">
         <button class="btn-outline" id="modalRenombrarCancelar">Cancelar</button>
@@ -2244,6 +2450,10 @@ body.drawer-open .scroll {
       <div class="form-group">
         <label for="modalEditarTagsInput">Tags</label>
         <input type="text" id="modalEditarTagsInput" maxlength="200" placeholder="Ej. rock, años 90, favoritos">
+      </div>
+      <div class="form-group">
+        <label for="modalEditarPlaylistNota">Notita (máx. 64 caracteres)</label>
+        <input type="text" id="modalEditarPlaylistNota" maxlength="64" placeholder="Ej. playlist para viajar">
       </div>
       <div class="actions">
         <button class="btn-outline" id="modalEditarTagsCancelar">Cancelar</button>

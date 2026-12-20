@@ -1,3 +1,47 @@
+# v0.5b
+
+[![Android SDK](https://img.shields.io/badge/Android%20SDK-36-blue?logo=android)](https://developer.android.com) [![Versión](https://img.shields.io/badge/versión-v0.5b-E1289F)](https://github.com/Mauricio5494/Auralis) [![Build](https://img.shields.io/badge/build-46-black)](https://github.com/Mauricio5494/Auralis) [![Ads = No](https://img.shields.io/badge/Ads-No-E1289F)](https://github.com/Mauricio5494/Auralis)
+
+## Novedades
+
+- Al tocar los tres puntitos de un álbum ahora aparece un botón para cambiar la carátula o la imagen del artista, con una vista previa de 150x150 pixeles de cada una.
+- Al volver a una pestaña ya visitada, las carátulas aparecen al instante sin volver a mostrar el placeholder ni recargar la imagen.
+- El cambio entre pestañas es inmediato; ya no hay que esperar segundos para que el contenido aparezca.
+- Ahora se pueden agregar "notitas" (notas cortas de hasta 64 caracteres) a canciones, playlists y álbumes. Se escriben al crear o editar cada uno y se muestran bajo el nombre en la lista y en el detalle.
+
+## Correcciones
+
+- **Antes:** al cambiar de pestaña la app tardaba varios segundos en mostrar el contenido y las carátulas se descargaban y volvían a cargar desde cero cada vez.
+  **Después:** el cambio de pestaña es casi instantáneo y las carátulas ya vistas se mantienen cargadas en memoria, por lo que aparecen al volver sin esperar.
+
+- **Antes:** para cambiar la carátula o la imagen del artista de un álbum había que presionar dos botones separados en el menú de tres puntitos.
+  **Después:** un solo botón abre una pantalla con las dos opciones y una vista previa de ambas imágenes, así es más claro qué se está editando.
+
+- **Antes:** al editar los detalles de una canción, playlist o álbum con el teclado abierto, el campo de texto quedaba tapado por el teclado y no se veía lo que se escribía.
+  **Después:** al aparecer el teclado, el panel del modal se reduce para que quepa sobre el teclado y el campo enfocado se desplaza al tercio superior de la pantalla, quedando siempre visible mientras se escribe.
+
+## Optimizaciones
+
+- Se eliminó del service worker el bundle viejo `app.js` que no se usaba, reduciendo la carga de trabajo en el CPU al iniciar la app.
+- Las canciones se buscan por un mapa de IDs (`cancionesPorId`) en lugar de recorrer todo el arreglo con `.find()`, y los favoritos se consultan con un conjunto de IDs (`favoritosIds`) en lugar de revisar lista por lista con `.some()`.
+- La base de datos ya no se lee entera en cada cambio de pantalla; `listarTodo()` guarda su resultado en memoria y se reutiliza hasta que algo se escribe en IndexedDB.
+- Cuando los datos clave no cambiaron entre acciones (`view`, `tab`, conteos, canción actual, reproduciendo), la app ya no reconstruye toda la pantalla con `innerHTML` ni vuelve a leer IndexedDB.
+- Las canciones ya no se guardan completas en la base de datos. Cuando se suben manualmente, el audio se escribe en el almacenamiento privado de la app y en IndexedDB solo se guarda su ruta; al escanear el teléfono o una carpeta configurada, se guarda solo el URI original del archivo y se lee bajo demanda al reproducir. Así la base de datos pesa mucho menos: en testeos con 60 canciones pasó de unos 1.94 GB a 56 MB, y la reproducción suena sin artefactos.
+- Trade-off: como el audio ya no vive en IndexedDB, cambiar de canción especialmente al hacer "zapping" es más lento porque hay que leer el archivo desde el almacenamiento cada vez. El tiempo de respuesta subió unos 0.6 segundos, pasando de cambiar al instante a esperar casi un segundo entero antes de que suene la canción elegida.
+
+# v0.4b-4_Hotfix
+
+[![Android SDK](https://img.shields.io/badge/Android%20SDK-36-blue?logo=android)](https://developer.android.com) [![Versión](https://img.shields.io/badge/versión-v0.4b_4_Hotfix-E1289F)](https://github.com/Mauricio5494/Auralis) [![Build](https://img.shields.io/badge/build-45-black)](https://github.com/Mauricio5494/Auralis) [![Ads = No](https://img.shields.io/badge/Ads-No-E1289F)](https://github.com/Mauricio5494/Auralis)
+
+## Novedades
+
+- La versión de la app ahora se lee directamente de la instalación en lugar de usar un valor fijo, así el número de versión se muestra correctamente en el menú y en el aviso de actualizaciones.
+
+## Correcciones
+
+- **Antes:** el menú swipe y el aviso de actualizaciones mostraban siempre la misma versión aunque se instalara una nueva.  
+  **Después:** la versión se lee de la instalación actual, así siempre se muestra la correcta.
+
 # v0.4b-4
 
 [![Android SDK](https://img.shields.io/badge/Android%20SDK-36-blue?logo=android)](https://developer.android.com) [![Versión](https://img.shields.io/badge/versión-v0.4b_4-E1289F)](https://github.com/Mauricio5494/Auralis) [![Build](https://img.shields.io/badge/build-44-black)](https://github.com/Mauricio5494/Auralis) [![Ads = No](https://img.shields.io/badge/Ads-No-E1289F)](https://github.com/Mauricio5494/Auralis)
@@ -8,13 +52,13 @@
 
 ## Correcciones
 
-- **Antes:** al volver desde una canción usando el botón atrás del teléfono, el gradiente de la pestaña de inicio no se movía y se quedaba en la pestaña anterior.  
+- **Antes:** al volver desde una canción usando el botón atrás del teléfono, el gradiente de la pestaña de inicio no se movía y se quedaba en la pestaña anterior.
   **Después:** el gradiente se desplaza hasta la pestaña correcta al regresar desde cualquier canción o vista interna.
-- **Antes:** al cambiar de canción varias veces seguidas rápido, la app se cerraba inesperadamente y había que volver a abrirla.  
+- **Antes:** al cambiar de canción varias veces seguidas rápido, la app se cerraba inesperadamente y había que volver a abrirla.
   **Después:** se pueden cambiar las canciones tan rápido como se quiera sin que la app se cierre.
-- **Antes:** se podían presionar botones de la app sin haber creado ningún usuario, lo que podía causar errores al usar funciones que requieren usuario.  
+- **Antes:** se podían presionar botones de la app sin haber creado ningún usuario, lo que podía causar errores al usar funciones que requieren usuario.
   **Después:** si no hay ningún usuario creado, al presionar cualquier botón aparece una advertencia invitando a crear uno antes de continuar.
-- **Antes:** al importar archivos se aceptaban videos (MP4) como si fueran canciones de audio.  
+- **Antes:** al importar archivos se aceptaban videos (MP4) como si fueran canciones de audio.
   **Después:** al importar canciones o escanear carpetas solo se aceptan archivos de audio válidos (mp3, flac, wav, ogg, m4a, aac); los videos y otros archivos no de audio son rechazados automáticamente.
 - **Antes:** al cambiar de canción varias veces seguidas rápido desde "Todos" o "Recientes", la app se cerraba inesperadamente y había que volver a abrirla.  
   **Después:** se pueden cambiar las canciones tan rápido como se quiera desde cualquier vista sin que la app se cierre.
