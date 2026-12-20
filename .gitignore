@@ -25,6 +25,7 @@ render.experimental.xml
 # Keystore files
 *.jks
 *.keystore
+!auralis-release.keystore
 
 # Google Services (e.g. APIs or Firebase)
 google-services.json
@@ -35,4 +36,3 @@ CONTEXTO_APP.md
 CODE_SUMMARY.md
 /android/.kotlin/sessions
 CHANGELOG.md
-android/app/build.gradle

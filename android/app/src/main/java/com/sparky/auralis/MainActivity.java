@@ -12,6 +12,7 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
+import android.view.KeyEvent;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
@@ -53,6 +54,10 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(com.sparky.auralis.saffs.SafFsPlugin.class);
         Log.d("Auralis", "Plugin SafFs registrado en initialPlugins");
         super.onCreate(savedInstanceState);
+
+        // Android 13+: el botón atrás por gestos se intercepta mediante onBackPressed()
+        // (enableOnBackInvokedCallback está deshabilitado en AndroidManifest.xml).
+        // No se usa OnBackInvokedDispatcher porque BridgeActivity de Capacitor no lo expone.
 
         // Habilitar depuración WebView para ver console.log en chrome://inspect
         android.webkit.WebView.setWebContentsDebuggingEnabled(true);
@@ -355,23 +360,50 @@ public class MainActivity extends BridgeActivity {
     }
 
     @Override
-    public void onBackPressed() {
-        // Delegar al JavaScript para manejar navegación interna
-        new Handler(Looper.getMainLooper()).post(() -> {
+    public boolean dispatchKeyEvent(KeyEvent event) {
+        if (event.getKeyCode() == KeyEvent.KEYCODE_BACK) {
             android.webkit.WebView webView = getBridge().getWebView();
             if (webView != null) {
                 webView.evaluateJavascript(
-                    "window.handleBackPress ? window.handleBackPress() : false",
-                    value -> {
-                        if ("false".equals(value)) {
-                            runOnUiThread(() -> MainActivity.super.onBackPressed());
-                        }
-                    }
+                    "if (typeof window.clickBackButton === 'function') { window.clickBackButton(); }",
+                    null
                 );
-            } else {
-                MainActivity.super.onBackPressed();
             }
-        });
+            Log.e("AuralisBack", "dispatchKeyEvent KEYCODE_BACK acción=" + event.getAction() + " consumido");
+            // Evento consumido en DOWN y UP: el sistema no recibe el evento y no minimiza.
+            return true;
+        }
+        return super.dispatchKeyEvent(event);
+    }
+
+    @Override
+    public boolean onKeyDown(int keyCode, KeyEvent event) {
+        if (keyCode == KeyEvent.KEYCODE_BACK) {
+            Log.e("AuralisBack", "onKeyDown KEYCODE_BACK consumido");
+            android.webkit.WebView webView = getBridge().getWebView();
+            if (webView != null) {
+                webView.evaluateJavascript(
+                    "if (typeof window.clickBackButton === 'function') { window.clickBackButton(); }",
+                    null
+                );
+            }
+            return true;
+        }
+        return super.onKeyDown(keyCode, event);
+    }
+
+    @Override
+    public void onBackPressed() {
+        // Botón atrás del SO: consumir siempre, nunca cerrar ni minimizar la app.
+        // La navegación interna la maneja window.clickBackButton desde JavaScript.
+        Log.e("AuralisBack", "onBackPressed: ejecutando clickBackButton, app no se cierra");
+        android.webkit.WebView webView = getBridge().getWebView();
+        if (webView != null) {
+            webView.evaluateJavascript(
+                "if (typeof window.clickBackButton === 'function') { window.clickBackButton(); }",
+                null
+            );
+        }
     }
 
     public static void sendJsCommand(final String command) {

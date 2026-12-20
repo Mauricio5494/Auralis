@@ -73,6 +73,9 @@
     fabCrearPlaylist: $("fabCrearPlaylist"),
     modalCrearEntidad: $("modalCrearEntidad"),
     modalUsers: $("modalUsers"),
+    modalSinUsuario: $("modalSinUsuario"),
+    btnSinUsuarioCerrar: $("btnSinUsuarioCerrar"),
+    btnSinUsuarioCrear: $("btnSinUsuarioCrear"),
     newUserName: $("newUserName"),
     btnCreateUser: $("btnCreateUser"),
     userList: $("userList"),
@@ -2087,17 +2090,19 @@ function aplicarSafeTopDesdeAndroid(insetTopForzado) {
 
   function back() {
     limpiarSeleccion();
-    if (view === "now") { view = nowReturn; restoreScroll = nowReturnScroll; render(); return; }
+    if (view === "now") { view = nowReturn; restoreScroll = nowReturnScroll; render(); updateGradientSelected(); return; }
     view = returnView;
     returnView = "home";
     if (view !== "playlist" && view !== "album") { playlistAbierta = null; }
     if (view !== "album") { albumAbierta = null; }
     render();
+    updateGradientSelected();
   }
 
   // ---------- Manejo del botón atrás del dispositivo ----------
   window.handleBackPress = function() {
-    // 0. Cerrar drawer de perfil si está abierto
+    try {
+      // 0. Cerrar drawer de perfil si está abierto
     if (drawerOpen) {
       cerrarDrawer();
       return true; // Consumido
@@ -2161,6 +2166,32 @@ function aplicarSafeTopDesdeAndroid(insetTopForzado) {
     albumAbierta = null;
     render();
     return true;
+    } catch (e) {
+      // Si algo falla (p. ej. IndexedDB aún no listo), consumir el evento
+      // para que Android no cierre la app ante un error de JavaScript.
+      console.error("[Auralis] handleBackPress falló:", e);
+      return true;
+    }
+  };
+
+  // Clic programático en el botón de atrás de la vista actual.
+  // Se invoca desde Android al presionar el botón atrás del SO.
+  window.clickBackButton = function() {
+    try {
+      const btn = document.querySelector('[data-back]');
+      if (btn) {
+        btn.click();
+        updateGradientSelected();
+        return;
+      }
+    } catch (e) {
+      console.error("[Auralis] clickBackButton falló:", e);
+    }
+    // Si no hay botón visible, usar la navegación interna como fallback
+    if (typeof window.handleBackPress === 'function') {
+      window.handleBackPress();
+      updateGradientSelected();
+    }
   };
 
   // Conectar el botón atrás de Android con el manejador interno
@@ -2195,53 +2226,63 @@ function aplicarSafeTopDesdeAndroid(insetTopForzado) {
     for (let i=a.length-1;i>0;i--) { const k=Math.floor(Math.random()*(i+1)); [a[i],a[k]]=[a[k],a[i]]; }
     return a;
   }
-  function start(id, ids) {
-    const s = getSong(id); if (!s) return;
-    const valid = [...new Set((ids?.length ? ids : canciones.map(x=>x.id)).filter(x=>getSong(x)))];
-    if (!valid.includes(id)) valid.unshift(id);
-    const p = playlists.find(x=>x.id===playlistAbierta);
-    // En la vista de playlist el orden ya está definido por playlistSongs() (sort/shuffle).
-    // Se asegura que la canción que se reproduce quede primero en la cola, respetando
-    // el orden mezclado del resto de canciones.
-    if (view === 'playlist') {
-      const idx = valid.indexOf(id);
-      if (idx > 0) { valid.splice(idx, 1); valid.unshift(id); }
-      playlistActiva = valid;
-    } else {
-      playlistActiva = playbackShuffle ? [id, ...shuffledIds(valid.filter(x=>x!==id))] : valid;
+  async function start(id, ids) {
+    try {
+      const s = getSong(id); if (!s) return;
+      const token = ++playbackToken;
+      const valid = [...new Set((ids?.length ? ids : canciones.map(x=>x.id)).filter(x=>getSong(x)))];
+      if (!valid.includes(id)) valid.unshift(id);
+      const p = playlists.find(x=>x.id===playlistAbierta);
+      // En la vista de playlist el orden ya está definido por playlistSongs() (sort/shuffle).
+      // Se asegura que la canción que se reproduce quede primero en la cola, respetando
+      // el orden mezclado del resto de canciones.
+      if (view === 'playlist') {
+        const idx = valid.indexOf(id);
+        if (idx > 0) { valid.splice(idx, 1); valid.unshift(id); }
+        playlistActiva = valid;
+      } else {
+        playlistActiva = playbackShuffle ? [id, ...shuffledIds(valid.filter(x=>x!==id))] : valid;
+      }
+      queueOriginal = [...playlistActiva];
+      playbackOrigin = view === 'playlist' && p ? {type:'Playlist',name:p.nombre}
+        : view === 'collection' ? {type:'Colección',name:collectionNames[lastCollection] || 'Todas las canciones'}
+        : view === 'album' ? {type:'Álbum',name:albumAbierta}
+        : {type:'Biblioteca',name:view==='home' && tab==='all' ? 'Todos' : 'Todas las canciones'};
+      await reproducirLocal(s, token);
+      if (token !== playbackToken) return;
+      recientesIds = recientesIds.filter(x => x !== id);
+      recientesIds.unshift(id); if (recientesIds.length > 5) recientesIds.pop();
+      render();
+    } catch (err) {
+      console.error("[Auralis] start() falló:", err);
     }
-    queueOriginal = [...playlistActiva];
-    playbackOrigin = view === 'playlist' && p ? {type:'Playlist',name:p.nombre}
-      : view === 'collection' ? {type:'Colección',name:collectionNames[lastCollection] || 'Todas las canciones'}
-      : view === 'album' ? {type:'Álbum',name:albumAbierta}
-      : {type:'Biblioteca',name:view==='home' && tab==='all' ? 'Todos' : 'Todas las canciones'};
-    reproducirLocal(s);
-    recientesIds = recientesIds.filter(x => x !== id);
-    recientesIds.unshift(id); if (recientesIds.length > 5) recientesIds.pop();
-    render();
   }
   function skip(delta, automatic = false) {
-    if (!currentTrack) return;
-    const lista = queueTracks(); if (!lista.length) return;
-    const i = lista.findIndex(t => t.id === currentTrack.id);
-    if (repeatMode === 'one' && automatic) {
-      // Repetición individual solo al terminar automáticamente: misma canción desde 0
-      el.audioPlayer.currentTime = 0;
-      el.audioPlayer.play().then(()=>{isPlaying=true; updateMini(); iniciarReloj();}).catch(()=>toast('No se pudo reproducir'));
-      return;
+    try {
+      if (!currentTrack) return;
+      const lista = queueTracks(); if (!lista.length) return;
+      const i = lista.findIndex(t => t.id === currentTrack.id);
+      if (repeatMode === 'one' && automatic) {
+        // Repetición individual solo al terminar automáticamente: misma canción desde 0
+        el.audioPlayer.currentTime = 0;
+        el.audioPlayer.play().then(()=>{isPlaying=true; updateMini(); iniciarReloj();}).catch(()=>toast('No se pudo reproducir'));
+        return;
+      }
+      const target = i < 0 ? (delta > 0 ? 0 : lista.length-1) : i+delta;
+      if (repeatMode === 'off' && target >= lista.length) {
+        // Fin de la cola sin repetición: detener realmente, no simular pausa con audio encendido
+        detenerAudio();
+        return;
+      }
+      if (repeatMode === 'off' && target < 0) {
+        // No hay canción anterior en modo sin repetición: quedarse en la actual
+        return;
+      }
+      const next = lista[(target+lista.length)%lista.length];
+      if (next) reproducirLocal(next);
+    } catch (err) {
+      console.error("[Auralis] skip() falló:", err);
     }
-    const target = i < 0 ? (delta > 0 ? 0 : lista.length-1) : i+delta;
-    if (repeatMode === 'off' && target >= lista.length) {
-      // Fin de la cola sin repetición: detener realmente, no simular pausa con audio encendido
-      detenerAudio();
-      return;
-    }
-    if (repeatMode === 'off' && target < 0) {
-      // No hay canción anterior en modo sin repetición: quedarse en la actual
-      return;
-    }
-    const next = lista[(target+lista.length)%lista.length];
-    if (next) reproducirLocal(next);
   }
   function togglePlaybackShuffle() {
     if (!currentTrack) return;
@@ -2319,22 +2360,28 @@ function aplicarSafeTopDesdeAndroid(insetTopForzado) {
     });
   }
 
-  async function reproducirLocal(cancion) {
+  async function reproducirLocal(cancion, tokenExterno) {
     if (!dbLista) { toast("Base de datos no lista"); return; }
-    const token = ++playbackToken;
-    isPlaying = false;
-    el.audioPlayer.pause();
-    cancelarReloj();
-    if (audioUrlActual) { URL.revokeObjectURL(audioUrlActual); audioUrlActual = null; }
+    const token = tokenExterno || ++playbackToken;
 
-    // Obtener Blob desde IndexedDB si no está en caché
+    // Obtener Blob desde IndexedDB si no está en caché (sin tocar el reproductor aún).
+    // Esto permite que un cambio rápido de canción cante esta llamada antes de modificar el estado global.
     const cached = audioUrlPreload && Number(el.audioPreload.dataset.cancionId) === cancion.id;
     let blob = cached ? null : await obtenerBlobCancion(cancion.id);
-    // Si cached es true, no necesitamos blob (usamos audioUrlPreload directamente)
+
+    // Si otro reproducirLocal comenzó mientras esperábamos el blob, abortar antes de tocar el audio player.
+    if (token !== playbackToken) return;
+
     if (!cached && !blob) { toast("No se encontró el archivo de audio"); return; }
     const url = cached ? audioUrlPreload : URL.createObjectURL(blob);
     if (cached) audioUrlPreload = null;
     clearPreload();
+
+    // Ahora somos la llamada activa: modificar el estado del reproductor de forma segura.
+    isPlaying = false;
+    el.audioPlayer.pause();
+    cancelarReloj();
+    if (audioUrlActual) { URL.revokeObjectURL(audioUrlActual); audioUrlActual = null; }
     audioUrlActual = url;
     el.audioPlayer.src = url;
 
@@ -2636,7 +2683,7 @@ function aplicarSafeTopDesdeAndroid(insetTopForzado) {
     if (!files.length) return;
     const audioExtensions = /\.(mp3|flac|wav|ogg|m4a|aac)$/i;
     const audioFiles = files.filter(f =>
-      f.type.startsWith("audio/") || audioExtensions.test(f.name)
+      f.type.startsWith("audio/") && audioExtensions.test(f.name)
     );
     let ok = 0, fail = 0;
     for (const file of audioFiles) {
@@ -2673,7 +2720,7 @@ function aplicarSafeTopDesdeAndroid(insetTopForzado) {
     if (!files.length) return;
     const audioExtensions = /\.(mp3|flac|wav|ogg|m4a|aac)$/i;
     const audioFiles = files.filter(f =>
-      f.type.startsWith("audio/") || audioExtensions.test(f.name)
+      f.type.startsWith("audio/") && audioExtensions.test(f.name)
     );
     let ok = 0, fail = 0;
     actualizarBarraEscaneo(true, 0, "Importando canciones…");
@@ -2753,6 +2800,7 @@ function aplicarSafeTopDesdeAndroid(insetTopForzado) {
   // Construye los datos de canción a partir de un archivo de audio
   async function construirDatosCancion(file) {
     const dur = await obtenerDuracion(file);
+    if (!dur || dur <= 0) throw new Error("No es un archivo de audio válido");
     const meta = await leerMetadatosArchivo(file) || {};
     return {
       nombre: meta.title ? meta.title : file.name.replace(/\.[^/.]+$/, ""),
@@ -3971,6 +4019,7 @@ function aplicarSafeTopDesdeAndroid(insetTopForzado) {
     b.addEventListener("click", async (e) => {
       e.stopPropagation();
       cerrarPlaylistDetalle();
+      if (!requiereUsuario()) return;
       if (b === el.navInicio) { limpiarSeleccion(); view = "home"; tab = "all"; render(); }
       else if (b === el.navOperaciones) {
         el.modalOperaciones.classList.add("open");
@@ -4074,7 +4123,19 @@ function aplicarSafeTopDesdeAndroid(insetTopForzado) {
   updateGradientSelected();
 
   // Click delegación en screen
+  // Verifica que exista al menos un usuario antes de permitir cualquier acción.
+  // Si no hay usuario, muestra un modal de advertencia y bloquea la acción.
+  function requiereUsuario() {
+    if (!dbLista) return true; // BD aún no lista: no se puede verificar
+    if (currentUser) return true; // Ya hay usuario activo
+    el.modalSinUsuario.classList.add("open");
+    return false;
+  }
+
   async function handleAction(e) {
+    // No verificar dentro de los modales de usuario ni del modal de advertencia
+    if (e.target.closest("#modalSinUsuario") || e.target.closest("#modalUsers")) return;
+    if (!requiereUsuario()) return;
     // Pin de playlist: puede estar dentro del botón tile (como span), así que
     // hay que comprobarlo antes del closest("button") para no confundirlo con data-playlist.
     const pin = e.target.closest("[data-playlist-pin]");
@@ -4171,7 +4232,7 @@ function aplicarSafeTopDesdeAndroid(insetTopForzado) {
         : view === "collection" ? collection(lastCollection).map(s => s.id)
         : view === "album" ? canciones.filter(s => s.album === albumAbierta).map(s => s.id)
         : canciones.map(s => s.id);
-      return start(+d.play, ids);
+      return await start(+d.play, ids);
     }
     if (d.more) {
       if (modoSeleccion) return;
@@ -4250,13 +4311,13 @@ function aplicarSafeTopDesdeAndroid(insetTopForzado) {
     if (d.songDelete) { closeSheet(); return eliminarCancionLocal(+d.songDelete); }
     if ("playlistPlay" in d) {
       const ids = playlistSongs().map(s => s.id);
-      if (ids.length) start(ids[0], ids);
+      if (ids.length) await start(ids[0], ids);
       return;
     }
     if ("albumPlay" in d) {
       const ids = canciones.filter(s => s.album === albumAbierta).map(s => s.id);
       const first = shuffle ? ids[Math.floor(Math.random()*ids.length)] : ids[0];
-      if (ids.length) start(first, ids);
+      if (ids.length) await start(first, ids);
       return;
     }
     if ("prev" in d) return skip(-1);
@@ -4346,6 +4407,18 @@ function aplicarSafeTopDesdeAndroid(insetTopForzado) {
   on(el.btnCreateUser, "click", async () => await crearUsuario(el.newUserName.value));
   on(el.modalUsers, "click", (e) => {
     if (e.target === el.modalUsers) el.modalUsers.classList.remove("open");
+  });
+
+  // Modal advertencia: no hay usuario creado
+  on(el.btnSinUsuarioCerrar, "click", () => {
+    el.modalSinUsuario.classList.remove("open");
+  });
+  on(el.btnSinUsuarioCrear, "click", () => {
+    el.modalSinUsuario.classList.remove("open");
+    el.modalUsers.classList.add("open");
+  });
+  on(el.modalSinUsuario, "click", (e) => {
+    if (e.target === el.modalSinUsuario) el.modalSinUsuario.classList.remove("open");
   });
 
   // Subida de archivos
