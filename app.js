@@ -115,9 +115,10 @@
   // ---------- IndexedDB ----------
   function openDB() {
     return new Promise((resolve, reject) => {
-      const request = indexedDB.open("AuralisDB", 5);
+      const request = indexedDB.open("AuralisDB", 10);
       request.onupgradeneeded = (event) => {
         const database = event.target.result;
+        const tx = event.target.transaction;
         if (!database.objectStoreNames.contains("usuarios")) {
           const store = database.createObjectStore("usuarios", { keyPath: "id", autoIncrement: true });
           store.createIndex("nombre", "nombre", { unique: false });
@@ -127,10 +128,23 @@
           store.createIndex("tipo", "tipo", { unique: false });
         }
         if (!database.objectStoreNames.contains("reproducciones")) {
-          database.createObjectStore("reproducciones", { keyPath: "id", autoIncrement: true });
+          const store = database.createObjectStore("reproducciones", { keyPath: "id", autoIncrement: true });
+          store.createIndex("usuarioId", "usuarioId", { unique: false });
+        } else {
+          const store = tx.objectStore("reproducciones");
+          if (!store.indexNames.contains("usuarioId")) store.createIndex("usuarioId", "usuarioId", { unique: false });
         }
         if (!database.objectStoreNames.contains("favoritos")) {
-          database.createObjectStore("favoritos", { keyPath: "id", autoIncrement: true });
+          const store = database.createObjectStore("favoritos", { keyPath: "id", autoIncrement: true });
+          store.createIndex("usuarioId", "usuarioId", { unique: false });
+        } else {
+          const store = tx.objectStore("favoritos");
+          if (!store.indexNames.contains("usuarioId")) store.createIndex("usuarioId", "usuarioId", { unique: false });
+        }
+        if (!database.objectStoreNames.contains("favoritosPlaylists")) {
+          const store = database.createObjectStore("favoritosPlaylists", { keyPath: "id", autoIncrement: true });
+          store.createIndex("usuarioId", "usuarioId", { unique: false });
+          store.createIndex("playlistId", "playlistId", { unique: false });
         }
       };
       request.onsuccess = () => resolve(request.result);
