@@ -51,12 +51,31 @@ Cuando suena una canción aparece una notificación con la portada, el título, 
 ### Cambiado portadas.
 Esta función es más que nada orientado a los Álbumes, si eres ese tipo de persona que le gusta tener todo organizado por realidad de la canción, con su propio álbum, artista, nombre, etc... entonces creo que te puede llegar a gustar esto. Como sabrás todas las canciones por lógica comparten una carátula, esta carátula viene a ser la del álbum a la que pertenecen entonces con eso en mente, si metes muchas canciones dentro de un álbum y le cambias la carátula/portada al álbum, todas las canciones dentro toman la carátula/portada de dicho álbum evitando tener que ponerle la misma imagen a todas las canciones por igual.
 
+<p align="center">
+  <img src="/screenshots/Screenshot_20261220_163454_Auralis.jpg" width="250" alt="Auralis álbum caratula">
+  <img src="/screenshots/Screenshot_20261220_163519_Auralis.jpg" width="250" alt="Auralis álbum caratula">
+  <img src="/screenshots/Screenshot_20261220_163539_Auralis.jpg" width="250" alt="Auralis álbum caratula">
+</p>
+
 Otra función es ponerle GIF's como portada a las Playlists, esto es más que nada por pura diversión aparte también le da una aire de personalidad adquirida a la app, si te gustan las canciones del género Metal, vas a buscar el logo de tu banda favorita como gif simplemente porque está animado y se ve mejor, es simplemente divertido así que, ¿por qué no agregarlo?, pensé.
 
 ### Agregando notitas
 Algo más de diversión para esta app. Ahora puedes agregar notitas en las canciones, playlists y álbumes dandole tu toque personal, comentando lo que más te gusta o haciendo referencias a la obra en la que está basada, todo depende de tu imaginación.
 
 Para agregar una notita tienes que presionar en los 3 puntitos de una canción, elegir "Editar detalles" y abajo del todo habrá un campo de texto con un máximo de hasta 64 caracteres por notita, lo mismo aplica para Playlists y Álbumes.
+
+<p align="center">
+  <img src="/screenshots/Screenshot_20261220_161756_Auralis.jpg" width="450" alt="Auralis notita playlist">
+  <img src="/screenshots/Screenshot_20261220_162324_Auralis.jpg" width="460" alt="Auralis notita playlist">
+  <img src="/screenshots/Screenshot_20261220_162001_Auralis.jpg" width="350" alt="Auralis notita cancion">
+</p>
+
+## Otras Screenshots
+
+<p>
+  <img src="screenshots/Screenshot_20261220_164026_Auralis.jpg" width="250" alt="pantalla principal de Auralis, tab 'Todos'">
+  <img src="screenshots/screenwriter_temp_1797795569129.jpg" width="250" alt="pantalla principal de Auralis, tab 'Todos'">
+</p>
 
 ---
 
