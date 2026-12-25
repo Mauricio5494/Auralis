@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="120" height="120">
+  <rect width="512" height="512" rx="34" fill="#fff"/>
+  <path d="M112 56h220l68 68v332H112z" fill="#fff" stroke="#111" stroke-width="6"/>
+  <path d="M332 56v68h68" fill="none" stroke="#111" stroke-width="6"/>
+  <text x="256" y="158" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="34" font-weight="800" letter-spacing="1" fill="#111">CANCION</text>
+  <path d="M146 178h220" stroke="#111" stroke-width="4"/>
+  <g fill="#111">
+    <rect x="151" y="272" width="12" height="44" rx="6"/>
+    <rect x="174" y="250" width="12" height="88" rx="6"/>
+    <rect x="197" y="230" width="12" height="128" rx="6"/>
+    <rect x="220" y="260" width="12" height="68" rx="6"/>
+    <rect x="243" y="242" width="12" height="104" rx="6"/>
+    <rect x="266" y="222" width="12" height="144" rx="6"/>
+    <rect x="289" y="258" width="12" height="72" rx="6"/>
+    <rect x="312" y="236" width="12" height="116" rx="6"/>
+    <rect x="335" y="266" width="12" height="56" rx="6"/>
+    <rect x="358" y="278" width="12" height="32" rx="6"/>
+  </g>
+  <path d="M148 390h216" stroke="#111" stroke-width="4" stroke-linecap="round"/>
+  <text x="256" y="425" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" letter-spacing="3" fill="#111">.WAV  •  03:42</text>
+  <g fill="none" stroke="#808080" stroke-width="13" stroke-linecap="round">
+    <path d="M145 205l222 169"/>
+    <path d="M367 205L145 374"/>
+  </g>
+  <g transform="rotate(-12 256 289)">
+    <rect x="139" y="262" width="234" height="54" rx="5" fill="#fff" stroke="#808080" stroke-width="5"/>
+    <text x="256" y="299" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="32" font-weight="900" letter-spacing="2" fill="#808080">BORRADO</text>
+  </g>
+</svg>

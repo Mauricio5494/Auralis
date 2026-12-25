@@ -36,3 +36,11 @@ CONTEXTO_APP.md
 CODE_SUMMARY.md
 /android/.kotlin/sessions
 CHANGELOG.md
+node_modules/xmlbuilder/perf/basic/escaping.coffee
+*.coffee
+*.coffee
+/node_modules
+/graphify-out
+/node_modules
+/node_modules/@types
+/node_modules/@types/fs-extra

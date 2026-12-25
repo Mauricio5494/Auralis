@@ -7,21 +7,10 @@
 <title>Auralis</title>
 <script>
   // Detección de dispositivos Huawei (EMUI / HarmonyOS) para evitar problemas
-  // de renderizado en pantalla completa y safe-area-inset en su WebView.
+  // de renderizado en su WebView.
   function esDispositivoHuawei() {
     const ua = navigator.userAgent || "";
     return /Huawei|HONOR|honeymate/i.test(ua);
-  }
-
-  // Pantalla completa: aplicar clase para activar el handler de márgenes del sistema
-  // leídos dinámicamente desde Android (evita espacio blanco con notificaciones o teclado).
-  // En dispositivos Huawei se omite para evitar crashes al iniciar en EMUI 12.
-  try {
-    if (!esDispositivoHuawei()) {
-      document.documentElement.classList.add('fullscreen-device');
-    }
-  } catch (e) {
-    // Si falla en algún WebView, la app sigue funcionando sin la clase.
   }
 </script>
 <script src="https://www.paypal.com/sdk/js?client-id=BAAxVbFIXVh-pAnOJjTq9H7xfjV7kgN1JUlSEaCdsB3gI-xwVxwR21ae4g6YoxNaDtkyAN7slPuE&components=hosted-buttons&disable-funding=venmo&currency=USD"></script>
@@ -169,7 +158,7 @@ body.keyboard-open .modal.open {
   overflow-y: auto;
   overflow-x: hidden;
   flex: 1;
-  padding: 0 0 18px;
+  padding: 30px 0 18px;
   scrollbar-width: none;
   overscroll-behavior: contain;
 }
@@ -391,11 +380,28 @@ body.drawer-open .scroll {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 12px var(--edge) 14px;
-  z-index: 5;
+  padding: 17px var(--edge) 14px;
+  position: sticky;
+  top: 0;
+  z-index: 50;
   background: var(--bg);
+  border-bottom: 1px solid var(--border);
 }
 .home-header[hidden] { display: none !important; }
+
+/* Rellena el hueco superior (safe-top + 18px) con un gradiente artificial
+   para que no se vea como un espacio vacío entre el borde y el header. */
+.home-header::after {
+  content: "";
+  position: absolute;
+  top: calc(-1 * (var(--safe-top) + 18px));
+  left: 0;
+  right: 0;
+  height: calc(var(--safe-top) + 18px);
+  background: linear-gradient(180deg, var(--accent), var(--bg));
+  z-index: -1;
+  pointer-events: none;
+}
 
 .avatar {
   height: 34px; width: 34px;
@@ -433,7 +439,7 @@ body.drawer-open .scroll {
   --duration: 550ms;
   --ease: cubic-bezier(.25, .8, .25, 1);
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: var(--gap);
 }
 
@@ -540,6 +546,73 @@ body.drawer-open .scroll {
   color: var(--fg);
 }
 
+/* ===================== GÉNEROS (flairs) ===================== */
+.genre-chips {
+  display: flex;
+  gap: 6px;
+  margin-top: 6px;
+}
+.genre-flair {
+  background: var(--accent);
+  border-radius: 10px;
+  padding: 2px 8px;
+  font-size: 10px;
+  color: #fff;
+  white-space: nowrap;
+  font-weight: 600;
+}
+.genre-more {
+  background: #3a3a3a;
+  border: 1px solid var(--border);
+  color: var(--fg-muted);
+}
+.meta-badges {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+  flex-wrap: wrap;
+}
+
+.lista-item {
+  display: block;
+  width: 100%;
+  padding: 10px 16px;
+  margin: 4px 0;
+  background: #2a2a2a;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--fg);
+  text-align: left;
+  cursor: pointer;
+  font-size: 14px;
+  transition: background 0.2s;
+}
+
+.lista-item:hover {
+  background: var(--bg-hover);
+  border-color: var(--accent);
+}
+
+.lista-item:active {
+  background: var(--accent);
+  color: #fff;
+}
+
+.temblor {
+  animation: temblor 0.5s ease-in-out;
+}
+
+.borde-rojo {
+  border: 2px solid #e53935 !important;
+  box-shadow: 0 0 8px rgba(229, 57, 53, 0.4);
+}
+
+@keyframes temblor {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
+}
+
 /* ===================== VISTA BUSCAR ===================== */
 .buscar-hint {
   font-size: 12px;
@@ -550,6 +623,7 @@ body.drawer-open .scroll {
 
 /* ===================== SCREEN / CONTENT AREA ===================== */
 .screen { padding-top: 0; transition: opacity var(--transition), transform var(--transition); }
+.screen.is-home { padding-top: 12px; }
 .screen[hidden] { display: none !important; }
 .screen.view-exiting { opacity: 0; transform: translateY(6px); pointer-events: none; }
 
@@ -926,6 +1000,14 @@ img.lazy-cover:not([src]) {
 .song-select.activa { color: var(--accent); }
 .song-row.seleccionada { background: rgba(225, 40, 159, 0.10); }
 .song-row.seleccionada .song-select { color: var(--accent); }
+.tile.seleccionada .song-select.activa {
+  background: var(--accent);
+  color: #fff;
+  border-radius: 50%;
+  width: 28px;
+  height: 28px;
+  font-size: 14px;
+}
 
 .song-fav {
   width: 42px; height: 48px;
@@ -988,10 +1070,10 @@ img.lazy-cover:not([src]) {
 /* Nav de edición masiva (slide-left) */
 .bottom-nav-edit {
   position: absolute;
-  inset: 0;
+  bottom: 0; left: 0; right: 0;
+  height: var(--nav-h);
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  height: var(--nav-h);
   align-items: center;
   padding: 3px 6px 4px;
   background: linear-gradient(0deg, #000 60%, rgba(0,0,0,.94) 85%, transparent);
@@ -999,7 +1081,6 @@ img.lazy-cover:not([src]) {
   transform: translateX(100%);
   transition: transform var(--transition);
 }
-.app.seleccionando .bottom-nav { transform: translateX(-100%); }
 .app.seleccionando .bottom-nav-edit { transform: translateX(0); }
 .nav-edit-item {
   display: flex; flex-direction: column;
@@ -1302,6 +1383,8 @@ img.lazy-cover:not([src]) {
   height: var(--nav-h);
   align-items: center;
   padding: 3px 6px 4px;
+  transform: translateX(0);
+  transition: transform var(--transition);
 }
 .nav-item {
   display: flex;
@@ -1953,7 +2036,7 @@ img.lazy-cover:not([src]) {
 /* Indicador visual del tema activo en el drawer */
 .tema-check {
   font-weight: 800;
-  margin-left: auto;
+  margin-left: 6px;
   opacity: 0;
   transition: opacity 0.15s;
 }
@@ -1999,11 +2082,11 @@ img.lazy-cover:not([src]) {
 .sheet-divider { height: 1px; background: #414141; margin: 6px 0; }
 /* Reproductor expandido. No modifica las portadas de la biblioteca. */
 .app.is-now .bottom-dock { display: none; }
-.app.is-now .scroll { padding-bottom: 0; background: #101010; }
+.app.is-now .scroll { padding-top: 0; padding-bottom: 0; background: #101010; }
 .app.is-now .screen { padding-top: 0; min-height: 100%; }
 .app.is-now .toast { bottom: calc(20px + var(--safe-bottom)); }
 .now-player { --now-tint: #50214f; min-height: 100%; display: flex; flex-direction: column;
-  gap: 18px; padding: max(var(--safe-top), var(--samsung-status-bar-height, 0px)) 24px calc(20px + var(--safe-bottom));
+  gap: 18px; padding: max(50px, var(--safe-top), var(--samsung-status-bar-height, 0px)) 24px calc(20px + var(--safe-bottom));
   background: linear-gradient(180deg, var(--now-tint) 0%, #171217 65%, #101010 100%); }
 .now-player .now-top { display: grid; grid-template-columns: 44px minmax(0,1fr) 44px;
   gap: 8px; align-items: center; text-align: center; }
@@ -2169,15 +2252,15 @@ img.lazy-cover:not([src]) {
   <div class="scroll" id="scroll">
     <!-- HOME HEADER: avatar + tabs -->
     <header class="home-header" id="homeHeader">
-      <button class="avatar" id="profile" aria-label="Menú y perfil de usuario"></button>
+      <button class="avatar" id="profile" aria-label="Menú y perfil de usuario" data-i18n-aria="verPerfil"></button>
       <div class="tabs" role="tablist" aria-label="Vistas de Inicio">
         <div class="gradient-group">
-          <button class="tab gradient-button" role="tab" data-tab="all" aria-selected="true" id="tabTodos" style="--index: 0">Todos</button>
-          <button class="tab gradient-button" role="tab" data-tab="music" aria-selected="false" id="tabMusica" style="--index: 1">Música</button>
-          <button class="tab gradient-button" role="tab" data-tab="playlists" aria-selected="false" id="tabPlaylists" style="--index: 2">Playlists</button>
-          <button class="tab gradient-button" role="tab" data-tab="albums" aria-selected="false" id="tabAlbums" style="--index: 3">Albums</button>
+          <button class="tab gradient-button" role="tab" data-tab="all" aria-selected="true" id="tabTodos" style="--index: 0" data-i18n="todos">Todos</button>
+          <button class="tab gradient-button" role="tab" data-tab="music" aria-selected="false" id="tabMusica" style="--index: 1" data-i18n="musica">Música</button>
+          <button class="tab gradient-button" role="tab" data-tab="playlists" aria-selected="false" id="tabPlaylists" style="--index: 2" data-i18n="playlists">Playlists</button>
+          <button class="tab gradient-button" role="tab" data-tab="albums" aria-selected="false" id="tabAlbums" style="--index: 3" data-i18n="albumes">Albums</button>
+          <button class="tab gradient-button" role="tab" id="btnBuscar" aria-label="Buscar" style="--index: 4" data-i18n-aria="buscar"><img src="lupa.svg" alt="Buscar" style="width:24px;height:24px;display:block;"></button>
         </div>
-        <button class="tab" role="tab" data-action="buscar" id="btnBuscar" aria-label="Buscar"><img src="lupa.svg" alt="Buscar" style="width:24px;height:24px;display:block;"></button>
       </div>
     </header>
 
@@ -2187,7 +2270,7 @@ img.lazy-cover:not([src]) {
 
   <!-- BARRA DE ESCANEO (sutil, no bloqueante) -->
   <div id="barraEscaneo">
-    <div id="textoEscaneo">Escaneando biblioteca…</div>
+    <div id="textoEscaneo" data-i18n="actualizandoBiblioteca">Escaneando biblioteca…</div>
     <div id="barraProgreso"></div>
   </div>
 
@@ -2200,40 +2283,44 @@ img.lazy-cover:not([src]) {
       <div class="mini-progress" aria-hidden="true"><span id="progress"></span></div>
     </div>
     <nav class="bottom-nav" aria-label="Navegación principal">
-      <button class="nav-item active" data-nav="home" id="navInicio" aria-current="page">
+      <button class="nav-item active" data-nav="home" id="navInicio" aria-current="page" data-i18n="inicio">
         <img id="iconInicio" alt="Inicio" style="width:24px;height:24px;display:block;">Inicio
       </button>
-      <button class="nav-item" data-nav="operaciones" id="navOperaciones">
+      <button class="nav-item" data-nav="operaciones" id="navOperaciones" data-i18n="operaciones">
         <svg id="iconOperaciones" alt="Operaciones" viewBox="0 0 24 24" width="24" height="24" style="display:block;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
         Operaciones
       </button>
-      <button class="nav-item" data-nav="library" id="navBiblioteca">
+      <button class="nav-item" data-nav="library" id="navBiblioteca" data-i18n="biblioteca">
         <img id="iconBiblioteca" alt="Tu biblioteca" style="width:24px;height:24px;display:block;">Tu biblioteca
       </button>
-      <button class="nav-item" data-nav="create" id="navCrear">
+      <button class="nav-item" data-nav="create" id="navCrear" data-i18n="crear">
         <img id="iconCrear" alt="Crear" style="width:24px;height:24px;display:block;">Crear
       </button>
     </nav>
     <nav class="bottom-nav-edit" aria-label="Acciones de selección">
       <button class="nav-edit-item" id="btnEditFav" data-edit-fav aria-label="Favoritos de la selección">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8Z" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"/></svg>
-        <span>Favoritos</span>
+        <span data-i18n="favoritos">Favoritos</span>
       </button>
-      <button class="nav-edit-item" data-edit-detalles aria-label="Editar álbum, artista y tags">
+      <button class="nav-edit-item" data-edit-detalles aria-label="Editar álbum, artista y tags" data-i18n-aria="editarTags">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"/></svg>
-        <span>Editar</span>
+        <span data-i18n="editar">Editar</span>
       </button>
-      <button class="nav-edit-item" id="btnEditPlaylist" data-edit-playlist aria-label="Agregar selección a una playlist" style="display:none;">
+      <button class="nav-edit-item" id="btnEditPlaylist" data-edit-playlist aria-label="Agregar selección a una playlist" style="display:none;" data-i18n-aria="agregarAUnaPlaylist">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h7m7-2v8m-4-4h8" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"/></svg>
-        <span>Playlist</span>
+        <span data-i18n="playlist">Playlist</span>
       </button>
-      <button class="nav-edit-item" data-edit-eliminar aria-label="Eliminar canciones seleccionadas" style="color:#ef4444;">
+      <button class="nav-edit-item" data-edit-eliminar aria-label="Eliminar canciones seleccionadas" style="color:#ef4444;" data-i18n-aria="eliminar">
         <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="3 6 5 6 21 6" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"/></svg>
-        <span>Eliminar</span>
+        <span data-i18n="eliminar">Eliminar</span>
       </button>
-      <button class="nav-edit-item" data-edit-cancelar aria-label="Listo selección">
+      <button class="nav-edit-item" id="btnEditQuitarPlaylist" data-edit-quitar-playlist aria-label="Quitar de esta playlist" data-i18n-aria="quitarDeEstaPlaylist" style="display:none;">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h7m7-2v8m-4-4h8" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"/></svg>
+        <span data-i18n="quitarDePlaylist">Quitar de playlist</span>
+      </button>
+      <button class="nav-edit-item" data-edit-cancelar aria-label="Listo selección" data-i18n-aria="listo">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6L9 17l-5-5" style="fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round"/></svg>
-        <span>Listo</span>
+        <span data-i18n="listo">Listo</span>
       </button>
     </nav>
   </div>
@@ -2243,7 +2330,7 @@ img.lazy-cover:not([src]) {
     <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
       <div class="sheet-head">
         <h2 id="sheetTitle"></h2>
-        <button class="mini-control" id="closeSheet" aria-label="Cerrar">
+        <button class="mini-control" id="closeSheet" aria-label="Cerrar" data-i18n-aria="cerrar">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
         </button>
       </div>
@@ -2255,10 +2342,10 @@ img.lazy-cover:not([src]) {
   <div id="modalOperaciones" class="modal-sheet" role="dialog" aria-modal="true" aria-label="Operaciones">
     <div class="modal-sheet-panel">
       <div class="modal-sheet-head">
-        <h3>Operaciones</h3>
+        <h3 data-i18n="operaciones">Operaciones</h3>
       </div>
-      <button class="modal-sheet-item" data-op="importar">Importar</button>
-      <button class="modal-sheet-item" data-op="descargar">Descargar</button>
+      <button class="modal-sheet-item" data-op="importar" data-i18n="importar">Importar</button>
+      <button class="modal-sheet-item" data-op="descargar" data-i18n="descargar">Descargar</button>
     </div>
   </div>
 
@@ -2266,95 +2353,95 @@ img.lazy-cover:not([src]) {
   <div id="modalCrearNav" class="modal-sheet" role="dialog" aria-modal="true" aria-label="Crear">
     <div class="modal-sheet-panel">
       <div class="modal-sheet-head">
-        <h3>Crear</h3>
+        <h3 data-i18n="crear">Crear</h3>
       </div>
-      <button class="modal-sheet-item" data-op="escanearTelefono">Escanear teléfono por canciones</button>
-      <button class="modal-sheet-item" data-op="importar">Importar canciones</button>
-      <button class="modal-sheet-item" data-op="crearPlaylist">Crear Playlist</button>
-      <button class="modal-sheet-item" data-op="crearAlbum">Crear Album</button>
+      <button class="modal-sheet-item" data-op="escanearTelefono" data-i18n="escanearTelefono">Escanear teléfono por canciones</button>
+      <button class="modal-sheet-item" data-op="importar" data-i18n="importarCanciones">Importar canciones</button>
+      <button class="modal-sheet-item" data-op="crearPlaylist" data-i18n="crearPlaylistModal">Crear Playlist</button>
+      <button class="modal-sheet-item" data-op="crearAlbum" data-i18n="crearAlbumModal">Crear Album</button>
     </div>
   </div>
 
   <!-- TOAST -->
   <div class="toast" id="toast" role="status" aria-live="polite" hidden>
     <span id="toastMsg"></span>
-    <button id="toastBtn" class="toast-btn">Descargar</button>
+    <button id="toastBtn" class="toast-btn" data-i18n="descargar">Descargar</button>
   </div>
 
   <!-- OVERLAY DE CARGA (bloqueante durante operaciones masivas) -->
   <div id="overlayCarga" class="overlay-carga" hidden>
     <div class="overlay-carga-contenido">
       <div class="overlay-carga-spinner"></div>
-      <span id="overlayCargaMsg" class="overlay-carga-msg">Procesando…</span>
+      <span id="overlayCargaMsg" class="overlay-carga-msg" data-i18n="procesando">Procesando…</span>
     </div>
   </div>
 
   <!-- FAB: crear playlist o álbum según el tab activo -->
-  <button class="fab" id="fabCrearPlaylist" aria-label="Crear playlist nueva" title="Crear playlist">+</button>
+  <button class="fab" id="fabCrearPlaylist" aria-label="Crear playlist nueva" title="Crear playlist" data-i18n-aria="crearPlaylistModal" data-i18n-title="crearPlaylistModal">+</button>
 
   <!-- MODALES (usuarios, crear, carpeta) -->
-  <div class="modal" id="modalUsers" role="dialog" aria-modal="true" aria-label="Usuarios">
+  <div class="modal" id="modalUsers" role="dialog" aria-modal="true" aria-label="Usuarios" data-i18n-aria="usuarios">
     <div class="panel">
-      <h3>Usuarios</h3>
+      <h3 data-i18n="usuarios">Usuarios</h3>
       <div class="form-group">
-        <label for="newUserName">Nombre de usuario</label>
-        <input type="text" id="newUserName" placeholder="Ej. Luna" maxlength="20">
+        <label for="newUserName" data-i18n="nombreUsuario">Nombre de usuario</label>
+        <input type="text" id="newUserName" placeholder="Ej. Luna" maxlength="20" data-i18n-placeholder="placeholderCrearEntidad">
       </div>
-      <button class="btn" id="btnCreateUser">Crear usuario</button>
+      <button class="btn" id="btnCreateUser" data-i18n="crearUsuario">Crear usuario</button>
       <div class="user-list" id="userList"></div>
     </div>
   </div>
 
   <!-- Advertencia: no hay usuario creado -->
-  <div class="modal" id="modalSinUsuario" role="dialog" aria-modal="true" aria-label="Sin usuario">
+  <div class="modal" id="modalSinUsuario" role="dialog" aria-modal="true" aria-label="Sin usuario" data-i18n-aria="noHayUsuarioCreado">
     <div class="panel">
-      <h3>No hay ningún usuario creado</h3>
-      <p>Debes crear al menos un usuario antes de usar la app. Si continúas sin uno, algunas funciones podrían no trabajar correctamente.</p>
+      <h3 data-i18n="noHayUsuarioCreado">No hay ningún usuario creado</h3>
+      <p data-i18n="noHayUsuarioCreadoDesc">Debes crear al menos un usuario antes de usar la app. Si continúas sin uno, algunas funciones podrían no trabajar correctamente.</p>
       <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px;">
-        <button class="btn-outline" id="btnSinUsuarioCerrar">Cerrar</button>
-        <button class="btn" id="btnSinUsuarioCrear">Crear usuario</button>
+        <button class="btn-outline" id="btnSinUsuarioCerrar" data-i18n="cerrar">Cerrar</button>
+        <button class="btn" id="btnSinUsuarioCrear" data-i18n="crearUsuario">Crear usuario</button>
       </div>
     </div>
   </div>
 
-  <div class="modal" id="modalCrear" role="dialog" aria-modal="true" aria-label="Crear playlist o subir canción">
+  <div class="modal" id="modalCrear" role="dialog" aria-modal="true" aria-label="Crear playlist o subir canción" data-i18n-aria="crearPlaylistModal">
     <div class="panel">
-      <h3>Crear</h3>
+      <h3 data-i18n="crearPlaylistModal">Crear</h3>
       <div class="form-group">
-        <label for="nuevaPlaylist">Nombre de la playlist</label>
-        <input type="text" id="nuevaPlaylist" placeholder="Ej. Mis favoritos" maxlength="30">
+        <label for="nuevaPlaylist" data-i18n="nombrePlaylist">Nombre de la playlist</label>
+        <input type="text" id="nuevaPlaylist" placeholder="Ej. Mis favoritos" maxlength="30" data-i18n-placeholder="placeholderCrearEntidad">
       </div>
-      <button class="btn" id="btnCrearPlaylist">Crear playlist</button>
-      <button class="btn-outline" id="btnSubirCancionModal">Subir canción nueva</button>
+      <button class="btn" id="btnCrearPlaylist" data-i18n="crearPlaylistModal">Crear playlist</button>
+      <button class="btn-outline" id="btnSubirCancionModal" data-i18n="subirCancionNueva">Subir canción nueva</button>
     </div>
   </div>
 
   <!-- Modal estándar: crear playlist o álbum -->
-  <div class="modal" id="modalCrearEntidad" role="dialog" aria-modal="true" aria-label="Crear playlist o álbum">
+  <div class="modal" id="modalCrearEntidad" role="dialog" aria-modal="true" aria-label="Crear playlist o álbum" data-i18n-aria="crearPlaylistModal">
     <div class="panel">
-      <h3 id="modalCrearEntidadTitulo">Crear playlist</h3>
+      <h3 id="modalCrearEntidadTitulo" data-i18n="crearPlaylistModal">Crear playlist</h3>
       <div class="form-group">
-        <label for="crearTipo">Tipo</label>
+        <label for="crearTipo" data-i18n="tipo">Tipo</label>
         <select id="crearTipo">
-          <option value="playlist">Playlist</option>
-          <option value="album">Álbum</option>
+          <option value="playlist" data-i18n="playlist">Playlist</option>
+          <option value="album" data-i18n="tipoAlbum">Álbum</option>
         </select>
       </div>
       <div class="form-group">
-        <label for="crearNombre">Nombre</label>
-        <input type="text" id="crearNombre" placeholder="Ej. Mis favoritos" maxlength="30">
+        <label for="crearNombre" data-i18n="nombre">Nombre</label>
+        <input type="text" id="crearNombre" placeholder="Ej. Mis favoritos" maxlength="30" data-i18n-placeholder="placeholderCrearEntidad">
       </div>
       <div class="form-group">
-        <label for="crearTags">Tags (opcional, separados por comas)</label>
-        <input type="text" id="crearTags" placeholder="Ej. rock, años 90" maxlength="60">
+        <label for="crearTags" data-i18n="tagsPlaylist">Tags (opcional, separados por comas)</label>
+        <input type="text" id="crearTags" placeholder="Ej. rock, años 90" maxlength="60" data-i18n-placeholder="tagsOpcionalesSeparados">
       </div>
       <div class="form-group">
-        <label for="crearNota">Notita (máx. 64 caracteres)</label>
+        <label for="crearNota" data-i18n="notitaMax64">Notita (máx. 64 caracteres)</label>
         <input type="text" id="crearNota" maxlength="64" placeholder="Ej. playlist para viajar">
       </div>
       <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px;">
-        <button class="btn-outline" id="btnCrearEntidadCancelar">Cancelar</button>
-        <button class="btn" id="btnCrearEntidad">Crear</button>
+        <button class="btn-outline" id="btnCrearEntidadCancelar" data-i18n="cancelar">Cancelar</button>
+        <button class="btn" id="btnCrearEntidad" data-i18n="crear">Crear</button>
       </div>
     </div>
   </div>
@@ -2370,22 +2457,77 @@ img.lazy-cover:not([src]) {
     </div>
   </div>
 
-  <!-- MODAL: descargar -->
-  <div class="modal" id="modalDescargar" role="dialog" aria-modal="true" aria-label="Descargar música">
+  <!-- MODAL: descargar — paso 1: confirmación y asunción de responsabilidades -->
+  <div class="modal" id="modalDescargarConfirmar" role="dialog" aria-modal="true" aria-label="Confirmar descarga">
     <div class="panel">
       <h3>Descargar música</h3>
       <p style="font-size:0.95rem; color:var(--fg-muted); margin-bottom:1.15rem; line-height:1.5;">
         La descarga se realiza en un sitio externo. Tú eres el único responsable del uso que le des al contenido descargado.
       </p>
-      <div class="form-group" style="display:flex; align-items:flex-start; gap:10px;">
-        <input type="checkbox" id="chkDescargar" style="width:auto; flex:none; margin-top:0.2rem;">
-        <label for="chkDescargar" style="margin:0; font-size:1rem; text-transform:none; font-weight:600;">
+      <div class="form-group" style="display:flex; align-items:flex-start; gap:10px; margin-bottom:1.15rem;">
+        <input type="checkbox" id="chkDescargarConfirmar" style="width:auto; flex:none; margin-top:0.2rem;">
+        <label for="chkDescargarConfirmar" style="margin:0; font-size:1rem; text-transform:none; font-weight:600;">
           Asumo las responsabilidades de mis actos
         </label>
       </div>
-      <div class="actions">
-        <button class="btn-outline" id="btnDescargarCancelar">Cancelar</button>
-        <button class="btn" id="btnDescargarAceptar" disabled>Descargar</button>
+      <div class="actions" style="gap:8px;">
+        <button class="btn-outline" id="btnDescargarConfirmarCancelar">Cancelar</button>
+        <button class="btn" id="btnDescargarConfirmarAceptar" disabled>Aceptar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: descargar — paso 2: elegir servicio -->
+  <div class="modal" id="modalDescargarServicio" role="dialog" aria-modal="true" aria-label="Elegir servicio de descarga">
+    <div class="panel">
+      <h3>Elegir servicio de descarga</h3>
+      <div class="form-group" style="margin-bottom:1.15rem;">
+        <label for="selDescargarServicio" style="font-size:0.9rem; color:var(--fg-muted); display:block; margin-bottom:0.35rem;">
+          Servicio
+        </label>
+        <select id="selDescargarServicio" style="width:100%; padding:0.5rem; font-size:0.95rem;">
+          <option value="audioforges">AudioForges (YouTube → WAV)</option>
+          <option value="y2mate">Y2Mate</option>
+        </select>
+      </div>
+      <div class="actions" style="gap:8px;">
+        <button class="btn-outline" id="btnDescargarServicioCancelar">Cancelar</button>
+        <button class="btn" id="btnDescargarServicioAceptar">Descargar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: confirmar búsqueda por género/tag -->
+  <div class="modal" id="modalConfirmarBusqueda" role="dialog" aria-modal="true" aria-label="Buscar canciones">
+    <div class="panel">
+      <h3 id="modalConfirmarTitulo">Buscar canciones</h3>
+      <p id="modalConfirmarTexto" style="font-size:0.95rem; color:var(--fg); margin-bottom:1.15rem; line-height:1.5;">
+        ¿Buscar canciones con este género?
+      </p>
+      <div class="form-group" style="display:flex; align-items:flex-start; gap:10px;">
+        <input type="checkbox" id="chkNoPreguntarGenero" style="width:auto; flex:none; margin-top:0.2rem;">
+        <label for="chkNoPreguntarGenero" style="margin:0; font-size:0.9rem; text-transform:none;">
+          No volver a preguntar
+        </label>
+      </div>
+      <div class="actions" style="margin-top:1rem;">
+        <button class="btn-outline" id="btnConfirmarCancelar">Cancelar</button>
+        <button class="btn" id="btnConfirmarAceptar">Sí, buscar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: lista de géneros/tags para búsqueda -->
+  <div class="modal" id="modalListaGenerosTags" role="dialog" aria-modal="true" aria-label="Seleccionar género o tag">
+    <div class="panel">
+      <h3 id="modalListaTitulo">Seleccionar</h3>
+      <div class="form-group" style="margin:0.5rem 0;">
+        <input type="text" id="modalListaFiltro" placeholder="Filtrar…" maxlength="64" style="width:100%;padding:6px 8px;font-size:0.9rem;">
+      </div>
+      <div id="modalListaContenido" style="max-height:300px;overflow-y:auto;padding:0.5rem 0;">
+      </div>
+      <div class="actions" style="margin-top:1rem;">
+        <button class="btn-outline" id="btnModalListaCerrar">Cerrar</button>
       </div>
     </div>
   </div>
@@ -2409,12 +2551,18 @@ img.lazy-cover:not([src]) {
         <p style="font-size:12px;color:var(--fg-dim);margin-top:4px;">Escribe un álbum o toca uno existente.</p>
       </div>
       <div class="form-group">
+        <label for="modalEditarGeneros" data-i18n="genero">Género</label>
+        <textarea id="modalEditarGeneros" maxlength="64" rows="2" placeholder="Rock, Pop, Jazz (máximo 4)"></textarea>
+        <p class="genero-contador" style="font-size:11px;color:var(--fg-muted);margin-top:4px;">0 / 4 géneros</p>
+      </div>
+      <div class="form-group">
         <label for="modalEditarTags">Tags (separados por comas)</label>
-        <input type="text" id="modalEditarTags" maxlength="200" placeholder="Ej. rock, años 90, favoritos">
+        <textarea id="modalEditarTags" maxlength="64" rows="2" placeholder="Ej. rock, años 90, favoritos"></textarea>
+        <p class="tags-contador" style="font-size:11px;color:var(--fg-muted);margin-top:4px;">0 / 4 etiquetas</p>
       </div>
       <div class="form-group">
         <label for="modalEditarNota">Notita (máx. 64 caracteres)</label>
-        <input type="text" id="modalEditarNota" maxlength="64" placeholder="Ej. me gusta mucho esta versión">
+        <textarea id="modalEditarNota" maxlength="64" rows="1" placeholder="Ej. me gusta mucho esta versión"></textarea>
       </div>
       <div class="actions">
         <button class="btn-outline" id="modalEditarCancelar">Cancelar</button>
@@ -2557,20 +2705,20 @@ img.lazy-cover:not([src]) {
           <div class="profile-avatar" id="drawerAvatar"></div>
           <div class="profile-info">
             <div class="profile-name" id="drawerName"></div>
-            <div class="profile-link" id="drawerViewProfile">Ver perfil</div>
+            <div class="profile-link" id="drawerViewProfile" data-i18n="verPerfil">Ver perfil</div>
           </div>
         </div>
         <div class="profile-add" id="drawerAddAccount">
           <div class="icon-square" aria-hidden="true">
             <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
           </div>
-          Agregar cuenta
+          <span data-i18n="agregarCuenta">Agregar cuenta</span>
         </div>
         <div class="profile-add" id="drawerChangeAvatar">
           <div class="icon-square" aria-hidden="true">
             <svg viewBox="0 0 24 24"><path d="M21 19V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2Z"/><circle cx="12" cy="12" r="4"/></svg>
           </div>
-          Cambiar foto
+          <span data-i18n="cambiarFoto">Cambiar foto</span>
         </div>
       </section>
 
@@ -2586,10 +2734,10 @@ img.lazy-cover:not([src]) {
           </div>
         </div>
         <div style="display:flex;gap:8px;padding:0 18px 14px;">
-          <button class="menu-item" data-drawer-action="carpeta" style="flex:1;padding:12px;font-size:15px;background:#2a2a2a;border-radius:8px;justify-content:center;">
+          <button class="menu-item" data-drawer-action="carpeta" style="flex:1;padding:12px;font-size:15px;background:#2a2a2a;border-radius:8px;justify-content:center;" data-i18n="cambiarCarpeta">
             Cambiar carpeta
           </button>
-          <button class="menu-item" data-drawer-action="reescanear" id="drawerRescanBtn" style="flex:1;padding:12px;font-size:15px;background:#2a2a2a;border-radius:8px;justify-content:center;" disabled>
+          <button class="menu-item" data-drawer-action="reescanear" id="drawerRescanBtn" style="flex:1;padding:12px;font-size:15px;background:#2a2a2a;border-radius:8px;justify-content:center;" disabled data-i18n="reescanear">
             Reescanear
           </button>
         </div>
@@ -2597,15 +2745,15 @@ img.lazy-cover:not([src]) {
 
       <!-- Opciones principales -->
       <div class="menu-list">
-        <button class="menu-item" data-drawer-action="carpeta">
-          <span class="menu-icon"><svg viewBox="0 0 24 24"><path d="M3 7h6l2 2h10v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg></span>
+        <button class="menu-item" data-drawer-action="carpeta" data-i18n="configurarCarpeta">
+          <span class="menu-icon"><svg viewBox="0 0 24 24"><path d="M3 7h6l2 2h10v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2 2Z"/></svg></span>
           Configurar carpeta
         </button>
-        <button class="menu-item" data-drawer-action="refrescar">
+        <button class="menu-item" data-drawer-action="refrescar" data-i18n="actualizarBiblioteca">
           <span class="menu-icon"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></span>
           Actualizar biblioteca
         </button>
-        <button class="menu-item dropdown-trigger" id="btnDropdownEscaneo">
+        <button class="menu-item dropdown-trigger" id="btnDropdownEscaneo" data-i18n="escanearTelefono">
           <span class="menu-icon"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M21,13H18v6"/><circle cx="16" cy="19" r="2"/><path d="M9,7l2,2h8V4a1,1,0,0,0-1-1H6A1,1,0,0,0,5,4V7Z"/><path d="M10,21H4a1,1,0,0,1-1-1V8A1,1,0,0,1,4,7H9l2,2h9"/></svg></span>
           Escanear en teléfono
           <span class="dropdown-arrow">▼</span>
@@ -2615,20 +2763,28 @@ img.lazy-cover:not([src]) {
             <span class="menu-icon"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M21,13H18v6"/><circle cx="16" cy="19" r="2"/><path d="M9,7l2,2h8V4a1,1,0,0,0-1-1H6A1,1,0,0,0,5,4V7Z"/><path d="M10,21H4a1,1,0,0,1-1-1V8A1,1,0,0,1,4,7H9l2,2h9"/></svg></span>
             Escanear audios del teléfono
           </button>
+          <button class="menu-item" data-drawer-action="y2mate">
+            <span class="menu-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm-7 15h-2v-2h2zm0-4h-2V8h2zm4 4h-2v-2h2zm0-4h-2V8h2zm4 0h-2V8h2z"/></svg></span>
+            Descargar de YouTube
+          </button>
           <button class="menu-item" data-drawer-action="eliminarAutomatico" style="background:#7f1d1d;color:#fff;">
             <span class="menu-icon" style="color:#fff;"><svg viewBox="0 0 32 32" fill="currentColor"><path d="M8 26c0 1.656 1.343 3 3 3h10c1.656 0 3-1.344 3-3l2-16h-20l2 16zM19 13h2v13h-2v-13zM15 13h2v13h-2v-13zM11 13h2v13h-2v-13zM25.5 6h-6.5c0 0-0.448-2-1-2h-4c-0.553 0-1 2-1 2h-6.5c-0.829 0-1.5 0.671-1.5 1.5s0 1.5 0 1.5h22c0 0 0-0.671 0-1.5s-0.672-1.5-1.5-1.5z"/></svg></span>
             Eliminar escaneo automático
           </button>
         </div>
-        <button class="menu-item" data-drawer-action="stats">
+        <button class="menu-item" data-drawer-action="stats" data-i18n="estadisticas">
           <span class="menu-icon"><svg viewBox="0 0 24 24"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20v-12"/></svg></span>
           Estadísticas de reproducción
         </button>
-        <button class="menu-item" data-drawer-action="recent">
+        <button class="menu-item" data-drawer-action="recent" data-i18n="recientes">
           <span class="menu-icon"><svg viewBox="0 0 24 24"><path d="M12 7v6l4 2"/><circle cx="12" cy="12" r="9"/></svg></span>
           Recientes
         </button>
-        <button class="menu-item" data-drawer-action="updates">
+        <button class="menu-item" data-drawer-action="blacklist" data-i18n="listaNegra">
+          <span class="menu-icon"><svg viewBox="0 0 24 24" style="color:#E4572E;"><circle cx="12" cy="12" r="6" fill="none" stroke="#E4572E" stroke-width="2"/><line x1="8" y1="8" x2="16" y2="16" stroke="#E4572E" stroke-width="2" stroke-linecap="round"/></svg></span>
+          Lista negra
+        </button>
+        <button class="menu-item" data-drawer-action="updates" data-i18n="buscarUpdates">
           <span class="menu-icon"><svg viewBox="0 0 24 24"><path d="M12 6l-4 4h8l-4-4zM12 14V6M8 18h8"/></svg></span>
           Buscar updates
         </button>
@@ -2636,21 +2792,21 @@ img.lazy-cover:not([src]) {
 
       <!-- Sección de temas -->
       <section class="profile-card" id="temasSection">
-        <div class="group-title">Temas de la app</div>
+        <div class="group-title" data-i18n="temasApp">Temas de la app</div>
         <div class="menu-list">
-          <button class="menu-item" data-tema="oscuro">
+          <button class="menu-item" data-tema="oscuro" data-i18n="temaOscuro">
             Oscuro (predeterminado)
             <span class="tema-check" id="checkTemaOscuro" style="color:var(--accent);">✓</span>
           </button>
-          <button class="menu-item" data-tema="zulu">
+          <button class="menu-item" data-tema="zulu" data-i18n="temaZulu">
             Zulú (verde)
             <span class="tema-check" id="checkTemaZulu" hidden>✓</span>
           </button>
-          <button class="menu-item" data-tema="carmesí">
+          <button class="menu-item" data-tema="carmesí" data-i18n="temaCarmesí">
             Carmesí (rojo)
             <span class="tema-check" id="checkTemaCarmesí" hidden>✓</span>
           </button>
-          <button class="menu-item" data-tema="azul">
+          <button class="menu-item" data-tema="azul" data-i18n="temaAzul">
             Azul eléctrico
             <span class="tema-check" id="checkTemaAzul" hidden>✓</span>
           </button>
@@ -2658,9 +2814,9 @@ img.lazy-cover:not([src]) {
       </section>
 
       <div class="menu-divider"></div>
-      <div class="group-title">Portafolio y redes</div>
+      <div class="group-title" data-i18n="portafolioYRedes">Portafolio y redes</div>
       <div class="menu-list">
-        <button class="menu-item" data-drawer-action="fiverr">
+        <button class="menu-item" data-drawer-action="fiverr" data-i18n="fiverr">
           <span class="menu-icon"><img src="./fiverr.png" alt="" width="24" height="24" style="object-fit:contain;display:block;"></span>
           Fiverr
         </button>
@@ -2696,7 +2852,16 @@ img.lazy-cover:not([src]) {
 
   <script src="https://unpkg.com/jsmediatags@3.1.3/dist/jsmediatags.min.js"></script>
   <script src="icons.js"></script>
+  <script src="i18n.js?v=1"></script>
   <script src="app-v2.js?v=1"></script>
+  <script>
+    // Traducir elementos estáticos con data-i18n tras cargar el DOM
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.i18n) {
+        window.i18n.traducirElementos();
+      }
+    });
+  </script>
 </div>
 </body>
 </html>

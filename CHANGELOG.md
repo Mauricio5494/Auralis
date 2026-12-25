@@ -1,3 +1,34 @@
+# v0.5b-1
+
+[![Android SDK](https://img.shields.io/badge/Android%20SDK-36-blue?logo=android)](https://developer.android.com) [![Versión](https://img.shields.io/badge/versión-v0.5b_1-E1289F)](https://github.com/Mauricio5494/Auralis) [![Build](https://img.shields.io/badge/build-47-black)](https://github.com/Mauricio5494/Auralis) [![Ads = No](https://img.shields.io/badge/Ads-No-E1289F)](https://github.com/Mauricio5494/Auralis)
+
+## Novedades
+
+- **Localization**
+La app ahora se traduce automáticamente a cuatro idiomas: español, inglés, chino simplificado y chino tradicional. Detecta el idioma del teléfono y, si no coincide con ninguno de los cuatro, usa inglés por defecto.
+  - **AVISO**: Esto fue hecho con IA ("*Claude, traduce mi app a los 2 chinos que hay y **no cometas errores***" /j) así que la calidad de la traducción no puede ser validada con exactitud al menos en estos idiomas:
+    - Chino Simplificado.
+    - Chino Tradicional.
+- **Black List**
+Se agregó una "Lista Negra" para gestionar mejor las canciones agregadas mediante la función de "Escanear en teléfono" evitando así que se listen Ringtones, tonos de llamda, audios de whatsapp/telegram o algun otro tipo de audios que no son deseados. Esta lista es gestionable y se puede tanto agregar manualmente como quitar manualmente items de dicha lista aparte de también poder escuchar los audios de esa lista por si se cometen errores.
+- **Géneros**
+Ahora se puede ingresar géneros a las canciones, estos están diferenciados de los tags; hasta una máximo de 4 o hasta que el campo de texto tenga 64 caracteres.
+  - Los tags/género de las canciones son clickeables llevando al usuario a el apartado de búsqueda donde automáticamente se ingresa en el campo de búsqueda el texto que posee el tag/género.
+  - El Flair truncado (+N) también es clickeable llevando al usuario a una lista donde puede ver y presionar para buscar los otros géneros/tags.
+- **Segunda opción de descargar música**
+  - Se agregó una segunda opción en el botón Descargar ya que la primera podía buguearse con ciertos navegadores como FireFox haciendo que la sintetización previa de la canción en formato  «.wav» se detuviera progresivamente hasta llegar al 95%.
+
+
+## Correcciones
+
+- Al escanear el teléfono, las canciones ya presentes en la biblioteca no se vuelven a agregar; se detectan como duplicadas y se omite su inserción.
+- Al iniciar la app, se eliminan automáticamente las entradas duplicadas de la biblioteca, sin necesidad de presionar el botón de escaneo.
+- El campo de texto de "Tags" al entrar en los detalles de una canción ahora cambió a uno redimensionable.
+- Ahora ya no es enecesario ingresar al principio de la búsqueda un "@" o un "#" para buscar entre tags y artistas, el campo de búsqueda busca todo independientemente de si es nombre, playlist, álbum, artista, tag, género, favoritos; si hay una coincidencia en cualquiera de los casos, entonces la búsqueda muestra el item coincidente.
+
+
+
+
 # v0.5b
 
 [![Android SDK](https://img.shields.io/badge/Android%20SDK-36-blue?logo=android)](https://developer.android.com) [![Versión](https://img.shields.io/badge/versión-v0.5b-E1289F)](https://github.com/Mauricio5494/Auralis) [![Build](https://img.shields.io/badge/build-46-black)](https://github.com/Mauricio5494/Auralis) [![Ads = No](https://img.shields.io/badge/Ads-No-E1289F)](https://github.com/Mauricio5494/Auralis)
@@ -39,7 +70,7 @@
 
 ## Correcciones
 
-- **Antes:** el menú swipe y el aviso de actualizaciones mostraban siempre la misma versión aunque se instalara una nueva.  
+- **Antes:** el menú swipe y el aviso de actualizaciones mostraban siempre la misma versión aunque se instalara una nueva.
   **Después:** la versión se lee de la instalación actual, así siempre se muestra la correcta.
 
 # v0.4b-4
@@ -60,12 +91,12 @@
   **Después:** si no hay ningún usuario creado, al presionar cualquier botón aparece una advertencia invitando a crear uno antes de continuar.
 - **Antes:** al importar archivos se aceptaban videos (MP4) como si fueran canciones de audio.
   **Después:** al importar canciones o escanear carpetas solo se aceptan archivos de audio válidos (mp3, flac, wav, ogg, m4a, aac); los videos y otros archivos no de audio son rechazados automáticamente.
-- **Antes:** al cambiar de canción varias veces seguidas rápido desde "Todos" o "Recientes", la app se cerraba inesperadamente y había que volver a abrirla.  
+- **Antes:** al cambiar de canción varias veces seguidas rápido desde "Todos" o "Recientes", la app se cerraba inesperadamente y había que volver a abrirla.
   **Después:** se pueden cambiar las canciones tan rápido como se quiera desde cualquier vista sin que la app se cierre.
 
 # v0.4b-3
 
-[![Android SDK](https://img.shields.io/badge/Android%20SDK-36-blue?logo=android)](https://developer.android.com) [![Versión](https://img.shields.io/badge/versión-v0.4b_4-E1289F)](https://github.com/Mauricio5494/Auralis) [![Build](https://img.shields.io/badge/build-44-black)](https://github.com/Mauricio5494/Auralis) [![Ads = No](https://img.shields.io/badge/Ads-No-E1289F)](https://github.com/Mauricio5494/Auralis)
+[![Android SDK](https://img.shields.io/badge/Android%20SDK-36-blue?logo=android)](https://developer.android.com) [![Versión](https://img.shields.io/badge/versión-v0.4b_3-E1289F)](https://github.com/Mauricio5494/Auralis) [![Build](https://img.shields.io/badge/build-43-black)](https://github.com/Mauricio5494/Auralis) [![Ads = No](https://img.shields.io/badge/Ads-No-E1289F)](https://github.com/Mauricio5494/Auralis)
 
 ## Novedades
 
@@ -73,7 +104,7 @@
 
 ## Correcciones
 
-- **Antes:** al volver desde una canción usando el botón atrás del teléfono, el gradiente de la pestaña de inicio no se movía y se quedaba en la pestaña anterior.  
+- **Antes:** al volver desde una canción usando el botón atrás del teléfono, el gradiente de la pestaña de inicio no se movía y se quedaba en la pestaña anterior.
   **Después:** el gradiente se desplaza hasta la pestaña correcta al regresar desde cualquier canción o vista interna.
 
 # v0.4b-3
@@ -91,7 +122,7 @@
 
 ## Correcciones
 
-- **Antes:** en playlists y álbumes se veía una franja de espacio vacío con el fondo del layout en la parte superior, por un desplazamiento duplicado entre el cuerpo y el área de scroll.  
+- **Antes:** en playlists y álbumes se veía una franja de espacio vacío con el fondo del layout en la parte superior, por un desplazamiento duplicado entre el cuerpo y el área de scroll.
   **Después:** el margen superior se aplica una sola vez en el área de scroll, así todas las pantallas bajan juntas como un solo bloque sin dejar huecos blancos.
 
 ## Problemas resueltos
@@ -118,7 +149,6 @@ Nota: por cámara punch se entiende el orificio o recorte en la pantalla donde e
 - Los botones "Operaciones" y "Crear" del nav ahora abren un modal sheet en lugar de un dropdown, evitando que el layout del nav se desplace o se desface al tocarlos.
 - El botón "Crear" del nav ahora ofrece 4 opciones: "Escanear teléfono por canciones", "Importar canciones", "Crear Playlist" y "Crear Album" (antes solo permitía crear playlist o subir una canción suelta).
 
-
 ### Problemas resueltos
 
 - **Antes:** al poner play en una canción desde la vista de un álbum, se reproducían canciones de toda la biblioteca como si fuera la sección "Todas las canciones", no solo las del álbum.
@@ -135,7 +165,7 @@ Nota: por cámara punch se entiende el orificio o recorte en la pantalla donde e
 - La app ahora se ejecuta en pantalla completa en todos los dispositivos Android, no solo en Samsung.
 - Al bajar las notificaciones o al abrir el teclado, la app ya no deja un espacio en blanco en la parte superior; los márgenes del sistema se leen dinámicamente y se aplican al render.
 
-### Cambios
+## Cambios
 
 - La pantalla de inicio y los botones de pestaña y acceso rápido conservan el gradiente horizontal y la animación de escala al presionarlos.
 - Al abrir la app en Android 9 o superior, se verifica si Auralis está en modo "Sin restricciones" de batería; si no lo está, se muestra un modal tutorial de optimización de batería que explica cómo configurarlo (Configuración > Aplicaciones > Auralis > Batería > Sin restricciones) para evitar que el sistema cierre la app inesperadamente; al tocar "Entendido" se abre la configuración de batería del SO y luego aparece el modal de creación de usuario.
@@ -144,14 +174,14 @@ Nota: por cámara punch se entiende el orificio o recorte en la pantalla donde e
 
 - Al bajar las notificaciones o al abrir el teclado, aparecía un espacio en blanco de 5 píxeles en la parte superior que cortaba las palabras de los botones de navegación; ahora los márgenes del sistema se leen dinámicamente y el render se reaplica para evitarlo.
 - Al bajar las notificaciones o al abrir el teclado, la app dejaba de estar en pantalla completa y se veía la barra de notificaciones; ahora se mantiene en pantalla completa en todos los dispositivos Android.
-- **Antes:** al escribir en el buscador de una playlist, la lista no se filtraba y no pasaba nada.  
+- **Antes:** al escribir en el buscador de una playlist, la lista no se filtraba y no pasaba nada.
   **Después:** al escribir en el buscador de una playlist, las canciones que coinciden se mueven primero en cabeza; las que no coinciden quedan visibles pero desactivadas (grisadas y sin interacción). Al borrar el texto, la lista vuelve al orden normal del usuario.
-- **Antes:** desde la notificación de reproducción no se podía marcar ni desmarcar una canción como favorita; el botón de corazón no respondía.  
+- **Antes:** desde la notificación de reproducción no se podía marcar ni desmarcar una canción como favorita; el botón de corazón no respondía.
   **Después:** el botón de corazón de la notificación agrega la canción actual a Favoritos o la quita, y el estado se sincroniza con la app y la playlist Favoritos.
 
 ## Problemas resueltos
 
-- **Antes:** en la notificación de reproducción, el temporizador y la barra de progreso se quedaban en 0 al iniciar la primera canción de una sesión hasta que se pausaba y se volvía a dar play.  
+- **Antes:** en la notificación de reproducción, el temporizador y la barra de progreso se quedaban en 0 al iniciar la primera canción de una sesión hasta que se pausaba y se volvía a dar play.
   **Después:** el temporizador y la barra de progreso de la notificación arrancan con el tiempo correcto desde la primera canción de la sesión; dentro de la aplicación el reproductor seguía funcionando con normalidad.
 
 ## Problemas conocidos
